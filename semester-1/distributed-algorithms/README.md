@@ -6,7 +6,7 @@
 
 How processes that share no memory and no clock still manage to agree on order, state and resources. The course moves from system models and broadcast primitives through memory consistency models, clocks and mutual exclusion, to load balancing and distributed deadlock detection. Tutorials are pen-and-paper: proving algorithms correct and counting their messages.
 
-## Learning path
+## Topics
 
 | # | Topic | Key ideas |
 |---|---|---|
@@ -21,11 +21,7 @@ How processes that share no memory and no clock still manage to agree on order, 
 | 09 | Resource management and load balancing | scheduling distributed processes, sender- and receiver-initiated balancing |
 | 10 | Distributed deadlock detection | AND, OR and k-out-of-n models; diffusion computations; two-phase detection |
 
-Linked topics have material in this folder. The others are on the map but not written yet.
-
-## Done during the semester
-
-Nothing from this course is in the repository yet.
+Linked topics have a folder with notes or code.
 
 ## Related
 

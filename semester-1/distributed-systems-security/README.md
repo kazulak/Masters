@@ -6,7 +6,7 @@
 
 Practical security of networked systems: who may access what (access-control models), how to contain a process (sandboxing, containers, AppArmor, SELinux), how to authenticate across machines (Kerberos, Active Directory, RADIUS), and how to protect and watch the network itself (DNSSEC, VPNs, firewalls, IDS/IPS). Most of the course is hands-on lab work.
 
-## Learning path
+## Topics
 
 | # | Topic | Key ideas |
 |---|---|---|
@@ -21,11 +21,7 @@ Practical security of networked systems: who may access what (access-control mod
 | 09 | Vulnerability assessment | Kali Linux, Burp Suite, assessing OS and application weaknesses |
 | 10 | Security monitoring | event collection, correlation and response |
 
-Linked topics have material in this folder. The others are on the map but not written yet.
-
-## Done during the semester
-
-Nothing from this course is in the repository yet.
+Linked topics have a folder with notes or code.
 
 ## Related
 

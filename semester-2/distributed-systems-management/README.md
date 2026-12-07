@@ -6,7 +6,7 @@
 
 Operating networks and clouds at scale. The lecture covers network management (SNMP, the management areas, NetFlow and sFlow); the labs are a tour of public-cloud operations: virtual machines, configuration management, autoscaling, monitoring, logging, and containers up to Kubernetes and service meshes.
 
-## Learning path
+## Topics
 
 | # | Topic | Key ideas |
 |---|---|---|
@@ -20,11 +20,7 @@ Operating networks and clouds at scale. The lecture covers network management (S
 | 08 | Container orchestration | Docker Swarm and Kubernetes |
 | 09 | Service mesh | sidecars, traffic management, patterns for containerized applications |
 
-Linked topics have material in this folder. The others are on the map but not written yet.
-
-## Done during the semester
-
-Nothing from this course is in the repository yet.
+Linked topics have a folder with notes or code.
 
 ## Related
 

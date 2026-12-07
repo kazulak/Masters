@@ -6,7 +6,7 @@
 
 Running Linux machines that other people depend on: file systems and volume management, packaging software, backups that can actually be restored, LDAP directories, and file systems shared over the network (NFS, Samba).
 
-## Learning path
+## Topics
 
 | # | Topic | Key ideas |
 |---|---|---|
@@ -17,11 +17,7 @@ Running Linux machines that other people depend on: file systems and volume mana
 | 05 | Distributed file systems | NFS (v4), AFS, Coda, GFS; sharing semantics and caching |
 | 06 | Samba and Windows integration | domain controller, Winbind, home directories |
 
-Linked topics have material in this folder. The others are on the map but not written yet.
-
-## Done during the semester
-
-Nothing from this course is in the repository yet.
+Linked topics have a folder with notes or code.
 
 ## Related
 

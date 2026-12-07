@@ -40,8 +40,8 @@ sequenceDiagram
     S-->>C: awakened, monitor granted
 ```
 
-The weak points are deliberate topics for later: the coordinator is a single point of failure, and
-a client that crashes while holding the monitor blocks everyone. Leases, and replicating the
+The design has two weak points: the coordinator is a single point of failure, and a client that
+crashes while holding the monitor blocks everyone. Leases, and replicating the
 coordinator with consensus, are the standard fixes; see
 [High-Reliability Systems](../../../semester-2/dependable-systems/).
 

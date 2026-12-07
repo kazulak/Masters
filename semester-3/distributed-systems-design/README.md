@@ -6,7 +6,7 @@
 
 Designing cloud applications that survive failures and can be deployed repeatably: microservices vs monoliths, high availability, disaster recovery, geo-distribution, observability, serverless and CI/CD. The project builds one such application on a public cloud with immutable infrastructure, DR levels and the AWS Well-Architected Framework as the checklist.
 
-## Learning path
+## Topics
 
 | # | Topic | Key ideas |
 |---|---|---|
@@ -19,12 +19,7 @@ Designing cloud applications that survive failures and can be deployed repeatabl
 | 07 | CI/CD and infrastructure as code | immutable infrastructure, pipelines, auditing changes |
 | 08 | [Project: Book AI Library](08-project-book-ai-library/) | microservices on Azure with a CI workflow |
 
-Linked topics have material in this folder. The others are on the map but not written yet.
-
-## Done during the semester
-
-- The semester project, Book AI Library: Python microservices, a Streamlit front end and Bicep infrastructure on Azure: [08-project-book-ai-library](08-project-book-ai-library/).
-- I want to grow it into an independent project; the open items are in [ROADMAP.md](../../ROADMAP.md).
+Linked topics have a folder with notes or code.
 
 ## Related
 

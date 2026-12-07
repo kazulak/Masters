@@ -6,7 +6,7 @@
 
 Socket programming on Linux below the usual TCP/UDP level: configuring interfaces with ioctl, sending and capturing raw Ethernet frames, libpcap and libnet, routing tables through netlink, raw IP, SCTP and IPv6. It ends with concurrent server architectures, multicast, libcurl and an introduction to SDN with OpenFlow and Mininet.
 
-## Learning path
+## Topics
 
 | # | Topic | Key ideas |
 |---|---|---|
@@ -23,12 +23,7 @@ Socket programming on Linux below the usual TCP/UDP level: configuring interface
 | 11 | Application protocols with libcurl | HTTP and friends from C |
 | 12 | SDN and OpenFlow | controllers, flow tables, experiments in Mininet |
 
-Linked topics have material in this folder. The others are on the map but not written yet.
-
-## Done during the semester
-
-- The weekly lab exercises (March to May 2025), regrouped here by topic and renamed from `zadN.c` to what they do.
-- There is no code here yet for topics 08-12.
+Linked topics have a folder with notes or code.
 
 ## Related
 

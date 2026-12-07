@@ -6,7 +6,7 @@
 
 The toolbox for making processes talk: threads and monitors inside one machine, then RPC, distributed objects, message-oriented middleware and tuple spaces between machines, and Ada's tasks and distributed annex as a language that builds these ideas in. The lab project is a distributed monitor on ZeroMQ.
 
-## Learning path
+## Topics
 
 | # | Topic | Key ideas |
 |---|---|---|
@@ -22,12 +22,7 @@ The toolbox for making processes talk: threads and monitors inside one machine, 
 | 10 | [Concurrency in Ada](10-ada-concurrency/) | tasks, rendezvous, protected objects; semaphores built from them |
 | 11 | Distributed Ada (Annex E) | RCI, remote types and shared passive units |
 
-Linked topics have material in this folder. The others are on the map but not written yet.
-
-## Done during the semester
-
-- Every lab with code is linked in the table above; the distributed monitor (07) was the semester project.
-- There is no code here yet for tuple spaces (09) or Annex E (11).
+Linked topics have a folder with notes or code.
 
 ## Related
 

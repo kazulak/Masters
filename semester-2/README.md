@@ -9,7 +9,6 @@ Systems at scale: clouds, databases, large-scale and dependable systems, and how
 | [Large Scale Distributed Systems](large-scale-distributed-systems/) | Systemy rozproszone dużej skali (SRDS) | 5 | 10 |
 | [High-Reliability Systems](dependable-systems/) | Systemy wysokiej niezawodności (SWN) | 5 | 10 |
 | [Distributed Systems Management](distributed-systems-management/) | Zarządzanie systemami rozproszonymi (ZSR) | 4 | 9 |
-| [Scientific and Technical Writing](scientific-writing/) | Pisanie prac naukowo-technicznych (STW) | – | 5 |
 
 Not covered here: the non-technical courses, and the thesis-related ones, which live in [masters-thesis](https://github.com/kazulak/masters-thesis).
 

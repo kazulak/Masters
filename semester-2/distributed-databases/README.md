@@ -6,7 +6,7 @@
 
 How one logical database is split across sites and still answers queries and runs transactions correctly: fragmentation and allocation, distributed query optimization, concurrency control, atomic commit, and replication from 1-copy serializability to multi-master with conflicts. Labs used PostgreSQL, Oracle, Cassandra and MongoDB.
 
-## Learning path
+## Topics
 
 | # | Topic | Key ideas |
 |---|---|---|
@@ -20,11 +20,7 @@ How one logical database is split across sites and still answers queries and run
 | 08 | Multi-master replication and conflicts | eventual and causal consistency, snapshot isolation, vector clocks, conflict resolution |
 | 09 | Distributed NoSQL | the BASE model; Cassandra and MongoDB in practice |
 
-Linked topics have material in this folder. The others are on the map but not written yet.
-
-## Done during the semester
-
-Nothing from this course is in the repository yet.
+Linked topics have a folder with notes or code.
 
 ## Related
 

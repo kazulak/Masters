@@ -8,7 +8,7 @@ One paragraph: the problem this topic solves, and where you meet it in real syst
 
 ## Core ideas
 
-Explain the topic in your own words. Prefer small examples and diagrams; GitHub renders Mermaid:
+The explanation, with small examples and diagrams (GitHub renders Mermaid):
 
 ```mermaid
 sequenceDiagram

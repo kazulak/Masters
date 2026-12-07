@@ -6,7 +6,7 @@
 
 What a cloud is built from: hypervisors and containers, the IaaS/PaaS/SaaS models, and the storage underneath (SAN, NAS, iSCSI, DRBD, cluster file systems, Ceph and GlusterFS), plus the out-of-band tools used to manage the hardware.
 
-## Learning path
+## Topics
 
 | # | Topic | Key ideas |
 |---|---|---|
@@ -17,11 +17,7 @@ What a cloud is built from: hypervisors and containers, the IaaS/PaaS/SaaS model
 | 05 | Scale-out storage | Ceph and GlusterFS: placement, partitioning, replication |
 | 06 | Remote hardware management | IPMI, KVM-over-IP, Intel AMT |
 
-Linked topics have material in this folder. The others are on the map but not written yet.
-
-## Done during the semester
-
-Nothing from this course is in the repository yet.
+Linked topics have a folder with notes or code.
 
 ## Related
 

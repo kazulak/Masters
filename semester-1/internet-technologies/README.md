@@ -6,7 +6,7 @@
 
 The web as a platform for distributed processing: HTML5 APIs that run in the browser (workers, storage, WebSocket), the XML and SOAP world of SOA, and REST as an architectural style done properly. It ends with asynchronous servers in Python. The two lab projects were a WebSocket application and a REST service.
 
-## Learning path
+## Topics
 
 | # | Topic | Key ideas |
 |---|---|---|
@@ -17,12 +17,7 @@ The web as a platform for distributed processing: HTML5 APIs that run in the bro
 | 05 | [REST and resource-oriented design](05-rest-and-resource-oriented-design/) | resources, representations, HTTP semantics, idempotency, hypermedia |
 | 06 | Asynchronous servers in Python | generators, coroutines, asyncio, Tornado |
 
-Linked topics have material in this folder. The others are on the map but not written yet.
-
-## Done during the semester
-
-- Project 1, WebSocket: a two-player Pong game with server-side game state: [03-websocket](03-websocket/).
-- Project 2, REST: a library API in Flask with authors, books, orders and batch operations: [05-rest-and-resource-oriented-design](05-rest-and-resource-oriented-design/).
+Linked topics have a folder with notes or code.
 
 ## Related
 

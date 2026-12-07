@@ -31,9 +31,6 @@ pip install numpy matplotlib jupyter
 jupyter lab fibonacci.ipynb
 ```
 
-Still to add: a fork-join version (Python `concurrent.futures` or a small C/OpenCilk program),
-with measured speed-up against the work/span bound.
-
 ## Check yourself
 
 1. What are the work and span of naive recursive `fib(n)` in the spawn/sync version?

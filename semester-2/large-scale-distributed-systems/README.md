@@ -6,7 +6,7 @@
 
 Systems that run on thousands of machines: NoSQL stores (Dynamo, BigTable, Cassandra), batch and stream processing with Spark, cluster resource managers, peer-to-peer overlays and DHTs, BitTorrent, and blockchains. Labs were about Cassandra: data modelling, consistency levels and behaviour under failures.
 
-## Learning path
+## Topics
 
 | # | Topic | Key ideas |
 |---|---|---|
@@ -21,11 +21,7 @@ Systems that run on thousands of machines: NoSQL stores (Dynamo, BigTable, Cassa
 | 09 | Big data architectures | batch vs stream, lambda and kappa, industry examples |
 | 10 | Blockchain | the basic idea, smart contracts on Ethereum |
 
-Linked topics have material in this folder. The others are on the map but not written yet.
-
-## Done during the semester
-
-Nothing from this course is in the repository yet.
+Linked topics have a folder with notes or code.
 
 ## Related
 

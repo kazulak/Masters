@@ -6,7 +6,7 @@
 
 Keeping a distributed computation correct when parts of it fail: dependability vocabulary, checkpointing and rollback recovery, message logging, consensus and its impossibility results, Byzantine agreement, replication with group communication, failure detectors and self-stabilization. Labs combine HA clusters (Pacemaker, DRBD) with implementing algorithms.
 
-## Learning path
+## Topics
 
 | # | Topic | Key ideas |
 |---|---|---|
@@ -21,11 +21,7 @@ Keeping a distributed computation correct when parts of it fail: dependability v
 | 09 | Token loss detection | Misra's algorithm and its extension to non-FIFO channels |
 | 10 | High-availability clusters | ClusterIP, Linux Virtual Server, Pacemaker, DRBD |
 
-Linked topics have material in this folder. The others are on the map but not written yet.
-
-## Done during the semester
-
-Nothing from this course is in the repository yet.
+Linked topics have a folder with notes or code.
 
 ## Related
 

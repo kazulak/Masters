@@ -6,7 +6,7 @@
 
 Security as a management process rather than a configuration: evaluation criteria and standards (TCSEC, ITSEC, Common Criteria, ISO 27000), threat and vulnerability assessment, risk management, security policies, audits and penetration tests. The lab is one long exercise: designing and documenting a security management system for a chosen organisation.
 
-## Learning path
+## Topics
 
 | # | Topic | Key ideas |
 |---|---|---|
@@ -18,11 +18,7 @@ Security as a management process rather than a configuration: evaluation criteri
 | 06 | Penetration testing | methodology (e.g. OSSTMM) and tools |
 | 07 | Designing an ISMS | inventory, threat analysis, controls, cost estimate |
 
-Linked topics have material in this folder. The others are on the map but not written yet.
-
-## Done during the semester
-
-Nothing from this course is in the repository yet.
+Linked topics have a folder with notes or code.
 
 ## Related
 
