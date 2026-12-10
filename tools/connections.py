@@ -258,7 +258,7 @@ def course_pairs(edges: list, courses: dict) -> dict:
 
 def course_graph(edges: list, courses: dict) -> str:
     rank = lambda code: (courses[code].sem, code)
-    lines = ["```mermaid", "flowchart LR"]
+    lines = ["```mermaid", "flowchart TB"]
     for sem in sorted({c.sem for c in courses.values()}):
         lines.append(f'  subgraph sem{sem}["Semester {sem}"]')
         for c in sorted((c for c in courses.values() if c.sem == sem), key=lambda c: c.code):
