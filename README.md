@@ -35,7 +35,7 @@ Outside the programme: [extracurricular/](extracurricular/).
 
 ```text
 MAP.md                 how the courses connect
-tools/                 edges.tsv (the links) and connections.py (renders them)
+tools/                 edges.tsv (the links), connections.py (renders them), linkcheck.py
 semester-N/<course>/
 ├── README.md          course overview, topics, connections, resources
 └── NN-<topic>/
@@ -44,6 +44,8 @@ semester-N/<course>/
 ```
 
 Templates: [course](templates/course-README.md), [topic](templates/topic-README.md).
+
+CI runs `python -I tools/connections.py --check` and `python -I tools/linkcheck.py` on every pull request.
 
 ## Licence
 

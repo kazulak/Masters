@@ -4,7 +4,7 @@
 #include <unistd.h>
 #include <stdlib.h>
 
-int main() {
+int main(int argc, char *argv[]) {
     void *context = zmq_ctx_new();
     void *socket1, *socket2;
     
@@ -16,7 +16,8 @@ int main() {
     socket2 = zmq_socket(context, ZMQ_REQ);
     zmq_connect(socket2, "tcp://unixlab.cs.put.poznan.pl:5556");
     
-    int album_number = 165475; 
+    // The lab server expects the student's album number as the first argument.
+    int album_number = argc > 1 ? atoi(argv[1]) : 0;
     
     char buffer[100];
     

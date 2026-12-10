@@ -10,7 +10,7 @@ void test_rep_client(char *server_address) {
     
     zmq_connect(socket, server_address);
     
-    char *message = "Hello from Tomasz Kazulak";
+    char *message = "Hello from req-all-client";
     char buffer[200];
     
     printf("Testing REP server at %s\n", server_address);
@@ -54,7 +54,7 @@ void test_push_client(char *server_address) {
     
     for(int i = 0; i < 3; i++) {
         char message[100];
-        snprintf(message, sizeof(message), "Test message %d from Tomasz Kazulak", i+1);
+        snprintf(message, sizeof(message), "Test message %d from req-all-client", i+1);
         zmq_send(socket, message, strlen(message), 0);
         printf("Sent: %s\n", message);
         sleep(1);

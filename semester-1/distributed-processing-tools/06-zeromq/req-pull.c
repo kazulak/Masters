@@ -3,14 +3,15 @@
 #include <string.h>
 #include <unistd.h>
 
-int main() {
+int main(int argc, char *argv[]) {
     void *context = zmq_ctx_new();
     void *socket = zmq_socket(context, ZMQ_PUSH);
     
     // Connect to PULL service on port 6001
     zmq_connect(socket, "tcp://unixlab.cs.put.poznan.pl:6001");
     
-    char *my_name = "Tomasz Kazulak";
+    // The lab server expects the sender's name as the first argument.
+    const char *my_name = argc > 1 ? argv[1] : "req-pull";
     
     printf("Sending 3 messages to service 3 (PULL socket on port 6001)...\n\n");
     

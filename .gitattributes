@@ -1,0 +1,19 @@
+# Text files are stored and checked out with LF, so scripts and Makefiles
+# work unchanged inside Linux containers.
+* text=auto eol=lf
+
+# Windows-only formats keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary formats.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.pcap binary
+*.pcapng binary
+*.zip binary
+*.gz binary
