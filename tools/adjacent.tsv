@@ -1,0 +1,12 @@
+# Topics on no syllabus card that sit between course topics. Tab-separated:
+# name	a	b	what
+# a, b: one or more CODE.NN refs, comma-separated.
+
+Raft and Paxos	SWN.04	ZSR.08	consensus in practice: etcd, the store behind Kubernetes, runs Raft. Lamport's Paxos paper is on the MBP reading list
+Sagas	RBD.06	PSR.01	long-running transactions across services without 2PC, undone by compensating steps
+Distributed tracing	AROZ.06	PSR.05	following one request across services by its causal history
+eBPF	PSIEC.03	BSR.06,ZSR.06	the BPF filters on packet sockets grew into an in-kernel runtime for filtering and observability
+QUIC and HTTP/3	PSIEC.07	TI.05	several streams without head-of-line blocking, the problem SCTP addressed, now over UDP under HTTP
+Stream processing	SRDS.06,SRDS.09	PSR.06	event time, windows and watermarks on top of distributed logs
+TLA+	MBP.04	AROZ.07,SWN.04	model checking applied to protocol specifications instead of code
+mTLS and zero trust	BSR.04	ZSR.09	service identity and mutual authentication, enforced by the mesh

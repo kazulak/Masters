@@ -1,0 +1,116 @@
+# Links between course topics. One per line, tab-separated:
+# from	to	type	thread	basis	what
+# from/to: CODE.NN, the topic number in that course's README table.
+# type: -> (from feeds into to) or <-> (one idea taught from two sides).
+# thread: data | agreement | concurrency | network | infra | security
+# basis: card (the receiving course's card names this subject as a prerequisite) or topics (read from the topic lists).
+# After editing, run: python -I tools/connections.py
+
+# data: consistency, replication, partitioning
+AROZ.03	MBP.06	->	data	topics	atomic consistency, stated for objects, is linearizability
+AROZ.03	MBP.07	->	data	topics	sequential consistency is the model that memory models relax
+AROZ.04	MBP.09	->	data	topics	eventual consistency, made conflict-free by construction
+AROZ.04	RBD.08	->	data	topics	client-centric guarantees under multi-master replication
+AROZ.05	RBD.08	->	data	topics	the CAP theorem, applied to asynchronous replication
+AROZ.06	RBD.08	->	data	topics	vector clocks detect concurrent updates
+AROZ.06	SRDS.02	->	data	card	vector clocks as Dynamo's data versioning
+AROZ.05	SRDS.03	->	data	card	PACELC explains Cassandra's tunable consistency
+AROZ.05	PSR.04	->	data	topics	the latency-consistency trade-off behind multi-region designs
+MBP.05	RBD.05	->	data	topics	serializable transactions, first over memory, then across sites
+MBP.09	SRDS.02	->	data	topics	CRDTs as an alternative to merging divergent versions in the application
+RBD.02	SRDS.02	->	data	topics	horizontal fragmentation becomes consistent-hash partitioning
+RBD.04	SRDS.04	->	data	topics	minimising data shipped between sites, the cost Spark's shuffles also pay
+RBD.09	SRDS.03	<->	data	topics	Cassandra, from the database side and from the systems side
+RBD.08	PSR.04	->	data	topics	multi-master replication is what multi-region writes need
+SRDS.07	KSCH.05	->	data	topics	placement by hashing with no central directory, as in Ceph's CRUSH
+ZSK.05	SRDS.06	->	data	topics	GFS, the design that HDFS-style storage follows
+
+# agreement: fault tolerance and recovery
+AROZ.01	SWN.04	->	agreement	topics	synchrony assumptions decide whether consensus is solvable (FLP)
+AROZ.01	SWN.07	->	agreement	topics	failure models, made operational as failure detectors
+AROZ.02	SWN.06	->	agreement	topics	reliable and total-order broadcast underpin group communication
+AROZ.03	SWN.02	->	agreement	card	restoring the state of distributed shared memory
+AROZ.06	SWN.02	->	agreement	topics	logical time and consistent global states give recovery lines
+AROZ.07	SWN.09	->	agreement	topics	token-based mutual exclusion, and detecting a lost token
+AROZ.08	SWN.06	->	agreement	topics	an elected leader acts as the primary in passive replication
+AROZ.10	RBD.05	->	agreement	topics	deadlock detection models applied to distributed transactions
+NPR.04	SWN.01	->	agreement	topics	RPC failure semantics (at-most-once, at-least-once) as failure models
+RBD.06	SWN.04	->	agreement	topics	2PC blocks when the coordinator fails; non-blocking commit is an agreement problem
+RBD.07	SWN.06	->	agreement	topics	replicating data, then replicating processes
+ZSK.03	SWN.02	->	agreement	topics	backup and restore in practice; rollback recovery is the theory
+SWN.02	SRDS.04	->	agreement	topics	checkpointing, compared with Spark's recomputation from lineage
+SWN.05	SRDS.10	->	agreement	topics	Byzantine agreement, the problem a public blockchain has to solve
+SWN.07	ZSR.05	->	agreement	topics	failure detection becomes health checks and self-healing
+SWN.08	ZSR.08	->	agreement	topics	converging to a legal state from any state, like Kubernetes reconciliation loops
+MBP.10	ZSR.05	->	agreement	topics	let-it-crash supervision, the idea behind restart policies
+SWN.10	KSCH.04	<->	agreement	topics	DRBD block replication, in HA clusters and in storage
+SWN.06	PSR.02	->	agreement	topics	active and passive replication behind highly available services
+SWN.10	PSR.02	->	agreement	topics	HA clusters on premises; the same goals in a public cloud
+SWN.02	PSR.03	->	agreement	topics	recovery lines and output commit; RPO and RTO in disaster recovery
+ZSK.03	PSR.03	->	agreement	topics	backup schemes, the basis of the backup-and-restore DR level
+
+# concurrency: programming models and communication
+NPR.01	MBP.02	<->	concurrency	topics	monitors, in C with POSIX threads and in C# and Java
+NPR.10	MBP.05	<->	concurrency	topics	Ada protected objects with barriers are conditional critical regions
+NPR.02	MBP.07	<->	concurrency	topics	java.util.concurrent rests on the Java memory model's happens-before
+AROZ.07	NPR.07	->	concurrency	topics	distributed mutual exclusion, implemented in the distributed monitor
+AROZ.02	NPR.08	<->	concurrency	topics	publish-subscribe, as a communication model and as middleware
+AROZ.02	SRDS.07	->	concurrency	card	epidemic and gossip protocols reappear in peer sampling and membership
+AROZ.03	NPR.09	->	concurrency	topics	shared memory between processes, addressed by content in tuple spaces
+NPR.04	TI.05	->	concurrency	topics	idempotent, stateless RPC services; the same concerns in REST
+NPR.03	TI.04	->	concurrency	topics	describing data and interfaces: XDR and protobuf, then XML Schema and WSDL
+PSIEC.09	TI.06	->	concurrency	topics	select, poll and epoll sit under asyncio and Tornado event loops
+PSIEC.01	TI.03	->	concurrency	topics	framing messages on a TCP byte stream, as WebSocket frames do
+PSIEC.11	TI.05	<->	concurrency	topics	HTTP from a C client library and HTTP as an architectural style
+MBP.08	SRDS.04	->	concurrency	topics	computation DAGs, work and span; Spark schedules a DAG of stages
+NPR.08	SRDS.06	->	concurrency	topics	message queues; distributed logs and queueing systems at scale
+NPR.04	PSR.01	->	concurrency	topics	RPC and gRPC as calls between microservices
+TI.04	PSR.01	->	concurrency	topics	service-oriented architecture, the predecessor of microservices
+TI.05	PSR.01	->	concurrency	topics	resource-oriented REST APIs for microservices
+NPR.08	PSR.06	->	concurrency	topics	queues and publish-subscribe drive event-driven functions
+SRDS.06	PSR.06	->	concurrency	topics	distributed queues for fan-out and fan-in
+
+# network: sockets under security and management
+PSIEC.10	AROZ.02	->	network	topics	IP multicast is the unreliable layer reliable broadcast builds on
+PSIEC.01	BSR.03	->	network	topics	name resolution, and what DNSSEC adds to it
+PSIEC.03	BSR.06	->	network	topics	reading raw frames, the way an IDS sees traffic
+PSIEC.04	BSR.06	->	network	topics	packet capture with libpcap, as IDS such as Snort and Suricata do it
+PSIEC.05	BSR.05	->	network	topics	routing tables and PF_KEY key-management sockets, which IPsec uses
+PSIEC.06	BSR.07	->	network	topics	hand-crafted raw packets, the material of floods and spoofing
+PSIEC.04	ZSR.02	->	network	topics	per-packet capture; NetFlow and sFlow summarise traffic into flows
+PSIEC.12	ZSR.01	->	network	topics	SDN controllers as a form of network management
+
+# infra: one machine, a cluster, a public cloud
+ZSK.01	KSCH.02	->	infra	topics	union file systems and copy-on-write become container image layers
+ZSK.01	KSCH.04	->	infra	topics	volume managers, snapshots and thin provisioning, scaled to SAN
+ZSK.02	KSCH.02	->	infra	topics	packages and dependencies; container images ship software differently
+ZSK.02	ZSR.04	->	infra	topics	packages and repositories, installed by configuration management
+ZSK.05	KSCH.05	->	infra	topics	NFS and AFS semantics; Ceph and GlusterFS at cluster scale
+KSCH.01	ZSR.03	->	infra	topics	hypervisors under the virtual machines of a public cloud
+KSCH.02	ZSR.08	->	infra	topics	containers, then orchestrating them across a cluster
+KSCH.06	ZSR.01	->	infra	topics	out-of-band hardware management alongside SNMP
+AROZ.09	SRDS.05	->	infra	card	load balancing and process scheduling, as cluster resource managers do it
+SRDS.05	ZSR.08	->	infra	topics	YARN and Mesos allocation; Kubernetes scheduling
+KSCH.03	PSR.06	->	infra	topics	IaaS, PaaS and SaaS; serverless as the far end of PaaS
+ZSR.04	PSR.07	->	infra	topics	configuration management, then immutable infrastructure as code
+ZSR.06	PSR.05	->	infra	topics	metrics and time-series monitoring, one part of observability
+ZSR.07	PSR.05	->	infra	topics	centralised logs, one part of observability
+ZSR.08	PSR.01	->	infra	topics	Kubernetes as the platform microservices run on
+ZSR.09	PSR.01	->	infra	topics	service mesh: managing traffic between microservices
+ZSR.05	PSR.02	->	infra	topics	autoscaling and self-healing as high-availability mechanisms
+
+# security: mechanisms, then management
+ZSK.04	BSR.04	->	security	topics	LDAP and Active Directory, the directory behind Kerberos authentication
+TI.04	BSR.08	->	security	topics	SOAP and WS-* services, and how they are secured
+TI.05	BSR.08	->	security	topics	REST services, and how they are secured
+MBP.11	BSR.09	->	security	topics	memory and type safety remove whole classes of vulnerabilities
+BSR.02	KSCH.02	<->	security	topics	namespaces and cgroups: isolation for security and for resource sharing
+BSR.01	ZBIT.01	->	security	card	DAC and MAC, the models TCSEC classes are defined by
+BSR.01	ZBIT.04	->	security	card	access-control models written down as policy rules
+BSR.05	ZBIT.03	->	security	card	VPNs among the controls that risk management selects
+BSR.06	ZBIT.03	->	security	card	firewalls and IDS among the controls that risk management selects
+BSR.09	ZBIT.06	->	security	card	vulnerability-assessment tools inside a penetration-testing method
+BSR.10	ZBIT.07	->	security	card	security monitoring feeds incident response in an ISMS
+SWN.01	ZBIT.03	<->	security	topics	one taxonomy: availability, integrity and confidentiality as dependability attributes
+BSR.10	ZSR.07	<->	security	topics	central logs, for security monitoring and for operations
+ZBIT.05	PSR.07	<->	security	topics	auditing changes to infrastructure

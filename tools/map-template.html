@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programme knowledge graph</title>
+<meta name="claude:search" content="An interactive knowledge graph of a three-semester master's programme in distributed and cloud systems. The topics of fourteen courses sit as dots around a ring, grouped into course arcs, and curves join topics that build on each other. Click a topic to see what it builds on and what it feeds into, filter the links by thread, or search for a topic. Resembles a chord diagram or a hierarchical edge bundling view.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical reference diagram, dense and calm
+   IDEA a weather chart of the programme: one ring of topic stations, links drawn like isobars
+   PICTURE 125 topic dots in 14 course arcs around a ring, curves for the links between them
+   COLOUR navy ground in both themes; blue builds on, orange feeds into, aqua shared
+   TYPE Red Hat Display 800 + Red Hat Text
+   LAYOUT laptop: ring left, topic panel right; phone: title, ring, panel, table */
+:root{color-scheme:dark;--bg:#0b1433;--panel:#111c44;--rule:#26346b;--ink:#eef1fb;--mute:#a3aed6;--in:#338ced;--out:#e76624;--sh:#00a888;--s1:#eef1fb;--s2:#97a3d6;--s3:#6170b4}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:800 clamp(32px,5vw,48px)/1.05 "Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.lede{margin:0 0 18px;max-width:68ch;color:var(--mute)}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+.seg button{min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:22px;background:transparent;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button span{opacity:.7;margin-left:6px;font-variant-numeric:tabular-nums}
+.search{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute);white-space:nowrap}
+#q{font:inherit;font-size:16px;min-height:44px;width:min(260px,100%);padding:0 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+.tog{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;white-space:nowrap}
+.tog input{width:20px;height:20px;accent-color:var(--sh)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:clamp(16px,3vw,40px);align-items:start;padding-top:0}
+figure{margin:0}
+.fig{position:relative;aspect-ratio:1;width:min(100%,820px);margin:0 auto}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+figcaption{font-size:14px;color:var(--mute);margin:10px auto 0;max-width:68ch}
+.key{display:inline-flex;align-items:center;gap:6px;margin-right:12px;white-space:nowrap}
+.sw{display:inline-block;width:18px;height:4px;border-radius:2px;flex:none}
+svg text{font:600 13px "Red Hat Text",system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.e{fill:none;stroke:rgba(238,241,251,.2);stroke-width:1.2;transition:stroke .25s}
+.e.in,.e.out,.e.sh{stroke-width:2.4}
+.e.in{stroke:var(--in)}
+.e.out{stroke:var(--out)}
+.e.sh{stroke:var(--sh)}
+.e.adj{stroke:rgba(238,241,251,.45);stroke-dasharray:4 4}
+.e.adj.hot{stroke:var(--ink);stroke-width:2}
+.hit{fill:none;stroke:transparent;stroke-width:10;pointer-events:stroke;cursor:help}
+.arc{fill:none;stroke-width:5;stroke-linecap:round}
+.dot{fill:var(--mute)}
+.dot.in{fill:var(--in)}
+.dot.out{fill:var(--out)}
+.dot.sh{fill:var(--sh)}
+.dot.sel{fill:var(--ink);stroke:var(--bg);stroke-width:2}
+.pick{fill:transparent;cursor:pointer}
+.tip{position:absolute;z-index:2;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:6px;font-size:14px;line-height:1.35;width:max-content;max-width:260px;transform:translate(-50%,calc(-100% - 14px))}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:18px 20px}
+.panel .crs{margin:0;font-size:14px;color:var(--mute)}
+.panel h2{font:800 26px/1.1 "Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;margin:4px 0 8px}
+.panel h3{display:flex;align-items:center;gap:8px;font-size:15px;margin:18px 0 4px}
+.panel p{margin:0 0 8px}
+.panel a{color:var(--ink)}
+.panel ul{list-style:none;margin:0;padding:0}
+.panel li{padding:6px 0;border-top:1px solid var(--rule)}
+.panel li button{display:flex;align-items:center;min-height:44px;text-align:left;background:none;border:0;padding:0;font-weight:600;text-decoration:underline;text-decoration-color:var(--s3);text-underline-offset:3px}
+.what{display:block;font-size:14px;color:var(--mute)}
+.empty{color:var(--mute);font-size:15px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--mute);font-weight:600}
+.note{font-size:14px;color:var(--mute);margin:12px 0 0}
+@media(min-width:901px){.panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0}.stack td::before{content:attr(data-l);color:var(--mute)}}
+@media(prefers-reduced-motion:reduce){.e{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Programme knowledge graph</h1>
+  <p class="lede" id="lede">How the topics of the technical courses build on each other, read from the syllabus cards.</p>
+  <div class="controls">
+    <div class="seg" id="threads" role="group" aria-label="Show links of one thread"></div>
+    <label class="search" for="q">Find a topic <input id="q" list="topic-list" autocomplete="off" placeholder="Consensus, REST, Ceph"></label>
+    <datalist id="topic-list"></datalist>
+    <label class="tog" for="adj"><input type="checkbox" id="adj"> Adjacent topics</label>
+  </div>
+</div></header>
+<main class="band"><div class="wrap grid">
+  <figure>
+    <div class="fig" id="fig"><svg id="ring" role="img" aria-label="Ring of course topics with curves for the links between them"></svg><div class="tip" id="tip" hidden></div></div>
+    <figcaption>Each dot is a topic; the arcs group them by course, starting at the top with semester 1 and running clockwise.
+      <span class="key"><i class="sw" style="background:var(--s1)"></i>Semester 1</span><span class="key"><i class="sw" style="background:var(--s2)"></i>Semester 2</span><span class="key"><i class="sw" style="background:var(--s3)"></i>Semester 3</span>
+      <span class="key"><i class="sw" style="background:var(--in)"></i>Builds on</span><span class="key"><i class="sw" style="background:var(--out)"></i>Feeds into</span><span class="key"><i class="sw" style="background:var(--sh)"></i>Shared</span></figcaption>
+  </figure>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</div></main>
+<section class="band"><div class="wrap">
+  <details><summary id="tsum">All links as a table</summary>
+    <div class="scroll"><table class="stack"><thead><tr><th>From</th><th>Link</th><th>To</th><th>Thread</th><th>What</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </details>
+  <p class="note">Generated by tools/connections.py from tools/edges.tsv. Links marked card follow from a prerequisite stated on a syllabus card; the rest are read from the topic lists.</p>
+</div></section>
+<script>const DATA = __MAP_DATA__;</script>
+<script>
+{
+const D = DATA;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const topic = new Map(D.topics.map(t => [t.id, t]));
+const course = new Map(D.courses.map(c => [c.code, c]));
+const label = t => `${t.code} ${t.num} ${t.title}`;
+const short = th => D.threads[th].split(':')[0].split(' and ')[0];
+const slug = id => id.toLowerCase().replace('.', '-');
+const fromHash = () => { const m = /^#([a-z]+)-(\d\d)$/.exec(location.hash); const id = m && `${m[1].toUpperCase()}.${m[2]}`; return topic.has(id) ? id : null; };
+const state = {sel: fromHash() || 'TI.05', thread: 'all', adj: false};
+
+// ring positions: one slot per topic, wider gaps between courses and semesters
+const pos = new Map(), arcs = [];
+let s = 0;
+D.courses.forEach((c, i) => {
+  if (i) s += D.courses[i - 1].sem !== c.sem ? 4 : 1.5;
+  const first = s;
+  D.topics.filter(t => t.code === c.code).forEach(t => { pos.set(t.id, s); s += 1; });
+  arcs.push({c, a: first, b: s - 1});
+});
+const TOTAL = s + 4;
+
+// relations of one topic
+const relations = id => {
+  const r = {in: [], out: [], sh: []};
+  D.edges.forEach(e => {
+    if (e.a !== id && e.b !== id) return;
+    r[e.kind === '<->' ? 'sh' : e.a === id ? 'out' : 'in'].push([e.a === id ? e.b : e.a, e]);
+  });
+  return r;
+};
+const relOf = (e, id) => e.a !== id && e.b !== id ? '' : e.kind === '<->' ? 'sh' : e.a === id ? 'out' : 'in';
+
+const svg = $('ring'), tip = $('tip'), fig = $('fig');
+const draw = () => {
+  const W = svg.clientWidth, H = svg.clientHeight;
+  if (!W) return;
+  const cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - (W < 520 ? 58 : 70);
+  const ang = x => -Math.PI / 2 + 2 * Math.PI * x / TOTAL;
+  const pt = (x, r) => [cx + r * Math.cos(ang(x)), cy + r * Math.sin(ang(x))];
+  const f = n => n.toFixed(1);
+  const curve = (x1, x2) => {
+    const [ax, ay] = pt(x1, R - 6), [bx, by] = pt(x2, R - 6);
+    const qx = cx + ((ax + bx) / 2 - cx) * .25, qy = cy + ((ay + by) / 2 - cy) * .25;
+    return `M${f(ax)},${f(ay)}Q${f(qx)},${f(qy)} ${f(bx)},${f(by)}`;
+  };
+  const sel = state.sel, out = [], top = [], hot = new Map();
+  D.edges.forEach((e, i) => {
+    if (state.thread !== 'all' && e.thread !== state.thread) return;
+    const r = relOf(e, sel);
+    if (r) hot.set(e.a === sel ? e.b : e.a, r);
+    const p = curve(pos.get(e.a), pos.get(e.b));
+    (r ? top : out).push(`<path class="e ${r}" d="${p}"/><path class="hit" data-e="${i}" d="${p}"/>`);
+  });
+  if (state.adj) D.adjacent.forEach((x, i) => x.a.forEach(a => x.b.forEach(b => {
+    const on = a === sel || b === sel;
+    (on ? top : out).push(`<path class="e adj${on ? ' hot' : ''}" d="${curve(pos.get(a), pos.get(b))}"/><path class="hit" data-x="${i}" d="${curve(pos.get(a), pos.get(b))}"/>`);
+  })));
+  const arcSvg = arcs.map(({c, a, b}) => {
+    const [x1, y1] = pt(a - .3, R + 10), [x2, y2] = pt(b + .3, R + 10);
+    const large = (b - a + .6) / TOTAL > .5 ? 1 : 0;
+    const mid = ang((a + b) / 2), lx = cx + (R + 22) * Math.cos(mid), ly = cy + (R + 22) * Math.sin(mid);
+    const cos = Math.cos(mid), sin = Math.sin(mid);
+    const anchor = cos > .3 ? 'start' : cos < -.3 ? 'end' : 'middle';
+    const base = sin < -.7 ? 'auto' : sin > .7 ? 'hanging' : 'central';
+    const strong = topic.get(sel).code === c.code;
+    return `<path class="arc" stroke="var(--s${c.sem})" stroke-opacity="${strong ? 1 : .75}" d="M${f(x1)},${f(y1)}A${f(R + 10)},${f(R + 10)} 0 ${large} 1 ${f(x2)},${f(y2)}"/>` +
+      `<text x="${f(lx)}" y="${f(ly)}" text-anchor="${anchor}" dominant-baseline="${base}">${esc(c.code)}</text>`;
+  }).join('');
+  const gap = Math.PI * R / TOTAL;
+  const dots = D.topics.map(t => {
+    const [x, y] = pt(pos.get(t.id), R), r = hot.get(t.id) || '';
+    const cls = t.id === sel ? 'dot sel' : `dot ${r}`, size = t.id === sel ? 7 : r ? 5.5 : 3.5;
+    return `<circle class="${cls}" cx="${f(x)}" cy="${f(y)}" r="${size}"/><circle class="pick" data-id="${esc(t.id)}" cx="${f(x)}" cy="${f(y)}" r="${f(Math.min(11, gap))}"/>`;
+  }).join('');
+  svg.innerHTML = out.join('') + top.join('') + arcSvg + dots;
+};
+
+const panel = () => {
+  const t = topic.get(state.sel), c = course.get(t.code), r = relations(t.id);
+  const item = ([id, e]) => `<li><button type="button" data-go="${esc(id)}">${esc(label(topic.get(id)))}</button><span class="what">${esc(e.what)}. ${esc(short(e.thread))}${e.basis === 'card' ? ', card' : ''}.</span></li>`;
+  const group = (k, name) => r[k].length ? `<h3><i class="sw" style="background:var(--${k})"></i>${name} (${r[k].length})</h3><ul>${r[k].map(item).join('')}</ul>` : '';
+  const adj = D.adjacent.filter(x => x.a.includes(t.id) || x.b.includes(t.id));
+  const adjHtml = adj.length ? `<h3><i class="sw" style="background:var(--ink)"></i>Adjacent topics</h3><ul>${adj.map(x => `<li><strong>${esc(x.name)}</strong><span class="what">${esc(x.what)}. Between ${esc([...x.a, ...x.b].join(', ').replaceAll('.', ' '))}.</span></li>`).join('')}</ul>` : '';
+  const none = r.in.length + r.out.length + r.sh.length ? '' : '<p class="empty">No links recorded for this topic yet.</p>';
+  $('panel').innerHTML = `<p class="crs"><a href="${esc(D.repo + c.path)}">${esc(c.code)} ${esc(c.name)}</a>, semester ${c.sem}</p>` +
+    `<h2>${esc(t.num)} ${esc(t.title)}</h2><p>${esc(t.ideas)}</p>` +
+    (t.path ? `<p><a href="${esc(D.repo + t.path)}">Open the topic folder</a></p>` : '<p class="empty">No topic folder yet.</p>') +
+    group('in', 'Builds on') + group('out', 'Feeds into') + group('sh', 'Shared with') + none + adjHtml;
+};
+
+const render = () => { draw(); panel(); };
+const select = id => { if (!topic.has(id)) return; state.sel = id; if (location.hash !== '#' + slug(id)) location.hash = slug(id); render(); };
+
+// controls
+const counts = {};
+D.edges.forEach(e => counts[e.thread] = (counts[e.thread] || 0) + 1);
+$('threads').innerHTML = [['all', 'All', D.edges.length], ...Object.keys(D.threads).map(k => [k, short(k), counts[k] || 0])]
+  .map(([k, name, n]) => `<button type="button" data-th="${esc(k)}" aria-pressed="${k === 'all'}" title="${esc(D.threads[k] || 'All threads')}">${esc(name)}<span>${n}</span></button>`).join('');
+$('threads').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-th]'); if (!b) return;
+  state.thread = b.dataset.th;
+  $('threads').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  draw();
+});
+$('adj').addEventListener('change', ev => { state.adj = ev.target.checked; draw(); });
+$('topic-list').innerHTML = D.topics.map(t => `<option value="${esc(label(t))}"></option>`).join('');
+const find = () => {
+  const v = $('q').value.trim().toLowerCase(); if (!v) return;
+  const hit = D.topics.find(t => label(t).toLowerCase() === v) || D.topics.find(t => label(t).toLowerCase().includes(v));
+  if (hit) { select(hit.id); $('q').value = ''; }
+};
+$('q').addEventListener('change', find);
+$('q').addEventListener('keydown', ev => { if (ev.key === 'Enter') find(); });
+$('panel').addEventListener('click', ev => { const b = ev.target.closest('[data-go]'); if (b) select(b.dataset.go); });
+window.addEventListener('hashchange', () => { const id = fromHash(); if (id && id !== state.sel) { state.sel = id; render(); } });
+
+// pointer: select dots, tooltips for dots and links
+svg.addEventListener('click', ev => { const d = ev.target.closest('[data-id]'); if (d) select(d.dataset.id); });
+svg.addEventListener('pointermove', ev => {
+  const d = ev.target.closest('[data-id],[data-e],[data-x]');
+  if (!d) { tip.hidden = true; return; }
+  let text;
+  if (d.dataset.id) { const t = topic.get(d.dataset.id); text = `${label(t)}\n${course.get(t.code).name}`; }
+  else if (d.dataset.e) { const e = D.edges[+d.dataset.e]; text = `${label(topic.get(e.a))} ${e.kind === '<->' ? '↔' : '→'} ${label(topic.get(e.b))}\n${e.what}`; }
+  else { const x = D.adjacent[+d.dataset.x]; text = `${x.name}, not on a card\n${x.what}`; }
+  const box = fig.getBoundingClientRect();
+  tip.textContent = text; tip.style.whiteSpace = 'pre-line';
+  tip.style.left = `${Math.min(Math.max(ev.clientX - box.left, 130), box.width - 130)}px`;
+  tip.style.top = `${ev.clientY - box.top}px`;
+  tip.hidden = false;
+});
+svg.addEventListener('pointerleave', () => { tip.hidden = true; });
+
+// headline figures and the table view
+const outN = {}, inC = {};
+D.edges.forEach(e => { if (e.kind !== '->') return; const a = e.a.split('.')[0], b = e.b.split('.')[0]; outN[a] = (outN[a] || 0) + 1; (inC[b] ||= new Set()).add(a); });
+const [srcCode, srcN] = Object.entries(outN).sort((x, y) => y[1] - x[1])[0];
+const [sinkCode, sinkSet] = Object.entries(inC).sort((x, y) => y[1].size - x[1].size)[0];
+$('lede').textContent = `${D.topics.length} topics in ${D.courses.length} courses, joined by ${D.edges.length} links. ` +
+  `${course.get(srcCode).name} feeds the most links (${srcN}); ${course.get(sinkCode).name} draws on the most courses (${sinkSet.size}).`;
+$('tsum').textContent = `All ${D.edges.length} links as a table`;
+$('rows').innerHTML = D.edges.map(e => `<tr><td>${esc(label(topic.get(e.a)))}</td><td>${e.kind === '<->' ? '↔' : '→'}</td><td>${esc(label(topic.get(e.b)))}</td><td>${esc(short(e.thread))}</td><td>${esc(e.what)}${e.basis === 'card' ? ' (card)' : ''}</td></tr>`).join('');
+
+const ro = new ResizeObserver(draw);
+ro.observe(fig);
+render();
+}
+</script>
+</body>
+</html>

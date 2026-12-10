@@ -6,6 +6,8 @@ Notes and code for the MSc in Computer Science (*magister inżynier*), specialis
 Each technical course has a folder whose README lists its topics, based on the syllabus.
 A topic gets a numbered folder (`NN-<topic>/`) with a README and any code that goes with it.
 
+How the courses connect: [MAP.md](MAP.md).
+
 The thesis is in a separate repository: [masters-thesis](https://github.com/kazulak/masters-thesis).
 
 ## Courses
@@ -32,8 +34,10 @@ Outside the programme: [extracurricular/](extracurricular/).
 ## Layout
 
 ```text
+MAP.md                 how the courses connect
+tools/                 edges.tsv (the links) and connections.py (renders them)
 semester-N/<course>/
-├── README.md          course overview, topics, resources
+├── README.md          course overview, topics, connections, resources
 └── NN-<topic>/
     ├── README.md      the topic
     └── code
