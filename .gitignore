@@ -1,42 +1,29 @@
-*.exe
-*.json0
-*.class
-*.pyc
-# Wirtualne środowiska
+# Work in progress (see README: Conventions)
+scratch/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
 venv/
-.venv/
-env/
-.env/
+.ipynb_checkpoints/
 
-# Pliki cache Pythona
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-
-# Pliki generowane przez edytory
-.vscode/
-.idea/
-
-# 1. Ignore the 150+ QuEST build artifacts
-thesis/PIMutation_reconstruction/QuEST_implementation/external/QuEST/build/
-
-# 2. Ignore our own compiled executable
-thesis/PIMutation_reconstruction/QuEST_implementation/bin/
-
-# 3. Ignore our compiled object files
-thesis/PIMutation_reconstruction/QuEST_implementation/src/**/*.o
-thesis/PIMutation_reconstruction/QuEST_implementation/src/*.o
-
-# 4. Ignore Python virtual environments (if you use them later)
-.venv/
-__pycache__/
-
-# Pliki SimplePIM
-bin/
-patched_spim/
-build/
+# Build output
 *.o
 *.so
+*.class
+*.exe
+*.ali
+bin/
+obj/
+build/
 
+# Editors and OS
+.vscode/
+.idea/
+.vs/
+.DS_Store
+Thumbs.db
 
+# Local configuration
+.env

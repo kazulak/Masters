@@ -1,36 +1,47 @@
 # Masters
 
-Repository for Master's-level university coursework and the Master's thesis work at
-Poznań University of Technology, Computer Science — Distributed and Cloud Systems.
+Notes and code for the MSc in Computer Science (*magister inżynier*), specialisation
+**Distributed and Cloud Systems**, at Poznań University of Technology.
 
-## Master's thesis
+Each technical course has a folder whose README lists its topics, based on the syllabus.
+A topic gets a numbered folder (`NN-<topic>/`) with a README and any code that goes with it.
 
-The thesis research is under:
+The thesis is in a separate repository: [masters-thesis](https://github.com/kazulak/masters-thesis).
+
+## Courses
+
+| Semester | Course | Topics |
+|---|---|---|
+| 1 | [Distributed Algorithms](semester-1/distributed-algorithms/) | broadcast, consistency models, clocks, mutual exclusion, deadlock detection |
+| 1 | [Distributed Systems Security](semester-1/distributed-systems-security/) | access control, sandboxing, Kerberos, VPNs, IDS/IPS |
+| 1 | [Safety-Oriented Programming](semester-1/secure-programming/) | monitors, race detection, linearizability, memory models, CRDTs |
+| 1 | [Distributed Processing Tools](semester-1/distributed-processing-tools/) | threads, RPC, RMI, ZeroMQ, RabbitMQ, Ada |
+| 1 | [Network Programming](semester-1/network-programming/) | packet and raw sockets, libpcap, netlink, SCTP, SDN |
+| 1 | [Internet Technologies](semester-1/internet-technologies/) | HTML5 APIs, WebSocket, SOAP, REST |
+| 1 | [System Administration](semester-1/systems-administration/) | file systems, packaging, backup, LDAP, NFS |
+| 2 | [Construction of Cloud Computing Systems](semester-2/cloud-systems-engineering/) | virtualization, containers, storage networks, Ceph |
+| 2 | [Distributed Databases](semester-2/distributed-databases/) | fragmentation, distributed queries and transactions, 2PC/3PC, replication |
+| 2 | [Large Scale Distributed Systems](semester-2/large-scale-distributed-systems/) | Dynamo, Cassandra, Spark, DHTs, BitTorrent |
+| 2 | [High-Reliability Systems](semester-2/dependable-systems/) | checkpointing, consensus, Byzantine agreement, self-stabilization |
+| 2 | [Distributed Systems Management](semester-2/distributed-systems-management/) | SNMP, monitoring, configuration management, Kubernetes |
+| 3 | [Distributed Systems Design](semester-3/distributed-systems-design/) | microservices, HA and DR, observability, CI/CD |
+| 3 | [IT Systems Security Management](semester-3/it-security-management/) | standards, risk, policy, audit, penetration testing |
+
+Outside the programme: [extracurricular/](extracurricular/).
+
+## Layout
 
 ```text
-thesis/
+semester-N/<course>/
+├── README.md          course overview, topics, resources
+└── NN-<topic>/
+    ├── README.md      the topic
+    └── code
 ```
 
-The implementation studies exact tensor-network quantum-circuit simulation on UPMEM
-Processing-in-Memory hardware, including physical execution, hierarchical parallelism,
-numerical-policy experiments, and hardware-aware contraction-path optimization.
+Templates: [course](templates/course-README.md), [topic](templates/topic-README.md).
 
-The implementation research phase is complete. Start with:
+## Licence
 
-```text
-thesis/README.md
-```
-
-The final accepted P6 cost-guided path result package is:
-
-```text
-thesis/implementation/thesis_results/upmem_cost_guided_path_v1/
-```
-
-The frozen scientific identities are documented inside the thesis subtree.
-
-## Other repository material
-
-Other top-level directories contain coursework, study material, and experiments retained
-from the wider Master's programme. They are not part of the final thesis software
-artifact unless explicitly referenced from `thesis/`.
+Code: [MIT](LICENSE). Written material: [CC BY 4.0](LICENSE-CONTENT).
+Files with their own copyright header keep it.
