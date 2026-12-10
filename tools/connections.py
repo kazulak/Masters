@@ -258,12 +258,13 @@ def course_pairs(edges: list, courses: dict) -> dict:
 
 def course_graph(edges: list, courses: dict) -> str:
     rank = lambda code: (courses[code].sem, code)
+    # No semester subgraphs: they force one tall column per semester. The node shape
+    # carries the semester instead: rectangle 1, rounded box 2, stadium 3.
+    shapes = {1: ('["', '"]'), 2: ('("', '")'), 3: ('(["', '"])')}
     lines = ["```mermaid", "flowchart TB"]
-    for sem in sorted({c.sem for c in courses.values()}):
-        lines.append(f'  subgraph sem{sem}["Semester {sem}"]')
-        for c in sorted((c for c in courses.values() if c.sem == sem), key=lambda c: c.code):
-            lines.append(f'    {c.code}["{c.code}<br/>{mermaid(c.name)}"]')
-        lines.append("  end")
+    for c in sorted(courses.values(), key=lambda c: (c.sem, c.code)):
+        left, right = shapes.get(c.sem, shapes[1])
+        lines.append(f"  {c.code}{left}{c.code}<br/>{mermaid(c.name)}{right}")
     arrows = []
     for (x, y), (fw, bw, sh) in course_pairs(edges, courses).items():
         n, thick = fw + bw + sh, fw + bw + sh >= 3
