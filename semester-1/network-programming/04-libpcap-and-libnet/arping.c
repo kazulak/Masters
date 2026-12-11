@@ -1,163 +1,150 @@
-#include <pcap.h>
+/*
+ * ARP ping: arping [-c COUNT] [-w TIMEOUT_MS] [-i INTERVAL_MS] IFACE TARGET_IP
+ *
+ * Sends COUNT (default 3) ARP requests for TARGET_IP with libnet and waits up
+ * to TIMEOUT_MS (default 1000) for each answer with libpcap.
+ *
+ * - A capture filter passes only ARP replies sent by TARGET_IP to this
+ *   interface's address, so other traffic never reaches the program and a reply
+ *   about another address is not taken for ours.
+ * - The round-trip time comes from CLOCK_MONOTONIC. clock(3) measures the
+ *   processor time of this process, which barely moves while it waits.
+ * - Immediate mode delivers each packet as it arrives instead of when a buffer
+ *   fills. A blocking read then has no timeout at all, so the handle is made
+ *   non-blocking and the program waits with poll() for the time that is left.
+ *
+ * Exit status: 0 if at least one reply arrived, 1 if none did. Needs CAP_NET_RAW.
+ */
 #include <libnet.h>
+#include <pcap.h>
+#include <poll.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>
 #include <time.h>
+#include <unistd.h>
 
-// The ARP header structure, as defined in the task description.
-// This allows us to interpret the raw bytes of a captured ARP packet.
-struct arphdr {
-    u_int16_t ftype;
-    u_int16_t ptype;
-    u_int8_t  flen;
-    u_int8_t  plen;
-    u_int16_t opcode;
-    u_int8_t  sender_mac_addr[6];
-    u_int8_t  sender_ip_addr[4];
-    u_int8_t  target_mac_addr[6];
-    u_int8_t  target_ip_addr[4];
-};
+/* Offsets in an Ethernet frame carrying an ARP packet for IPv4 over Ethernet. */
+enum { ARP_OPCODE = 14 + 6, ARP_SENDER_MAC = 14 + 8, ARP_SENDER_IP = 14 + 14, ARP_LEN = 14 + 28 };
 
-// A custom struct to pass necessary data to the pcap callback function.
-// This helps avoid the use of global variables.
-struct callback_data {
-    pcap_t* handle;
-    clock_t start_time;
-};
-
-// The pcap callback function, executed for each captured packet.
-void handle_response(u_char* args, const struct pcap_pkthdr* pkthdr, const u_char* packet) {
-    // Cast the user-provided data back to our custom struct type.
-    struct callback_data* data = (struct callback_data*)args;
-    clock_t end_time = clock();
-
-    // The packet starts with an Ethernet header. The ARP header comes after it.
-    const struct arphdr* arp_header = (const struct arphdr*)(packet + sizeof(struct ethhdr));
-
-    // Ensure the captured packet is an ARP reply (opcode 2).
-    // ntohs() converts from network byte order to host byte order.
-    if (ntohs(arp_header->opcode) == ARPOP_REPLY) {
-        double elapsed_ms = (double)(end_time - data->start_time) * 1000.0 / CLOCKS_PER_SEC;
-
-        printf("Unicast reply from %d.%d.%d.%d ",
-               arp_header->sender_ip_addr[0],
-               arp_header->sender_ip_addr[1],
-               arp_header->sender_ip_addr[2],
-               arp_header->sender_ip_addr[3]);
-
-        printf("[%02x:%02x:%02x:%02x:%02x:%02x] ",
-               arp_header->sender_mac_addr[0],
-               arp_header->sender_mac_addr[1],
-               arp_header->sender_mac_addr[2],
-               arp_header->sender_mac_addr[3],
-               arp_header->sender_mac_addr[4],
-               arp_header->sender_mac_addr[5]);
-
-        printf("%.3f ms\n", elapsed_ms);
-
-        // Stop the capture loop now that we have our answer.
-        pcap_breakloop(data->handle);
-    }
+static double now_ms(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return ts.tv_sec * 1e3 + ts.tv_nsec / 1e6;
 }
 
-int main(int argc, char** argv) {
-    if (argc < 3) {
-        fprintf(stderr, "Usage: %s <interface> <target_ip>\n", argv[0]);
-        return 1;
+static void usage(const char *prog)
+{
+    fprintf(stderr, "usage: %s [-c COUNT] [-w TIMEOUT_MS] [-i INTERVAL_MS] IFACE TARGET_IP\n", prog);
+    exit(2);
+}
+
+int main(int argc, char **argv)
+{
+    int count = 3, timeout = 1000, interval = 1000, opt;
+    while ((opt = getopt(argc, argv, "c:w:i:")) != -1) {
+        switch (opt) {
+        case 'c': count = atoi(optarg); break;
+        case 'w': timeout = atoi(optarg); break;
+        case 'i': interval = atoi(optarg); break;
+        default: usage(argv[0]);
+        }
     }
+    if (argc - optind != 2 || count < 1 || timeout < 1)
+        usage(argv[0]);
+    const char *dev = argv[optind], *target_text = argv[optind + 1];
 
-    char* dev = argv[1];
-    char* target_ip_str = argv[2];
-    char errbuf[PCAP_ERRBUF_SIZE];
-
-    libnet_t* ln;
-    pcap_t* handle;
-
-    u_int32_t target_ip_addr, src_ip_addr;
-    struct libnet_ether_addr* src_mac_addr;
-
-    // --- Initialization ---
-
-    // Initialize libnet for packet injection
-    ln = libnet_init(LIBNET_LINK, dev, errbuf);
+    char errbuf[LIBNET_ERRBUF_SIZE > PCAP_ERRBUF_SIZE ? LIBNET_ERRBUF_SIZE : PCAP_ERRBUF_SIZE];
+    libnet_t *ln = libnet_init(LIBNET_LINK, dev, errbuf);
     if (ln == NULL) {
-        fprintf(stderr, "libnet_init() failed: %s\n", errbuf);
+        fprintf(stderr, "libnet_init: %s\n", errbuf);
         return 1;
     }
-
-    // Get the source IP and MAC address of our device
-    src_ip_addr = libnet_get_ipaddr4(ln);
-    src_mac_addr = libnet_get_hwaddr(ln);
-    if (src_mac_addr == NULL) {
-        fprintf(stderr, "Could not get source MAC address: %s\n", libnet_geterror(ln));
-        libnet_destroy(ln);
+    uint32_t src_ip = libnet_get_ipaddr4(ln);
+    struct libnet_ether_addr *src_mac = libnet_get_hwaddr(ln);
+    uint32_t target_ip = libnet_name2addr4(ln, (char *)target_text, LIBNET_DONT_RESOLVE);
+    if (src_ip == (uint32_t)-1 || src_mac == NULL) {
+        fprintf(stderr, "%s: no IPv4 or MAC address: %s\n", dev, libnet_geterror(ln));
         return 1;
     }
+    if (target_ip == (uint32_t)-1) {
+        fprintf(stderr, "invalid target address: %s\n", target_text);
+        return 2;
+    }
+    char src_text[16];
+    snprintf(src_text, sizeof src_text, "%s", libnet_addr2name4(src_ip, LIBNET_DONT_RESOLVE));
 
-    // Convert the target IP from string to binary format
-    target_ip_addr = libnet_name2addr4(ln, target_ip_str, LIBNET_DONT_RESOLVE);
-    if (target_ip_addr == (u_int32_t)-1) {
-        fprintf(stderr, "Invalid target IP address: %s\n", target_ip_str);
-        libnet_destroy(ln);
+    pcap_t *pc = pcap_create(dev, errbuf);
+    if (pc == NULL || pcap_set_snaplen(pc, 128) != 0 || pcap_set_immediate_mode(pc, 1) != 0 ||
+        pcap_activate(pc) < 0 || pcap_setnonblock(pc, 1, errbuf) < 0) {
+        fprintf(stderr, "pcap: %s\n", pc ? pcap_geterr(pc) : errbuf);
         return 1;
     }
-
-    // Initialize pcap for packet capture
-    handle = pcap_create(dev, errbuf);
-    if (handle == NULL) {
-        fprintf(stderr, "pcap_create() failed: %s\n", errbuf);
-        libnet_destroy(ln);
+    struct pollfd capture = {.fd = pcap_get_selectable_fd(pc), .events = POLLIN};
+    char expr[128];
+    struct bpf_program filter;
+    snprintf(expr, sizeof expr, "arp[6:2] = 2 and arp src host %s and arp dst host %s",
+             target_text, src_text);
+    if (pcap_compile(pc, &filter, expr, 1, PCAP_NETMASK_UNKNOWN) < 0 ||
+        pcap_setfilter(pc, &filter) < 0) {
+        fprintf(stderr, "filter %s: %s\n", expr, pcap_geterr(pc));
         return 1;
     }
-    pcap_set_promisc(handle, 1);      // Set promiscuous mode
-    pcap_set_timeout(handle, 1000);   // Set a 1-second timeout
-    pcap_activate(handle);
+    pcap_freecode(&filter);
 
-    // --- Main Loop ---
-
-    printf("ARPing %s from %s\n", target_ip_str, libnet_addr2name4(src_ip_addr, LIBNET_DONT_RESOLVE));
-
-    while (1) {
-        // Build the ARP request packet
-        libnet_autobuild_arp(
-            ARPOP_REQUEST,                  // Opcode: request
-            src_mac_addr->ether_addr_octet, // Sender's MAC
-            (u_int8_t*)&src_ip_addr,        // Sender's IP
-            (u_int8_t*)"\x00\x00\x00\x00\x00\x00", // Target MAC (unknown)
-            (u_int8_t*)&target_ip_addr,     // Target IP
-            ln);
-
-        // Build the Ethernet header (to broadcast MAC)
-        libnet_autobuild_ethernet(
-            (u_int8_t*)"\xff\xff\xff\xff\xff\xff", // Destination: broadcast
-            ETHERTYPE_ARP,                  // Protocol type: ARP
-            ln);
-
-        // Prepare data for the callback
-        struct callback_data data;
-        data.handle = handle;
-        data.start_time = clock();
-
-        // Send the packet
-        int bytes_written = libnet_write(ln);
-        if (bytes_written == -1) {
-            fprintf(stderr, "Warning: libnet_write() failed: %s\n", libnet_geterror(ln));
+    printf("ARPING %s from %s %s\n", target_text, src_text, dev);
+    fflush(stdout);
+    static const uint8_t broadcast[6] = {0xff, 0xff, 0xff, 0xff, 0xff, 0xff}, unknown[6] = {0};
+    int received = 0;
+    for (int seq = 1; seq <= count; seq++) {
+        libnet_clear_packet(ln);
+        if (libnet_autobuild_arp(ARPOP_REQUEST, src_mac->ether_addr_octet, (uint8_t *)&src_ip,
+                                 (uint8_t *)unknown, (uint8_t *)&target_ip, ln) == -1 ||
+            libnet_autobuild_ethernet((uint8_t *)broadcast, ETHERTYPE_ARP, ln) == -1) {
+            fprintf(stderr, "libnet: %s\n", libnet_geterror(ln));
+            return 1;
+        }
+        double sent = now_ms();
+        if (libnet_write(ln) == -1) {
+            fprintf(stderr, "libnet_write: %s\n", libnet_geterror(ln));
+            return 1;
         }
 
-        // Clear libnet's internal packet memory to prepare for the next one
-        libnet_clear_packet(ln);
-
-        // Start capturing, which will call handle_response upon packet arrival
-        pcap_loop(handle, 1, handle_response, (u_char*)&data);
-
-        // Pause for 1 second before the next ping
-        sleep(1);
+        int answered = 0;
+        while (!answered) {
+            double left = timeout - (now_ms() - sent);
+            if (left <= 0)
+                break;
+            struct pcap_pkthdr *hdr;
+            const u_char *pkt;
+            int rc = pcap_next_ex(pc, &hdr, &pkt);
+            if (rc < 0) {
+                fprintf(stderr, "pcap_next_ex: %s\n", pcap_geterr(pc));
+                return 1;
+            }
+            if (rc == 0) {                      /* nothing yet: wait for the rest of the time */
+                poll(&capture, 1, (int)left + 1);
+                continue;
+            }
+            if (hdr->caplen < ARP_LEN)
+                continue;
+            const u_char *mac = pkt + ARP_SENDER_MAC, *ip = pkt + ARP_SENDER_IP;
+            printf("reply from %u.%u.%u.%u [%02x:%02x:%02x:%02x:%02x:%02x] seq=%d %.3f ms\n",
+                   ip[0], ip[1], ip[2], ip[3], mac[0], mac[1], mac[2], mac[3], mac[4], mac[5],
+                   seq, now_ms() - sent);
+            answered = 1;
+        }
+        if (answered)
+            received++;
+        else
+            printf("no reply for seq=%d within %d ms\n", seq, timeout);
+        fflush(stdout);
+        double next = sent + interval;
+        if (seq < count && next > now_ms())
+            usleep((useconds_t)((next - now_ms()) * 1000));
     }
-
-    // --- Cleanup ---
+    printf("%d requests, %d replies\n", count, received);
+    pcap_close(pc);
     libnet_destroy(ln);
-    pcap_close(handle);
-
-    return 0;
+    return received > 0 ? 0 : 1;
 }

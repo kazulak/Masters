@@ -1,106 +1,90 @@
-#include <netdb.h>      // For getaddrinfo, gai_strerror
-#include <stdio.h>      // For perror, fprintf
-#include <stdlib.h>     // For EXIT_FAILURE, EXIT_SUCCESS
-#include <string.h>     // For memset
-#include <sys/socket.h> // For socket, connect
-#include <unistd.h>     // For read, write, close
-
-/**
- * @brief Establishes a protocol-independent TCP connection to a host.
+/*
+ * A protocol-independent TCP client: getaddrinfo_client HOST PORT
  *
- * This function attempts to connect to the specified host and service (port).
- * It automatically resolves addresses for both IPv4 and IPv6 and tries to
- * connect to the first one that succeeds.
- *
- * @param host The hostname or IP address (e.g., "localhost", "127.0.0.1", "::1").
- * @param service The service name or port number (e.g., "http", "80").
- * @return A valid socket file descriptor on success, or -1 on failure.
+ * Resolves HOST with getaddrinfo, tries each address (IPv6 and IPv4) until one
+ * connects, then copies standard input to the connection and the connection to
+ * standard output. At the end of standard input it shuts down its sending
+ * direction, so the server sees end of file and can still answer; the client
+ * exits when the server closes. Diagnostics go to standard error.
  */
-int _connect(const char *host, const char *service) {
-    int sfd = -1;
-    int gai_error;
-    struct addrinfo hints;
-    struct addrinfo *res, *rp;
+#define _GNU_SOURCE
+#include <errno.h>
+#include <netdb.h>
+#include <poll.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <unistd.h>
 
-    // 1. Set up hints for getaddrinfo()
-    memset(&hints, 0, sizeof(hints));
-    hints.ai_family = AF_UNSPEC;     // Allow IPv4 or IPv6
-    hints.ai_socktype = SOCK_STREAM; // We want a TCP socket
-
-    // 2. Resolve the host and service names into a list of addresses
-    gai_error = getaddrinfo(host, service, &hints, &res);
-    if (gai_error != 0) {
-        fprintf(stderr, "getaddrinfo: %s\n", gai_strerror(gai_error));
+static int connect_to(const char *host, const char *port)
+{
+    struct addrinfo hints = {.ai_family = AF_UNSPEC, .ai_socktype = SOCK_STREAM}, *res;
+    int err = getaddrinfo(host, port, &hints, &res);
+    if (err != 0) {
+        fprintf(stderr, "getaddrinfo: %s\n", gai_strerror(err));
         return -1;
     }
-
-    // 3. Loop through all returned addresses and try to connect
-    // `rp` is our iterator pointer for the results linked list.
-    for (rp = res; rp != NULL; rp = rp->ai_next) {
-        // Try to create a socket with the current address family and type
-        sfd = socket(rp->ai_family, rp->ai_socktype, rp->ai_protocol);
-        if (sfd == -1) {
-            perror("socket");
-            continue; // On failure, try the next address
+    int fd = -1;
+    for (struct addrinfo *ai = res; ai != NULL; ai = ai->ai_next) {
+        char name[NI_MAXHOST];
+        getnameinfo(ai->ai_addr, ai->ai_addrlen, name, sizeof name, NULL, 0, NI_NUMERICHOST);
+        fd = socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol);
+        if (fd >= 0 && connect(fd, ai->ai_addr, ai->ai_addrlen) == 0) {
+            fprintf(stderr, "connected to %s\n", name);
+            break;
         }
-
-        // Try to connect the socket to the address
-        if (connect(sfd, rp->ai_addr, rp->ai_addrlen) == 0) {
-            break; // Success!
-        }
-
-        // If connect failed, close the socket and try the next address
-        perror("connect");
-        close(sfd);
-        sfd = -1;
+        fprintf(stderr, "%s: %s\n", name, strerror(errno));
+        if (fd >= 0)
+            close(fd);
+        fd = -1;
     }
-
-    // 4. Free the memory allocated by getaddrinfo
     freeaddrinfo(res);
-
-    if (sfd == -1) {
-        fprintf(stderr, "Could not connect to %s:%s\n", host, service);
-    }
-
-    return sfd; // Return the connected socket descriptor or -1 on failure
+    return fd;
 }
 
-/**
- * @brief Main function for the client program.
- */
-int main(int argc, char **argv) {
-    if (argc < 3) {
-        fprintf(stderr, "Usage: %s <host> <service_or_port>\n", argv[0]);
-        fprintf(stderr, "Example: %s localhost 1234\n", argv[0]);
-        return EXIT_FAILURE;
+int main(int argc, char **argv)
+{
+    if (argc != 3) {
+        fprintf(stderr, "usage: %s HOST PORT\n", argv[0]);
+        return 2;
     }
+    int sfd = connect_to(argv[1], argv[2]);
+    if (sfd < 0)
+        return 1;
 
-    // Connect to the server using our protocol-independent function
-    int sfd = _connect(argv[1], argv[2]);
-    if (sfd == -1) {
-        return EXIT_FAILURE; // _connect() already printed an error
-    }
-
-    printf("Connected successfully. Waiting for data...\n");
-
-    // Loop to read data from the socket and write it to standard output
-    char buf[BUFSIZ]; // Use a standard buffer size
-    ssize_t bytes_read;
-    while ((bytes_read = read(sfd, buf, sizeof(buf))) > 0) {
-        // Write the data we just read to standard output (fd 1)
-        if (write(STDOUT_FILENO, buf, bytes_read) != bytes_read) {
-            perror("write failed");
-            close(sfd);
-            return EXIT_FAILURE;
+    struct pollfd p[2] = {{.fd = STDIN_FILENO, .events = POLLIN}, {.fd = sfd, .events = POLLIN}};
+    char buf[16384];
+    for (;;) {
+        if (poll(p, 2, -1) < 0) {
+            if (errno == EINTR)
+                continue;
+            perror("poll");
+            return 1;
+        }
+        if (p[0].revents) {
+            ssize_t n = read(STDIN_FILENO, buf, sizeof buf);
+            if (n <= 0) {                       /* end of input: no more to send */
+                shutdown(sfd, SHUT_WR);
+                p[0].fd = -1;
+            } else if (send(sfd, buf, (size_t)n, MSG_NOSIGNAL) != n) {
+                perror("send");
+                return 1;
+            }
+        }
+        if (p[1].revents) {
+            ssize_t n = read(sfd, buf, sizeof buf);
+            if (n < 0) {
+                perror("read");
+                return 1;
+            }
+            if (n == 0)                         /* the server closed */
+                break;
+            if (write(STDOUT_FILENO, buf, (size_t)n) != n) {
+                perror("write");
+                return 1;
+            }
         }
     }
-
-    // The loop exits when read() returns 0 (server closed connection) or -1 (error)
-    if (bytes_read == -1) {
-        perror("read failed");
-    }
-
-    printf("\nConnection closed.\n");
     close(sfd);
-    return EXIT_SUCCESS;
+    return 0;
 }

@@ -1,168 +1,111 @@
+/*
+ * Counts captured packets by protocol:
+ *   pcap_protocol_stats [-c COUNT] IFACE     live, until COUNT packets or Ctrl+C
+ *   pcap_protocol_stats -r FILE              from a capture file (tcpdump -w)
+ *
+ * Ctrl+C or SIGTERM ends a live capture. The signal handler only calls
+ * pcap_breakloop, which is safe in a handler; printf and exit are not, so the
+ * counts are printed after pcap_loop returns.
+ */
+#include <arpa/inet.h>
+#include <linux/if_ether.h>
+#include <netinet/ip.h>
 #include <pcap.h>
 #include <signal.h>
-#include <stdlib.h>
-#include <string.h>
 #include <stdio.h>
-#include <linux/if_ether.h>
-#include <linux/ip.h>
-#include <arpa/inet.h>
+#include <stdlib.h>
 #include <unistd.h>
 
-/* Protocol numbers from IANA */
-#define ICMP_PROTOCOL_NUMBER 1
-#define TCP_PROTOCOL_NUMBER 6
-#define UDP_PROTOCOL_NUMBER 17
+static pcap_t *pc;
 
-/* Ethernet protocol types */
-#define ETHERTYPE_IP    0x0800    /* IP protocol */
-#define ETHERTYPE_ARP   0x0806    /* Address resolution protocol */
+static struct {
+    unsigned long arp, ipv4, icmp, tcp, udp, ipv4_other, ipv6, other, total;
+} n;
 
-/* Global variables */
-char* errbuf;
-pcap_t* handle;
+static void stop(int signo)
+{
+    (void)signo;
+    pcap_breakloop(pc);
+}
 
-/* Structure to count different protocol types */
-struct prot_counter {
-    int icmp_count;
-    int arp_count;
-    int ip_count;
-    int tcp_count;
-    int udp_count;
-    int rest_count;
-} protocols_counter = {0, 0, 0, 0, 0, 0};
-
-/* Cleanup function called on exit */
-void cleanup() {
-    if (handle) {
-        pcap_close(handle);
+static void count_packet(u_char *user, const struct pcap_pkthdr *h, const u_char *bytes)
+{
+    (void)user;
+    n.total++;
+    if (h->caplen < ETH_HLEN) {
+        n.other++;
+        return;
     }
-    if (errbuf) {
-        free(errbuf);
+    switch (ntohs(((const struct ethhdr *)bytes)->h_proto)) {
+    case ETH_P_ARP:
+        n.arp++;
+        break;
+    case ETH_P_IPV6:
+        n.ipv6++;
+        break;
+    case ETH_P_IP:
+        n.ipv4++;
+        if (h->caplen < ETH_HLEN + sizeof(struct iphdr)) {
+            n.ipv4_other++;
+            break;
+        }
+        switch (((const struct iphdr *)(bytes + ETH_HLEN))->protocol) {
+        case IPPROTO_ICMP: n.icmp++; break;
+        case IPPROTO_TCP: n.tcp++; break;
+        case IPPROTO_UDP: n.udp++; break;
+        default: n.ipv4_other++;
+        }
+        break;
+    default:
+        n.other++;
     }
 }
 
-/* Signal handler for SIGINT (Ctrl+C) */
-void stop(int signo) {
-    printf("\n=== Protocol Statistics ===\n");
-    printf("ARP:\t\t%d\n", protocols_counter.arp_count);
-    printf("IP:\t\t%d\n", protocols_counter.ip_count);
-    printf("IP/ICMP:\t%d\n", protocols_counter.icmp_count);
-    printf("IP/UDP:\t\t%d\n", protocols_counter.udp_count);
-    printf("IP/TCP:\t\t%d\n", protocols_counter.tcp_count);
-    printf("Other:\t\t%d\n", protocols_counter.rest_count);
-    printf("===========================\n");
-    printf("Total packets: %d\n", 
-           protocols_counter.arp_count + protocols_counter.ip_count + protocols_counter.rest_count);
-    exit(EXIT_SUCCESS);
-}
-
-/* Packet processing callback function */
-void trap(u_char *user, const struct pcap_pkthdr *h, const u_char *bytes) {
-    struct ethhdr *eth = (struct ethhdr *)bytes;
-    
-    // Check Ethernet protocol type
-    if (ntohs(eth->h_proto) == ETHERTYPE_ARP) {
-        protocols_counter.arp_count++;
-        printf("ARP packet captured\n");
-    }
-    else if (ntohs(eth->h_proto) == ETHERTYPE_IP) {
-        protocols_counter.ip_count++;
-        
-        // Parse IP header (starts after Ethernet header)
-        struct iphdr *iph = (struct iphdr *)(bytes + sizeof(struct ethhdr));
-        
-        // Check IP protocol field to determine transport layer protocol
-        switch(iph->protocol) {
-            case ICMP_PROTOCOL_NUMBER:
-                protocols_counter.icmp_count++;
-                printf("IP/ICMP packet captured\n");
-                break;
-            case TCP_PROTOCOL_NUMBER:
-                protocols_counter.tcp_count++;
-                printf("IP/TCP packet captured\n");
-                break;
-            case UDP_PROTOCOL_NUMBER:
-                protocols_counter.udp_count++;
-                printf("IP/UDP packet captured\n");
-                break;
-            default:
-                printf("IP/Other protocol (%d) packet captured\n", iph->protocol);
-                break;
+int main(int argc, char **argv)
+{
+    char errbuf[PCAP_ERRBUF_SIZE];
+    const char *file = NULL;
+    int count = -1, opt;
+    while ((opt = getopt(argc, argv, "c:r:")) != -1) {
+        switch (opt) {
+        case 'c': count = atoi(optarg); break;
+        case 'r': file = optarg; break;
+        default: goto usage;
         }
     }
-    else {
-        protocols_counter.rest_count++;
-        printf("Other protocol (EtherType: 0x%04x) packet captured\n", ntohs(eth->h_proto));
+    if ((file == NULL) == (argc - optind != 1)) {
+usage:
+        fprintf(stderr, "usage: %s [-c COUNT] IFACE\n       %s -r FILE\n", argv[0], argv[0]);
+        return 2;
     }
-}
 
-int main(int argc, char** argv) {
-    // Check arguments
-    if (argc < 2) {
-        fprintf(stderr, "Usage: %s <interface_name>\n", argv[0]);
-        fprintf(stderr, "Example: %s eth0\n", argv[0]);
-        return EXIT_FAILURE;
+    if (file != NULL) {
+        pc = pcap_open_offline(file, errbuf);
+        if (pc == NULL) {
+            fprintf(stderr, "%s\n", errbuf);
+            return 1;
+        }
+    } else {
+        pc = pcap_create(argv[optind], errbuf);
+        if (pc == NULL || pcap_set_promisc(pc, 1) != 0 || pcap_set_snaplen(pc, 256) != 0 ||
+            pcap_set_immediate_mode(pc, 1) != 0 || pcap_activate(pc) < 0) {
+            fprintf(stderr, "pcap: %s\n", pc ? pcap_geterr(pc) : errbuf);
+            return 1;
+        }
+        struct sigaction sa = {.sa_handler = stop};
+        sigaction(SIGINT, &sa, NULL);
+        sigaction(SIGTERM, &sa, NULL);
+        printf("capturing on %s\n", argv[optind]);
+        fflush(stdout);
     }
-    
-    // Set up cleanup and signal handling
-    atexit(cleanup);
-    signal(SIGINT, stop);
-    
-    // Allocate error buffer
-    errbuf = malloc(PCAP_ERRBUF_SIZE);
-    if (!errbuf) {
-        fprintf(stderr, "Failed to allocate error buffer\n");
-        return EXIT_FAILURE;
+
+    if (pcap_loop(pc, count, count_packet, NULL) == PCAP_ERROR) {
+        fprintf(stderr, "pcap_loop: %s\n", pcap_geterr(pc));
+        return 1;
     }
-    
-    printf("Starting packet capture on interface: %s\n", argv[1]);
-    printf("Press Ctrl+C to stop and display statistics\n\n");
-    
-    // Create pcap handle
-    handle = pcap_create(argv[1], errbuf);
-    if (!handle) {
-        fprintf(stderr, "Error creating pcap handle: %s\n", errbuf);
-        return EXIT_FAILURE;
-    }
-    
-    // Set promiscuous mode
-    if (pcap_set_promisc(handle, 1) != 0) {
-        fprintf(stderr, "Error setting promiscuous mode: %s\n", pcap_geterr(handle));
-        return EXIT_FAILURE;
-    }
-    
-    // Set snapshot length (maximum bytes per packet)
-    if (pcap_set_snaplen(handle, 65535) != 0) {
-        fprintf(stderr, "Error setting snaplen: %s\n", pcap_geterr(handle));
-        return EXIT_FAILURE;
-    }
-    
-    // Set timeout (in milliseconds)
-    if (pcap_set_timeout(handle, 1000) != 0) {
-        fprintf(stderr, "Error setting timeout: %s\n", pcap_geterr(handle));
-        return EXIT_FAILURE;
-    }
-    
-    // Activate the handle
-    int activate_result = pcap_activate(handle);
-    if (activate_result < 0) {
-        fprintf(stderr, "Error activating pcap handle: %s\n", pcap_geterr(handle));
-        return EXIT_FAILURE;
-    }
-    else if (activate_result > 0) {
-        printf("Warning during activation: %s\n", pcap_geterr(handle));
-    }
-    
-    // Start packet capture loop
-    printf("Capture started. Listening for packets...\n\n");
-    
-    // pcap_loop with -1 means capture indefinitely until error or signal
-    int loop_result = pcap_loop(handle, -1, trap, NULL);
-    
-    if (loop_result == -1) {
-        fprintf(stderr, "Error in pcap_loop: %s\n", pcap_geterr(handle));
-        return EXIT_FAILURE;
-    }
-    
-    return EXIT_SUCCESS;
+    printf("ARP        %lu\nIPv4       %lu\n  ICMP     %lu\n  TCP      %lu\n  UDP      %lu\n"
+           "  other    %lu\nIPv6       %lu\nother      %lu\ntotal      %lu\n",
+           n.arp, n.ipv4, n.icmp, n.tcp, n.udp, n.ipv4_other, n.ipv6, n.other, n.total);
+    pcap_close(pc);
+    return 0;
 }
