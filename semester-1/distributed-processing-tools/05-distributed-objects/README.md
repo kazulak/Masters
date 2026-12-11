@@ -23,15 +23,23 @@ references to other remote objects around. The remote buffer combines this with 
 
 | Path | What it shows |
 |---|---|
-| `rmi-counter/` | `LicznikInterface`, `LicznikImpl`, a server that creates a registry and a client |
-| `rmi-buffer/` | `IBuffer` and `Buffer` (the server, port 1099), with separate `Producer` and `Consumer` clients |
+| `rmi-counter/` | the `Counter` remote interface, `CounterServer` (creates its own registry) and `CounterClient` |
+| `rmi-buffer/` | `RemoteBuffer`, a monitor-based bounded buffer exported by `BufferServer`; `Producers` and `Consumers` call it from several threads |
 
 ```bash
-cd rmi-buffer && javac *.java
-java Buffer &          # starts or reuses the registry on 1099
-java Producer localhost &
-java Consumer localhost
+make
+java -cp build/counter CounterServer 1099 &
+java -cp build/counter CounterClient localhost 1099 increment 5
+java -cp build/counter CounterClient localhost 1099          # interactive: + N, - N, value, quit
+
+java -cp build/buffer BufferServer 1199 5 &                    # port, capacity
+java -cp build/buffer Consumers localhost 1199 3 100 &         # threads, items per thread
+java -cp build/buffer Producers localhost 1199 3 100
+make test
 ```
+
+The servers keep the registry and the exported object in static fields. Otherwise both are garbage
+once `main` returns, and clients fail with `NoSuchObjectException`.
 
 ## Check yourself
 

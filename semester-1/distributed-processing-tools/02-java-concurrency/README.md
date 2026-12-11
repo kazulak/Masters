@@ -22,13 +22,20 @@ for you.
 
 | Path | What it shows |
 |---|---|
-| `classic/` | `CircularBuffer` with `synchronized`, `wait` and `notifyAll`; entry point `ProducerConsumerMain` |
-| `util-concurrent/` | `ConcurrentBuffer` wrapping an `ArrayBlockingQueue`, tasks on an executor; entry points `ProducerConsumerApp` and `ExecutorDemo` |
+| `classic/` | `MonitorBuffer` with `synchronized`, `wait` in a loop and `notifyAll`; `Main` runs producers and consumers |
+| `util-concurrent/` | the same program on an `ArrayBlockingQueue` with fixed, cached or virtual-thread executors |
+| `util-concurrent/ExecutorTour.java` | the executor kinds side by side, and a scheduled pool |
+| `*/Check.java` | verifies that every item was consumed exactly once |
 
 ```bash
-cd classic && javac *.java && java ProducerConsumerMain
-cd util-concurrent && javac *.java && java ProducerConsumerApp
+make
+java -cp build/classic Main 3 3 2000 10          # producers consumers items capacity
+java -cp build/util-concurrent Main virtual 3 3 2000 10
+java -cp build/util-concurrent ExecutorTour
+make test
 ```
+
+Needs JDK 21 or later (virtual threads).
 
 ## Check yourself
 

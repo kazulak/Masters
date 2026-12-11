@@ -35,11 +35,37 @@ sequenceDiagram
 
 | Path | What it shows |
 |---|---|
-| `sun-rpc/` | `licznik.x` interface, generated stubs, client and server; build with `make -f Makefile.licznik` |
-| `grpc/` | `licznik.proto`, C++ client and server; build with `make` (needs `protobuf` and `grpc++` via pkg-config) |
+| `sun-rpc/counter.x` | the interface: program `COUNTER` with `INCREMENT`, `DECREMENT` and `VALUE` |
+| `sun-rpc/counter_server.c`, `counter_client.c` | the procedures and a client over UDP or TCP; `rpcgen` writes the stubs at build time |
+| `grpc/counter.proto` | the same service in gRPC |
+| `grpc/counter_service.h`, `counter_server.cpp` | the service, whose handlers run on several threads (so the counter has a mutex), and the server |
+| `grpc/counter_client.cpp` | a client with a 2-second deadline per call |
+| `grpc/counter_service_test.cpp` | calls the handlers directly from 8 threads |
 
-Start the server, then run the client against it. Kill the server mid-run and restart it to see the
-failure semantics.
+```bash
+# Sun RPC: needs libtirpc and a running rpcbind
+make -C sun-rpc
+sun-rpc/counter_server &
+sun-rpc/counter_client localhost increment 5 udp
+sun-rpc/counter_client localhost value tcp
+
+# gRPC: needs grpc++ and protobuf (pkg-config) and grpc_cpp_plugin
+make -C grpc
+grpc/counter_server 127.0.0.1:50051 &
+grpc/counter_client 127.0.0.1:50051 increment 1 100
+grpc/counter_client 127.0.0.1:50051          # interactive: + N, - N, value, quit
+
+make test
+```
+
+`make test` for gRPC runs 8 clients at once, each incrementing 500 times, and expects 4000. That
+test rarely catches a missing mutex: each call spends tens of microseconds in the network, and two
+unlocked updates collide only within a few nanoseconds. `counter_service_test` calls the handlers
+directly from 8 threads. Without the mutex it loses most of its 1,600,000 increments.
+
+Kill a server mid-run and restart it to see what each client reports.
+[Failure semantics](../projects/failure-semantics/) measures what happens to calls under lost and
+duplicated messages.
 
 ## Check yourself
 

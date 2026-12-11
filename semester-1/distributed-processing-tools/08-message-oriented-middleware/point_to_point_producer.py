@@ -1,17 +1,22 @@
+"""Queue a number of tasks on a durable queue: point_to_point_producer.py [N]
+
+Each task goes to exactly one consumer. The queue is durable and the messages
+persistent, so they survive a broker restart.
+"""
+import sys
+
 import pika
 
-# Nawiązanie połączenia z serwerem RabbitMQ
-connection = pika.BlockingConnection(pika.ConnectionParameters('localhost'))
-channel = connection.channel()
+from common import connect
 
-# Deklaracja kolejki
-channel.queue_declare(queue='point_to_point_queue')
+QUEUE = "tasks"
 
-# Wysłanie wiadomości
-for i in range(5):
-    message = f"Wiadomość {i}"
-    channel.basic_publish(exchange='', routing_key='point_to_point_queue', body=message.encode())
-    print(f"Wysłano: {message}")
-
-# Zamknięcie połączenia
-connection.close()
+n = int(sys.argv[1]) if len(sys.argv) > 1 else 5
+with connect() as connection:
+    channel = connection.channel()
+    channel.queue_declare(queue=QUEUE, durable=True)
+    for i in range(1, n + 1):
+        channel.basic_publish(
+            exchange="", routing_key=QUEUE, body=f"task {i}".encode(),
+            properties=pika.BasicProperties(delivery_mode=pika.DeliveryMode.Persistent))
+        print(f"sent task {i}")

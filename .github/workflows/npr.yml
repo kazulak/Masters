@@ -1,0 +1,28 @@
+name: npr
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "semester-1/distributed-processing-tools/**"
+      - ".github/workflows/npr.yml"
+  pull_request:
+    paths:
+      - "semester-1/distributed-processing-tools/**"
+      - ".github/workflows/npr.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      # ThreadSanitizer in GCC 14 cannot map its shadow memory with more address randomisation.
+      - name: Allow ThreadSanitizer
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+      - name: Build the image
+        run: make -C semester-1/distributed-processing-tools image
+      - name: Test every topic and project
+        run: make -C semester-1/distributed-processing-tools test

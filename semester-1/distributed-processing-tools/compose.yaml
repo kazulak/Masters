@@ -1,0 +1,25 @@
+# The course image with this folder mounted, and the RabbitMQ broker for topic 08.
+# Used by the Makefile; `docker compose up -d rabbitmq` starts the broker alone.
+services:
+  dev:
+    build: .
+    image: npr-dev
+    volumes:
+      - .:/work
+    working_dir: /work
+    environment:
+      RABBITMQ_HOST: rabbitmq
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  rabbitmq:
+    image: rabbitmq:4.4-management
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 2s
+      timeout: 10s
+      retries: 30

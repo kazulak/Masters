@@ -21,18 +21,21 @@ XDR under Sun RPC, Protocol Buffers under gRPC.
 
 | Path | What it shows |
 |---|---|
-| `xdr/` | `studenci.x` schema, generated `studenci_xdr.c` and `studenci.h`, and `main.c` writing records to `studenci.dat` |
-| `protobuf/` | `student.proto`, generated `student_pb2.py`, and `main.py` writing and reading the records |
+| `xdr/students.x` | the schema: enums, a discriminated union, variable-length strings and arrays |
+| `xdr/main.c` | encodes a list of students to memory and to a file, decodes it, and compares every field |
+| `protobuf/student.proto` | the same records in Protocol Buffers, with `oneof` for the union |
+| `protobuf/main.py` | writes and reads the records and compares them with the original |
 
 ```bash
-# XDR (needs libtirpc)
-cd xdr && gcc -I/usr/include/tirpc -o program main.c studenci_xdr.c -ltirpc && ./program
-
-# Protocol Buffers
-cd protobuf && pip install protobuf && python main.py
+make -C xdr                 # rpcgen generates students.h and students_xdr.c; needs libtirpc
+xdr/students students.dat
+make -C protobuf            # protoc generates student_pb2.py
+python3 protobuf/main.py students.db
+make test
 ```
 
-Regenerate the code with `rpcgen -c studenci.x` and `protoc --python_out=. student.proto`.
+Both programs print the encoded bytes in groups of four. Compare the sizes: XDR pads everything to
+4 bytes and has no field tags; protobuf uses variable-length integers and tags every field.
 
 ## Check yourself
 

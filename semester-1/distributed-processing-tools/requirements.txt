@@ -1,0 +1,4 @@
+pyzmq==27.3.0
+pika==1.5.1
+protobuf==4.21.12  # matches protoc 3.21 in Debian trixie
+pytest==9.2.0

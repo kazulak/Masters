@@ -1,33 +1,32 @@
-CXX = g++
-CXXFLAGS = -std=c++17 -Wall
-LDFLAGS = `pkg-config --libs protobuf grpc++ grpc`
+CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra
+GRPC_FLAGS := $(shell pkg-config --cflags grpc++ protobuf)
+GRPC_LIBS := $(shell pkg-config --libs grpc++ protobuf)
+GENERATED = counter.pb.cc counter.pb.h counter.grpc.pb.cc counter.grpc.pb.h
 
-# Pliki zrodlowe
-PROTO_SOURCES = licznik.pb.cc licznik.grpc.pb.cc
-SERVER_SOURCES = licznik_server.cpp $(PROTO_SOURCES)
-CLIENT_SOURCES = licznik_client.cpp $(PROTO_SOURCES)
+all: counter_server counter_client counter_service_test
 
-# Cele kompilacji
-all: server client
+$(GENERATED): counter.proto
+	protoc --cpp_out=. --grpc_out=. --plugin=protoc-gen-grpc=$(shell command -v grpc_cpp_plugin) $<
 
-server: licznik_server
-client: licznik_client
+%.o: %.cc $(GENERATED)
+	$(CXX) $(CXXFLAGS) $(GRPC_FLAGS) -c -o $@ $<
+%.o: %.cpp $(GENERATED)
+	$(CXX) $(CXXFLAGS) -Werror $(GRPC_FLAGS) -c -o $@ $<
 
-# Kompilacja
+counter_server: counter_server.o counter.pb.o counter.grpc.pb.o
+	$(CXX) -o $@ $^ $(GRPC_LIBS)
+counter_client: counter_client.o counter.pb.o counter.grpc.pb.o
+	$(CXX) -o $@ $^ $(GRPC_LIBS)
+counter_service_test: counter_service_test.o counter.pb.o counter.grpc.pb.o
+	$(CXX) -pthread -o $@ $^ $(GRPC_LIBS)
 
-licznik_server: $(SERVER_SOURCES)
-	$(CXX) $(CXXFLAGS) -o licznik_server $(SERVER_SOURCES) $(LDFLAGS)
+counter_server.o counter_service_test.o: counter_service.h
 
-licznik_client: $(CLIENT_SOURCES)
-	$(CXX) $(CXXFLAGS) -o licznik_client $(CLIENT_SOURCES) $(LDFLAGS)
+test: all
+	./counter_service_test
+	./test.sh
 
-# Generowanie kodu protobuf
-proto:
-	protoc licznik.proto --grpc_out=. --plugin=protoc-gen-grpc=/usr/bin/grpc_cpp_plugin
-	protoc licznik.proto --cpp_out=.
-
-# Czyszczenie
 clean:
-	rm -f licznik_server licznik_client *.pb.cc *.pb.h
+	rm -f counter_server counter_client counter_service_test *.o $(GENERATED)
 
-.PHONY: all server client proto clean
+.PHONY: all test clean
