@@ -41,7 +41,7 @@ In AMQP (RabbitMQ's model) a producer never sends to a queue directly. It publis
 | `test_patterns.py` | runs each pair against a live broker and checks who received what |
 
 ```bash
-docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:4-management
+docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:4.4-management
 pip install -r ../requirements.txt
 python direct_consumer.py warning error &
 python direct_producer.py error "disk full"
