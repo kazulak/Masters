@@ -1,17 +1,16 @@
-import pika
+"""Broadcast messages through a fanout exchange: one_to_many_producer.py [N]
 
-# Nawiązanie połączenia z serwerem RabbitMQ
-connection = pika.BlockingConnection(pika.ConnectionParameters('localhost'))
-channel = connection.channel()
+Every queue bound to the exchange gets a copy; with no queue bound, the
+messages are dropped.
+"""
+import sys
 
-# Deklaracja wymiany typu fanout
-channel.exchange_declare(exchange='fanout_exchange', exchange_type='fanout')
+from common import connect
 
-# Wysłanie wiadomości
-for i in range(5):
-    message = f"Wiadomość rozgłoszeniowa {i}"
-    channel.basic_publish(exchange='fanout_exchange', routing_key='', body=message.encode())
-    print(f"Wysłano: {message}")
-
-# Zamknięcie połączenia
-connection.close()
+n = int(sys.argv[1]) if len(sys.argv) > 1 else 5
+with connect() as connection:
+    channel = connection.channel()
+    channel.exchange_declare(exchange="broadcast", exchange_type="fanout")
+    for i in range(1, n + 1):
+        channel.basic_publish(exchange="broadcast", routing_key="", body=f"news {i}".encode())
+        print(f"sent news {i}")

@@ -1,14 +1,14 @@
-CC = gcc
-CFLAGS = -Wall -Wextra -std=c99
-LIBS = -lzmq
-PROGS = req-all req-all-client req-rep req-pull req-sub
+CFLAGS ?= -std=c11 -O2 -Wall -Wextra -Werror
+CPPFLAGS += -D_DEFAULT_SOURCE
+LDLIBS = -lzmq
+PROGRAMS = server client
 
-all: $(PROGS)
+all: $(PROGRAMS)
 
-%: %.c
-	$(CC) $(CFLAGS) -o $@ $< $(LIBS)
+test: all
+	./test.sh
 
 clean:
-	rm -f $(PROGS)
+	rm -f $(PROGRAMS)
 
-.PHONY: all clean
+.PHONY: all test clean

@@ -1,0 +1,16 @@
+// A remote counter, the gRPC counterpart of ../sun-rpc/counter.x.
+syntax = "proto3";
+
+package counter;
+
+message Amount {
+  int32 value = 1;
+}
+
+message Empty {}
+
+service Counter {
+  rpc Increment(Amount) returns (Amount);  // add, return the new value
+  rpc Decrement(Amount) returns (Amount);  // subtract, return the new value
+  rpc Value(Empty) returns (Amount);
+}

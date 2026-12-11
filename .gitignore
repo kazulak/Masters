@@ -7,6 +7,8 @@ __pycache__/
 .venv/
 venv/
 .ipynb_checkpoints/
+.pytest_cache/
+*.egg-info/
 
 # Build output
 *.o
@@ -17,6 +19,14 @@ venv/
 bin/
 obj/
 build/
+target/
+dist-newstyle/
+.lake/
+node_modules/
+
+# Data written by running the examples
+*.dat
+*.db
 
 # Editors and OS
 .vscode/

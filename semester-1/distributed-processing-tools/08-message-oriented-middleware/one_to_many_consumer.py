@@ -1,25 +1,16 @@
-import pika
+"""Receive every broadcast message: one_to_many_consumer.py [--count N]
 
-# Funkcja obsługująca odebrane wiadomości
-def callback(ch, method, properties, body):
-    print(f"Odebrano: {body.decode()}")
+Each consumer declares its own exclusive, server-named queue and binds it to
+the fanout exchange, so each one receives every message.
+"""
+import sys
 
-# Nawiązanie połączenia z serwerem RabbitMQ
-connection = pika.BlockingConnection(pika.ConnectionParameters('localhost'))
-channel = connection.channel()
+from common import connect, consume, count_arg
 
-# Deklaracja wymiany typu fanout
-channel.exchange_declare(exchange='fanout_exchange', exchange_type='fanout')
-
-# Deklaracja tymczasowej kolejki
-result = channel.queue_declare(queue='', exclusive=True)
-queue_name = result.method.queue
-
-# Powiązanie kolejki z wymianą
-channel.queue_bind(exchange='fanout_exchange', queue=queue_name)
-
-# Ustawienie konsumenta
-channel.basic_consume(queue=queue_name, on_message_callback=callback, auto_ack=True)
-
-print('Oczekiwanie na wiadomości. Aby zakończyć, naciśnij CTRL+C')
-channel.start_consuming()
+count, _ = count_arg(sys.argv[1:])
+with connect() as connection:
+    channel = connection.channel()
+    channel.exchange_declare(exchange="broadcast", exchange_type="fanout")
+    queue = channel.queue_declare(queue="", exclusive=True).method.queue
+    channel.queue_bind(exchange="broadcast", queue=queue)
+    consume(channel, queue, count, ack=False)

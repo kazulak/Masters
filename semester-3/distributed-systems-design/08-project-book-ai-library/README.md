@@ -4,8 +4,6 @@ Local-first microservice book recommendation app for the PSR university project.
 
 Architecture diagram: [index.html](./index.html)
 
-Presentation/deployment briefing: [AZURE_PRESENTATION_GUIDE.md](./AZURE_PRESENTATION_GUIDE.md)
-
 ## Requirements Mapping
 
 | Requirement | Implementation |

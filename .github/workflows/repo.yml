@@ -1,0 +1,22 @@
+name: repo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  links-and-connections:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Generated connection blocks are up to date
+        run: python -I tools/connections.py --check
+      - name: Relative links resolve
+        run: python -I tools/linkcheck.py

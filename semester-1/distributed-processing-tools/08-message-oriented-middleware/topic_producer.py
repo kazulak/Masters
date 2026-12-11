@@ -1,25 +1,16 @@
-import pika
+"""Send a message with a dotted routing key: topic_producer.py KEY MESSAGE...
+
+For example `topic_producer.py kern.critical "disk failing"`.
+"""
 import sys
 
-# Nawiązanie połączenia z serwerem RabbitMQ
-connection = pika.BlockingConnection(pika.ConnectionParameters('localhost'))
-channel = connection.channel()
+from common import connect, usage
 
-# Deklaracja wymiany typu topic
-channel.exchange_declare(exchange='topic_logs', exchange_type='topic')
-
-# Ustalenie klucza routingu i wiadomości
-routing_key = sys.argv[1] if len(sys.argv) > 2 else 'anonymous.info'
-message = ' '.join(sys.argv[2:]) or 'Hello World!'
-
-# Wysłanie wiadomości
-channel.basic_publish(
-    exchange='topic_logs',
-    routing_key=routing_key,
-    body=message.encode()
-)
-
-print(f" [x] Wysłano {routing_key}: {message}")
-
-# Zamknięcie połączenia
-connection.close()
+if len(sys.argv) < 3:
+    usage("topic_producer.py KEY MESSAGE...")
+key, message = sys.argv[1], " ".join(sys.argv[2:])
+with connect() as connection:
+    channel = connection.channel()
+    channel.exchange_declare(exchange="topic_logs", exchange_type="topic")
+    channel.basic_publish(exchange="topic_logs", routing_key=key, body=message.encode())
+    print(f"sent {key}: {message}")

@@ -1,169 +1,110 @@
-/* main.c - Poprawny przykład użycia z rpcgen */
-/*
-* compile:
-* gcc -I/usr/include/tirpc -D_RPC_AUTH_DES_H -o program main.c studenci_xdr.c -ltirpc
-* run:
-* ./program
-*/
-
+/* Encode a StudentList with XDR, decode it again and compare field by field.
+ *
+ * The list is encoded twice: into memory, to print the bytes (XDR puts every
+ * item on a 4-byte boundary, big-endian), and into a file given as the first
+ * argument (default students.dat), which is then decoded.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "studenci.h"
+#include "students.h"
 
-void print_student(const Student *student) {
-    printf("=== STUDENT ===\n");
-    printf("Imię: %s\n", student->imie);
-    printf("Nazwisko: %s\n", student->nazwisko);
-    
-    if (student->identyfikator.typ == NUMER_ALBUMU) {
-        printf("Numer albumu: %u\n", 
-               student->identyfikator.IdentyfikatorStudenta_u.numer_albumu);
-    } else if (student->identyfikator.typ == ADRES_EMAIL) {
-        printf("Email: %s\n", 
-               student->identyfikator.IdentyfikatorStudenta_u.email);
-    }
-    
-    printf("Liczba ocen: %u\n", student->oceny.oceny_len);
-    printf("Oceny: ");
-    for (u_int i = 0; i < student->oceny.oceny_len; i++) {
-        switch(student->oceny.oceny_val[i]) {
-            case NDST: printf("ndst "); break;
-            case DST: printf("dst "); break;
-            case DST_P: printf("dst+ "); break;
-            case DB: printf("db "); break;
-            case DB_P: printf("db+ "); break;
-            case BDB: printf("bdb "); break;
-        }
-    }
-    printf("\n\n");
+static Grade grades1[] = {GOOD, VERY_GOOD, SATISFACTORY_PLUS};
+static Grade grades2[] = {VERY_GOOD, VERY_GOOD, GOOD_PLUS, VERY_GOOD};
+
+static StudentList sample(void)
+{
+    static Student students[2];
+    students[0].id.kind = STUDENT_NUMBER;
+    students[0].id.StudentId_u.number = 12345;
+    students[0].surname = "Kowalski";
+    students[0].name = "Jan";
+    students[0].grades.grades_len = 3;
+    students[0].grades.grades_val = grades1;
+
+    students[1].id.kind = EMAIL;
+    students[1].id.StudentId_u.email = "anna.nowak@example.com";
+    students[1].surname = "Nowak";
+    students[1].name = "Anna";
+    students[1].grades.grades_len = 4;
+    students[1].grades.grades_val = grades2;
+
+    StudentList list = {.StudentList_len = 2, .StudentList_val = students};
+    return list;
 }
 
-int main() {
-    printf("=== DEMO: System XDR dla studentów ===\n\n");
-    
-    /* === TWORZENIE LISTY STUDENTÓW === */
-    ListaStudentow lista;
-    memset(&lista, 0, sizeof(ListaStudentow));
-    lista.ListaStudentow_len = 2;
-    lista.ListaStudentow_val = malloc(2 * sizeof(Student));
-    if (!lista.ListaStudentow_val) {
-        perror("malloc failed");
-        return 1;
-    }
-    memset(lista.ListaStudentow_val, 0, 2 * sizeof(Student));
+static int same_student(const Student *a, const Student *b)
+{
+    if (a->id.kind != b->id.kind) return 0;
+    if (a->id.kind == STUDENT_NUMBER && a->id.StudentId_u.number != b->id.StudentId_u.number) return 0;
+    if (a->id.kind == EMAIL && strcmp(a->id.StudentId_u.email, b->id.StudentId_u.email) != 0) return 0;
+    if (strcmp(a->surname, b->surname) != 0 || strcmp(a->name, b->name) != 0) return 0;
+    if (a->grades.grades_len != b->grades.grades_len) return 0;
+    for (u_int i = 0; i < a->grades.grades_len; i++)
+        if (a->grades.grades_val[i] != b->grades.grades_val[i]) return 0;
+    return 1;
+}
 
-    /* === WYPEŁNIANIE STUDENTA 1 (numer albumu) === */
-    Student *student1 = &lista.ListaStudentow_val[0];
-    student1->identyfikator.typ = NUMER_ALBUMU;
-    student1->identyfikator.IdentyfikatorStudenta_u.numer_albumu = 12345;
-    student1->nazwisko = strdup("Kowalski");
-    student1->imie = strdup("Jan");
-    Ocena oceny1[] = {DB, BDB, DST_P};
-    student1->oceny.oceny_len = 3;
-    student1->oceny.oceny_val = malloc(3 * sizeof(Ocena));
-    memcpy(student1->oceny.oceny_val, oceny1, 3 * sizeof(Ocena));
-    
-    /* === WYPEŁNIANIE STUDENTA 2 (email) === */
-    Student *student2 = &lista.ListaStudentow_val[1];
-    student2->identyfikator.typ = ADRES_EMAIL;
-    student2->identyfikator.IdentyfikatorStudenta_u.email = 
-        strdup("anna.nowak@student.pw.edu.pl");
-    student2->nazwisko = strdup("Nowak");
-    student2->imie = strdup("Anna");
-    Ocena oceny2[] = {BDB, BDB, DB_P, BDB};
-    student2->oceny.oceny_len = 4;
-    student2->oceny.oceny_val = malloc(4 * sizeof(Ocena));
-    memcpy(student2->oceny.oceny_val, oceny2, 4 * sizeof(Ocena));
-    
-    printf("Utworzono listę %u studentów:\n", lista.ListaStudentow_len);
-    for (u_int i = 0; i < lista.ListaStudentow_len; i++) {
-        print_student(&lista.ListaStudentow_val[i]);
-    }
-    
-    /* === SERIALIZACJA DO PLIKU === */
-    printf("=== SERIALIZACJA ===\n");
-    FILE *fp = fopen("studenci.dat", "wb");
-    if (!fp) {
-        printf("Błąd: nie można otworzyć pliku do zapisu!\n");
+static void print_student(const Student *s)
+{
+    if (s->id.kind == STUDENT_NUMBER)
+        printf("  %s %s, student number %u, grades:", s->name, s->surname, s->id.StudentId_u.number);
+    else
+        printf("  %s %s, e-mail %s, grades:", s->name, s->surname, s->id.StudentId_u.email);
+    for (u_int i = 0; i < s->grades.grades_len; i++)
+        printf(" %d", s->grades.grades_val[i]);
+    printf("\n");
+}
+
+int main(int argc, char *argv[])
+{
+    const char *path = argc > 1 ? argv[1] : "students.dat";
+    StudentList list = sample();
+
+    /* Encode into memory and show the bytes, one 4-byte unit per group. */
+    char bytes[512];
+    XDR mem;
+    xdrmem_create(&mem, bytes, sizeof bytes, XDR_ENCODE);
+    if (!xdr_StudentList(&mem, &list)) {
+        fprintf(stderr, "encoding into memory failed\n");
         return 1;
     }
-    
+    u_int size = xdr_getpos(&mem);
+    xdr_destroy(&mem);
+    printf("XDR encoding: %u bytes\n", size);
+    for (u_int i = 0; i < size; i++)
+        printf("%02x%s", (unsigned char)bytes[i], i % 16 == 15 ? "\n" : i % 4 == 3 ? "  " : "");
+    printf("\n");
+
+    /* Encode into a file and decode from it. */
+    FILE *f = fopen(path, "wb");
+    if (!f) { perror(path); return 1; }
     XDR xdrs;
-    xdrstdio_create(&xdrs, fp, XDR_ENCODE);
-    
-    if (!xdr_ListaStudentow(&xdrs, &lista)) {
-        printf("Błąd serializacji!\n");
-        xdr_destroy(&xdrs);
-        fclose(fp);
-        return 1;
-    }
-    
+    xdrstdio_create(&xdrs, f, XDR_ENCODE);
+    int ok = xdr_StudentList(&xdrs, &list);
     xdr_destroy(&xdrs);
-    fclose(fp);
-    printf("Dane zapisane do pliku 'studenci.dat'\n\n");
-    
-    /* === DESERIALIZACJA Z PLIKU === */
-    printf("=== DESERIALIZACJA ===\n");
-    fp = fopen("studenci.dat", "rb");
-    if (!fp) {
-        printf("Błąd: nie można otworzyć pliku do odczytu!\n");
-        printf("Sprawdź czy plik studenci.dat został utworzony.\n");
-        return 1;
-    }
-    
-    ListaStudentow loaded_lista;
-    memset(&loaded_lista, 0, sizeof(ListaStudentow));
-    
-    xdrstdio_create(&xdrs, fp, XDR_DECODE);
-    
-    if (!xdr_ListaStudentow(&xdrs, &loaded_lista)) {
-        printf("Błąd deserializacji!\n");
-        xdr_destroy(&xdrs);
-        fclose(fp);
-        return 1;
-    }
-    
+    fclose(f);
+    if (!ok) { fprintf(stderr, "encoding into %s failed\n", path); return 1; }
+
+    StudentList loaded;
+    memset(&loaded, 0, sizeof loaded);      /* XDR_DECODE allocates when pointers are NULL */
+    f = fopen(path, "rb");
+    if (!f) { perror(path); return 1; }
+    xdrstdio_create(&xdrs, f, XDR_DECODE);
+    ok = xdr_StudentList(&xdrs, &loaded);
     xdr_destroy(&xdrs);
-    fclose(fp);
-    
-    printf("Wczytano listę %u studentów z pliku:\n", loaded_lista.ListaStudentow_len);
-    for (u_int i = 0; i < loaded_lista.ListaStudentow_len; i++) {
-        print_student(&loaded_lista.ListaStudentow_val[i]);
+    fclose(f);
+    if (!ok) { fprintf(stderr, "decoding %s failed\n", path); return 1; }
+
+    printf("decoded %u students from %s:\n", loaded.StudentList_len, path);
+    int equal = loaded.StudentList_len == list.StudentList_len;
+    for (u_int i = 0; i < loaded.StudentList_len; i++) {
+        print_student(&loaded.StudentList_val[i]);
+        equal = equal && i < list.StudentList_len &&
+                same_student(&list.StudentList_val[i], &loaded.StudentList_val[i]);
     }
-    
-    /* === WERYFIKACJA === */
-    printf("=== WERYFIKACJA ===\n");
-    printf("Oryginalna lista: %u studentów\n", lista.ListaStudentow_len);
-    printf("Wczytana lista: %u studentów\n", loaded_lista.ListaStudentow_len);
-    
-    if (lista.ListaStudentow_len == loaded_lista.ListaStudentow_len) {
-        printf("✓ Liczba studentów się zgadza!\n");
-        
-        for (u_int i = 0; i < lista.ListaStudentow_len; i++) {
-            Student *orig = &lista.ListaStudentow_val[i];
-            Student *load = &loaded_lista.ListaStudentow_val[i];
-            
-            if (strcmp(orig->imie, load->imie) == 0 && 
-                strcmp(orig->nazwisko, load->nazwisko) == 0 &&
-                orig->identyfikator.typ == load->identyfikator.typ &&
-                orig->oceny.oceny_len == load->oceny.oceny_len) {
-                printf("✓ Student %u: dane podstawowe OK\n", i+1);
-            } else {
-                printf("✗ Student %u: różnica w danych!\n", i+1);
-            }
-        }
-    } else {
-        printf("✗ Różna liczba studentów!\n");
-    }
-    
-    printf("\n=== SUKCES! System XDR działa poprawnie ===\n");
-    
-    /* === ZWOLNIENIE PAMIĘCI === */
-    // Zwolnienie oryginalnej listy (rpcgen używa xdr_free)
-    xdr_free((xdrproc_t)xdr_ListaStudentow, (char*)&lista);
-    // Zwolnienie wczytanej listy (rpcgen używa xdr_free)
-    xdr_free((xdrproc_t)xdr_ListaStudentow, (char*)&loaded_lista);
-    
-    return 0;
+    xdr_free((xdrproc_t)xdr_StudentList, (char *)&loaded);
+
+    printf("%s\n", equal ? "ok: decoded list equals the original" : "FAIL: decoded list differs");
+    return equal ? 0 : 1;
 }

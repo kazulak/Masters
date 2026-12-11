@@ -1,60 +1,41 @@
-# Krok 4.1: Importujemy wygenerowane klasy
-import student_pb2
+"""Encode a StudentList with Protocol Buffers, decode it again and compare.
 
-# === TWORZENIE DANYCH ===
+Run `make` first: it generates student_pb2.py from student.proto with protoc.
+"""
+import sys
+from pathlib import Path
 
-# Tworzymy główny obiekt, który będzie przechowywał listę studentów
-students_list = student_pb2.StudentsList()
-
-# --- Student 1: Jan Kowalski (identyfikator: numer albumu) ---
-student1 = students_list.studenci.add()
-student1.nr_albumu = 12345
-student1.imie = "Jan"
-student1.nazwisko = "Kowalski"
-# Dodajemy oceny do listy, używając wartości z naszego Enum
-student1.oceny.extend([student_pb2.BDB, student_pb2.DB, student_pb2.DST_P])
-
-# --- Student 2: Anna Nowak (identyfikator: e-mail) ---
-student2 = students_list.studenci.add()
-student2.email = "anna.nowak@example.com"
-student2.imie = "Anna"
-student2.nazwisko = "Nowak"
-student2.oceny.extend([student_pb2.DST, student_pb2.NDST])
+import student_pb2 as pb
 
 
-print("--- Dane przed serializacją ---")
-print(students_list)
+def sample() -> pb.StudentList:
+    students = pb.StudentList()
+    jan = students.students.add(number=12345, surname="Kowalski", name="Jan")
+    jan.grades.extend([pb.GOOD, pb.VERY_GOOD, pb.SATISFACTORY_PLUS])
+    anna = students.students.add(email="anna.nowak@example.com", surname="Nowak", name="Anna")
+    anna.grades.extend([pb.VERY_GOOD, pb.VERY_GOOD, pb.GOOD_PLUS, pb.VERY_GOOD])
+    return students
 
 
-# === SERIALIZACJA (ZAPIS DO PLIKU) ===
+def main() -> int:
+    path = Path(sys.argv[1] if len(sys.argv) > 1 else "students.db")
+    original = sample()
+    data = original.SerializeToString()
+    print(f"protobuf encoding: {len(data)} bytes")
+    print(data.hex(" ", -4))
+    path.write_bytes(data)
 
-# Krok 4.2: Serializujemy obiekt do postaci binarnej i zapisujemy w pliku
-file_path = "students.db"
-with open(file_path, "wb") as f:
-    f.write(students_list.SerializeToString())
+    loaded = pb.StudentList.FromString(path.read_bytes())
+    print(f"decoded {len(loaded.students)} students from {path}:")
+    for s in loaded.students:
+        ident = f"student number {s.number}" if s.WhichOneof("id") == "number" else f"e-mail {s.email}"
+        grades = " ".join(pb.Grade.Name(g) for g in s.grades)
+        print(f"  {s.name} {s.surname}, {ident}, grades: {grades}")
 
-print(f"\n✅ Dane zostały zapisane do pliku: {file_path}")
+    equal = loaded == original
+    print("ok: decoded list equals the original" if equal else "FAIL: decoded list differs")
+    return 0 if equal else 1
 
 
-# === DESERIALIZACJA (ODCZYT Z PLIKU) ===
-
-# Krok 4.3: Wczytujemy dane binarne z pliku i parsujemy je do nowego obiektu
-new_students_list = student_pb2.StudentsList()
-
-with open(file_path, "rb") as f:
-    new_students_list.ParseFromString(f.read())
-
-print("\n--- Dane po deserializacji (odczytane z pliku) ---")
-# Krok 4.4: Wyświetlamy odczytane dane, aby sprawdzić poprawność
-for student in new_students_list.studenci:
-    print(f"\nStudent: {student.imie} {student.nazwisko}")
-    
-    # Sprawdzamy, który identyfikator jest ustawiony
-    if student.HasField("nr_albumu"):
-        print(f"  ID: Numer albumu - {student.nr_albumu}")
-    elif student.HasField("email"):
-        print(f"  ID: Email - {student.email}")
-        
-    # Odczytujemy oceny - dostajemy liczby, musimy je zmapować na nazwy
-    grade_names = [student_pb2.Grade.Name(g) for g in student.oceny]
-    print(f"  Oceny: {grade_names}")
+if __name__ == "__main__":
+    sys.exit(main())
