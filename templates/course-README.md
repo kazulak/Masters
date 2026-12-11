@@ -13,6 +13,15 @@ Two to four sentences: what the course is about and how it approaches it.
 | 01 | [Topic with a folder](01-topic-slug/) | ... |
 | 02 | Topic without a folder | ... |
 
+## Projects
+
+| Project | What it is |
+|---|---|
+| [Project name](projects/project-slug/) | one line: what it builds and what it measures |
+
+Projects that span several topics live in `projects/`; each has its own README with its design,
+how to build and test it, and its results.
+
 <!-- connections:start -->
 ## Connections
 
