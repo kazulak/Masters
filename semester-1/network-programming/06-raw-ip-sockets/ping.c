@@ -1,130 +1,154 @@
+/*
+ * ICMP echo over a raw socket: ping [-c COUNT] [-W TIMEOUT_MS] [-i INTERVAL_MS] ADDRESS
+ *
+ * Sends COUNT (default: until Ctrl+C) echo requests to an IPv4 ADDRESS.
+ *
+ * - Every raw ICMP socket receives every ICMP packet that arrives, so a reply
+ *   is ours only if its identifier is our PID (low 16 bits) and its sequence
+ *   number is the request we are waiting for; a late reply to an earlier
+ *   request is reported and skipped.
+ * - Each request waits at most TIMEOUT_MS (default 1000) for its reply.
+ * - The round-trip time comes from CLOCK_MONOTONIC, read just before sendto.
+ * - Ctrl+C only sets a flag; main prints the summary. printf and exit are not
+ *   safe in a signal handler.
+ *
+ * Exit status: 0 if at least one reply arrived, 1 otherwise. Needs CAP_NET_RAW.
+ */
 #include <arpa/inet.h>
+#include <errno.h>
+#include <netinet/ip.h>
 #include <netinet/ip_icmp.h>
+#include <poll.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
-#include <sys/time.h>
+#include <time.h>
 #include <unistd.h>
 
-char *argv1;
-int tx = 0, rx = 0;
+static volatile sig_atomic_t stopped;
 
-void cleanup() {
-    printf("\n--- %s ping statistics ---\n", argv1);
-    int packet_loss = (tx > 0) ? ((tx - rx) * 100) / tx : 0;
-    printf("%d packets transmitted, %d packets received, %d%% packet loss\n", tx, rx, packet_loss);
+static void stop(int signo)
+{
+    (void)signo;
+    stopped = 1;
 }
 
-void stop(int signo) {
-    (void)signo; // Avoid unused parameter warning
-    exit(EXIT_SUCCESS);
+static double now_ms(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return ts.tv_sec * 1e3 + ts.tv_nsec / 1e6;
 }
 
-void tdiff(struct timeval *t1, struct timeval *t2) {
-    long sec_diff = t2->tv_sec - t1->tv_sec;
-    long usec_diff = t2->tv_usec - t1->tv_usec;
-    if (usec_diff < 0) {
-        sec_diff--;
-        usec_diff += 1000000;
-    }
-    t1->tv_sec = sec_diff;
-    t1->tv_usec = usec_diff;
-}
-
-uint16_t chksum(uint16_t *addr, int len) {
-    int nleft = len;
+/* The Internet checksum (RFC 1071): one's complement of the one's-complement sum. */
+static uint16_t checksum(const void *data, size_t len)
+{
+    const uint8_t *p = data;
     uint32_t sum = 0;
-    uint16_t *w = addr;
-    uint16_t result;
-
-    while (nleft > 1) {
-        sum += *w++;
-        nleft -= 2;
-    }
-    if (nleft == 1) {
-        *(uint8_t *)&result = *(uint8_t *)w;
-        sum += result;
-    }
-    sum = (sum >> 16) + (sum & 0xffff);
-    sum += (sum >> 16);
-    result = ~sum;
-    return result;
+    for (; len > 1; p += 2, len -= 2)
+        sum += (uint32_t)(p[0] << 8 | p[1]);
+    if (len == 1)
+        sum += (uint32_t)(p[0] << 8);
+    while (sum >> 16)
+        sum = (sum & 0xffff) + (sum >> 16);
+    return htons((uint16_t)~sum);
 }
 
-int main(int argc, char **argv) {
-    if (argc < 2) {
-        fprintf(stderr, "Usage: %s <IP_ADDRESS>\n", argv[0]);
-        return EXIT_FAILURE;
-    }
+static void usage(const char *prog)
+{
+    fprintf(stderr, "usage: %s [-c COUNT] [-W TIMEOUT_MS] [-i INTERVAL_MS] ADDRESS\n", prog);
+    exit(2);
+}
 
-    int sfd = socket(PF_INET, SOCK_RAW, IPPROTO_ICMP);
+int main(int argc, char **argv)
+{
+    int count = 0, timeout = 1000, interval = 1000, opt;
+    while ((opt = getopt(argc, argv, "c:W:i:")) != -1) {
+        switch (opt) {
+        case 'c': count = atoi(optarg); break;
+        case 'W': timeout = atoi(optarg); break;
+        case 'i': interval = atoi(optarg); break;
+        default: usage(argv[0]);
+        }
+    }
+    struct sockaddr_in to = {.sin_family = AF_INET};
+    if (argc - optind != 1 || inet_pton(AF_INET, argv[optind], &to.sin_addr) != 1)
+        usage(argv[0]);
+    const char *target = argv[optind];
+
+    int sfd = socket(AF_INET, SOCK_RAW, IPPROTO_ICMP);
     if (sfd < 0) {
-        perror("socket creation failed");
-        return EXIT_FAILURE;
+        perror("socket");
+        return 1;
     }
+    struct sigaction sa = {.sa_handler = stop};       /* no SA_RESTART: poll returns EINTR */
+    sigaction(SIGINT, &sa, NULL);
 
-    struct sockaddr_in snd = {0};
-    snd.sin_family = AF_INET;
-    snd.sin_port = 0;
-    if (inet_pton(AF_INET, argv[1], &snd.sin_addr) <= 0) {
-        fprintf(stderr, "Invalid address: %s\n", argv[1]);
-        close(sfd);
-        return EXIT_FAILURE;
-    }
+    struct {
+        struct icmphdr hdr;
+        char data[16];
+    } req;
+    memset(&req, 0, sizeof req);
+    memcpy(req.data, "ping from a lab", 16);
+    req.hdr.type = ICMP_ECHO;
+    req.hdr.un.echo.id = htons((uint16_t)getpid());
 
-    atexit(cleanup);
-    signal(SIGINT, stop);
-    argv1 = argv[1];
-
-    struct icmphdr req = {0};
-    req.type = ICMP_ECHO;
-    req.code = 0;
-    req.un.echo.id = htons(getpid() & 0xffff); // Unique ID based on PID
-
-    char buf[2048];
-    struct sockaddr_in rcv;
-    socklen_t sl = sizeof(rcv);
-
-    printf("PING %s\n", argv[1]);
-    while (1) {
-        tx++;
-        req.un.echo.sequence = htons(tx);
-        req.checksum = 0;
-        req.checksum = chksum((uint16_t *)&req, sizeof(req));
-
-        struct timeval out;
-        gettimeofday(&out, NULL);
-        if (sendto(sfd, &req, sizeof(req), 0, (struct sockaddr *)&snd, sizeof(snd)) < 0) {
-            perror("sendto failed");
+    printf("PING %s: %zu data bytes\n", target, sizeof req.data);
+    fflush(stdout);
+    int sent = 0, received = 0;
+    for (int seq = 1; !stopped && (count == 0 || seq <= count); seq++) {
+        req.hdr.un.echo.sequence = htons((uint16_t)seq);
+        req.hdr.checksum = 0;
+        req.hdr.checksum = checksum(&req, sizeof req);
+        double start = now_ms();
+        if (sendto(sfd, &req, sizeof req, 0, (struct sockaddr *)&to, sizeof to) < 0) {
+            perror("sendto");
             break;
         }
+        sent++;
 
-        int rc = recvfrom(sfd, buf, sizeof(buf), 0, (struct sockaddr *)&rcv, &sl);
-        if (rc < 0) {
-            perror("recvfrom failed");
-            break;
-        }
-
-        struct timeval in;
-        gettimeofday(&in, NULL);
-        if (rcv.sin_addr.s_addr == snd.sin_addr.s_addr) {
-            struct iphdr *ip = (struct iphdr *)buf;
-            struct icmphdr *rep = (struct icmphdr *)(buf + (ip->ihl * 4));
-            if (rep->type == ICMP_ECHOREPLY && rep->un.echo.id == req.un.echo.id) {
-                rx++;
-                struct timeval diff;
-                tdiff(&diff, &in); // Note: 'out' is modified, so use 'in' as base
-                long rtt = diff.tv_sec * 1000000 + diff.tv_usec;
-                printf("%d bytes from %s: icmp_seq=%d ttl=%d time=%.3f ms\n",
-                       rc - (ip->ihl * 4), argv[1], ntohs(rep->un.echo.sequence),
-                       ip->ttl, rtt / 1000.0);
+        int answered = 0;
+        while (!answered && !stopped) {
+            int left = (int)(start + timeout - now_ms());
+            struct pollfd p = {.fd = sfd, .events = POLLIN};
+            if (left <= 0 || poll(&p, 1, left) <= 0)
+                break;                              /* timed out, or interrupted */
+            char buf[1500];
+            struct sockaddr_in from;
+            socklen_t fromlen = sizeof from;
+            ssize_t n = recvfrom(sfd, buf, sizeof buf, 0, (struct sockaddr *)&from, &fromlen);
+            if (n < (ssize_t)sizeof(struct iphdr))
+                continue;
+            const struct iphdr *ip = (const struct iphdr *)buf;
+            size_t hlen = 4u * ip->ihl;
+            if ((size_t)n < hlen + sizeof(struct icmphdr) || from.sin_addr.s_addr != to.sin_addr.s_addr)
+                continue;
+            const struct icmphdr *rep = (const struct icmphdr *)(buf + hlen);
+            if (rep->type != ICMP_ECHOREPLY || rep->un.echo.id != req.hdr.un.echo.id)
+                continue;                           /* not a reply to this process */
+            int rseq = ntohs(rep->un.echo.sequence);
+            if (rseq != seq) {
+                printf("late reply for icmp_seq=%d\n", rseq);
+                continue;
             }
+            printf("%zd bytes from %s: icmp_seq=%d ttl=%d time=%.3f ms\n", n - (ssize_t)hlen,
+                   target, seq, ip->ttl, now_ms() - start);
+            answered = 1;
         }
-        sleep(1);
-    }
+        if (answered)
+            received++;
+        else if (!stopped)
+            printf("no reply for icmp_seq=%d within %d ms\n", seq, timeout);
+        fflush(stdout);
 
+        int pause = (int)(start + interval - now_ms());
+        if (!stopped && (count == 0 || seq < count) && pause > 0)
+            poll(NULL, 0, pause);
+    }
+    printf("--- %s ping statistics ---\n%d packets transmitted, %d received, %d%% packet loss\n",
+           target, sent, received, sent ? (sent - received) * 100 / sent : 0);
     close(sfd);
-    return EXIT_SUCCESS;
+    return received > 0 ? 0 : 1;
 }

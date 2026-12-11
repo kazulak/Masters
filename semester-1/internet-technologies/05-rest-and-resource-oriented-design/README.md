@@ -72,7 +72,7 @@ cd library-api && python run.py      # http://localhost:5000/api/v1/books
 - Builds on [NPR 04 Remote procedure call](../../distributed-processing-tools/04-remote-procedure-call/): idempotent, stateless RPC services; the same concerns in REST
 - Feeds into [BSR 08 Web services and SOA security](../../distributed-systems-security/): REST services, and how they are secured
 - Feeds into [PSR 01 Cloud architecture and microservices](../../../semester-3/distributed-systems-design/): resource-oriented REST APIs for microservices
-- Shared with [PSIEC 11 Application protocols with libcurl](../../network-programming/): HTTP from a C client library and HTTP as an architectural style
+- Shared with [PSIEC 11 Application protocols with libcurl](../../network-programming/11-application-protocols-with-libcurl/): HTTP from a C client library and HTTP as an architectural style
 
 <!-- connections:end -->
 

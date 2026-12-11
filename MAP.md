@@ -428,7 +428,7 @@ flowchart LR
 | [NPR 03 Data serialization](semester-1/distributed-processing-tools/03-data-serialization/) | → | [TI 04 SOA, SOAP and WSDL](semester-1/internet-technologies/) | describing data and interfaces: XDR and protobuf, then XML Schema and WSDL |
 | [PSIEC 09 Concurrent server architectures](semester-1/network-programming/) | → | [TI 06 Asynchronous servers in Python](semester-1/internet-technologies/) | select, poll and epoll sit under asyncio and Tornado event loops |
 | [PSIEC 01 Sockets refresher](semester-1/network-programming/01-sockets-refresher/) | → | [TI 03 WebSocket](semester-1/internet-technologies/03-websocket/) | framing messages on a TCP byte stream, as WebSocket frames do |
-| [PSIEC 11 Application protocols with libcurl](semester-1/network-programming/) | ↔ | [TI 05 REST and resource-oriented design](semester-1/internet-technologies/05-rest-and-resource-oriented-design/) | HTTP from a C client library and HTTP as an architectural style |
+| [PSIEC 11 Application protocols with libcurl](semester-1/network-programming/11-application-protocols-with-libcurl/) | ↔ | [TI 05 REST and resource-oriented design](semester-1/internet-technologies/05-rest-and-resource-oriented-design/) | HTTP from a C client library and HTTP as an architectural style |
 | [MBP 08 Fork-join parallelism](semester-1/secure-programming/08-fork-join-parallelism/) | → | [SRDS 04 Spark and RDDs](semester-2/large-scale-distributed-systems/) | computation DAGs, work and span; Spark schedules a DAG of stages |
 | [NPR 08 Message-oriented middleware](semester-1/distributed-processing-tools/08-message-oriented-middleware/) | → | [SRDS 06 Distributed file systems and queues](semester-2/large-scale-distributed-systems/) | message queues; distributed logs and queueing systems at scale |
 | [NPR 04 Remote procedure call](semester-1/distributed-processing-tools/04-remote-procedure-call/) | → | [PSR 01 Cloud architecture and microservices](semester-3/distributed-systems-design/) | RPC and gRPC as calls between microservices |
@@ -482,14 +482,14 @@ flowchart LR
 
 | From | | To | What |
 |---|---|---|---|
-| [PSIEC 10 Broadcast and multicast](semester-1/network-programming/) | → | [AROZ 02 Broadcast and group communication](semester-1/distributed-algorithms/) | IP multicast is the unreliable layer reliable broadcast builds on |
+| [PSIEC 10 Broadcast and multicast](semester-1/network-programming/10-broadcast-and-multicast/) | → | [AROZ 02 Broadcast and group communication](semester-1/distributed-algorithms/) | IP multicast is the unreliable layer reliable broadcast builds on |
 | [PSIEC 01 Sockets refresher](semester-1/network-programming/01-sockets-refresher/) | → | [BSR 03 DNSSEC](semester-1/distributed-systems-security/) | name resolution, and what DNSSEC adds to it |
 | [PSIEC 03 Packet sockets](semester-1/network-programming/03-packet-sockets/) | → | [BSR 06 Firewalls, IDS and IPS](semester-1/distributed-systems-security/) | reading raw frames, the way an IDS sees traffic |
 | [PSIEC 04 libpcap and libnet](semester-1/network-programming/04-libpcap-and-libnet/) | → | [BSR 06 Firewalls, IDS and IPS](semester-1/distributed-systems-security/) | packet capture with libpcap, as IDS such as Snort and Suricata do it |
 | [PSIEC 05 Routing tables and netlink](semester-1/network-programming/05-routing-tables-and-netlink/) | → | [BSR 05 VPNs: IPsec and OpenVPN](semester-1/distributed-systems-security/) | routing tables and PF_KEY key-management sockets, which IPsec uses |
 | [PSIEC 06 Raw IP sockets](semester-1/network-programming/06-raw-ip-sockets/) | → | [BSR 07 DDoS protection](semester-1/distributed-systems-security/) | hand-crafted raw packets, the material of floods and spoofing |
 | [PSIEC 04 libpcap and libnet](semester-1/network-programming/04-libpcap-and-libnet/) | → | [ZSR 02 Flow monitoring](semester-2/distributed-systems-management/) | per-packet capture; NetFlow and sFlow summarise traffic into flows |
-| [PSIEC 12 SDN and OpenFlow](semester-1/network-programming/) | → | [ZSR 01 SNMP and network management](semester-2/distributed-systems-management/) | SDN controllers as a form of network management |
+| [PSIEC 12 SDN and OpenFlow](semester-1/network-programming/12-sdn-and-openflow/) | → | [ZSR 01 SNMP and network management](semester-2/distributed-systems-management/) | SDN controllers as a form of network management |
 
 <!-- map:thread:network:end -->
 

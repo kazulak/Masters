@@ -24,16 +24,23 @@ list of protocol addresses.
 
 | File | What it does |
 |---|---|
-| `ifinfo.c` | lists interfaces with `SIOCGIFCONF`, prints address and MAC (course-provided, M. Kalewski) |
-| `if_updown.c` | `./if_updown <if> 0|1` toggles `IFF_UP` |
-| `if_promisc.c` | `./if_promisc <if> 0|1` toggles `IFF_PROMISC` |
-| `ifsetup.c` | sets address and netmask (course-provided, M. Kalewski) |
-| `ifaddrs.c` | walks `getifaddrs` for IPv4, IPv6 and link-layer entries |
+| `ifinfo.c` | lists interfaces with `SIOCGIFCONF`, with MAC and IPv4 address (course-provided, M. Kalewski) |
+| `ifaddrs.c` | walks `getifaddrs`: IPv4 with netmask and broadcast, IPv6, and link-layer entries |
+| `ifsetup.c` | `./ifsetup IFACE IP NETMASK` sets the address and netmask and brings the interface up (course-provided, M. Kalewski) |
+| `if_updown.c` | `./if_updown IFACE 0\|1` clears or sets `IFF_UP` |
+| `if_promisc.c` | `./if_promisc IFACE 0\|1` clears or sets `IFF_PROMISC` |
+| `test.sh` | configures a dummy interface with each program and checks the result with `ip` |
 
-Linux only; the setters need root. Use a VM or a throwaway interface (`ip link add dummy0 type dummy`).
+The setters need `CAP_NET_ADMIN`. In the course container (`make shell`), a dummy interface is a
+safe target:
 
 ```bash
-gcc -Wall ifaddrs.c -o ifaddrs && ./ifaddrs
+make
+ip link add dummy0 type dummy
+./ifsetup dummy0 10.2.0.1 255.255.255.0
+./ifinfo
+./if_promisc dummy0 1 && ip link show dummy0
+make test
 ```
 
 ## Check yourself

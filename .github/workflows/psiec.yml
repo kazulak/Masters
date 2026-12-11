@@ -1,0 +1,32 @@
+name: psiec
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "semester-1/network-programming/**"
+      - ".github/workflows/psiec.yml"
+  pull_request:
+    paths:
+      - "semester-1/network-programming/**"
+      - ".github/workflows/psiec.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      # The SCTP tests need the module in the host kernel: containers cannot load modules.
+      - name: Load the SCTP module
+        run: |
+          sudo modprobe sctp || {
+            sudo apt-get update && sudo apt-get install -y "linux-modules-extra-$(uname -r)" &&
+            sudo modprobe sctp
+          }
+      - name: Build the image
+        run: make -C semester-1/network-programming image
+      - name: Test every topic
+        run: make -C semester-1/network-programming test
