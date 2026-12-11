@@ -22,14 +22,18 @@ test:
 	$(COMPOSE) run --rm dev make in-image-test; status=$$?; $(COMPOSE) down; exit $$status
 
 shell:
-	$(COMPOSE) run --rm dev bash
+	$(COMPOSE) run --rm dev bash -c 'bash; $(OWN)'
 
-# The targets below run inside the image.
+# The targets below run inside the image, as root (the Sun RPC test starts rpcbind).
+# OWN gives everything written under /work back to the owner of the folder.
+OWN = chown -R "$$(stat -c %u:%g /work)" /work 2>/dev/null || true
+
 in-image-build:
-	set -e; for d in $(DIRS); do $(MAKE) -C $$d all; done
+	status=0; for d in $(DIRS); do $(MAKE) -C $$d all || { status=1; break; }; done; \
+	$(OWN); exit $$status
 
 in-image-test:
 	failed=""; for d in $(DIRS); do echo "== $$d"; $(MAKE) -C $$d test || failed="$$failed $$d"; done; \
-	if [ -n "$$failed" ]; then echo "failed:$$failed"; exit 1; fi
+	$(OWN); if [ -n "$$failed" ]; then echo "failed:$$failed"; exit 1; fi
 
 .PHONY: image build test shell in-image-build in-image-test
