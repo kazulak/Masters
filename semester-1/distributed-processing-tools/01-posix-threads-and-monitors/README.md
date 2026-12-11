@@ -37,22 +37,27 @@ stateDiagram-v2
 
 | File | What it shows |
 |---|---|
-| `prod_kons_1.c` | one producer, one consumer, a one-slot buffer (`data_available` flag) |
-| `prod_kons_n.c` | a circular buffer of 5 slots; `broadcast` to release consumers at the end |
-| `prod2_kons2_n.c` | two producers and two consumers sharing one bounded buffer |
-| `prod2_kons2_n_ciag.c` | producers insert sequences of items (`LMAX`) at once |
+| `single_slot.c` | one producer, one consumer, a one-slot buffer; the end marker is sent only once the slot is empty |
+| `ring_buffer.c` | a circular buffer of 5 slots; `broadcast` releases the consumers at the end |
+| `two_by_two.c` | two producers and two consumers sharing one bounded buffer and one `in`/`out` pair |
+| `sequences.c` | producers insert runs of 3 items at once; a run is never split by another producer |
+| `test.sh` | checks that every item is consumed exactly once and that runs stay unbroken |
 
 ```bash
-gcc -Wall -pthread prod_kons_n.c -o prod_kons_n && ./prod_kons_n
+make
+./two_by_two
+make test
 ```
 
-Comments in the code are in Polish.
+`make test` also builds the programs with ThreadSanitizer and runs them, unless
+`/proc/sys/vm/mmap_rnd_bits` is above 28: the sanitizer in GCC 14 cannot map its shadow memory with
+more address randomisation, and the script says it skips them.
 
 ## Check yourself
 
-1. Replace the `while` around `pthread_cond_wait` with `if` in `prod2_kons2_n.c`. Which
-   interleaving breaks it?
-2. Why does `prod_kons_n.c` use `broadcast` at the end instead of `signal`?
+1. Replace the `while` around `pthread_cond_wait` with `if` in `two_by_two.c`. Which
+   interleaving breaks it, and does `make test` notice?
+2. Why does `ring_buffer.c` use `broadcast` at the end instead of `signal`?
 3. With a single condition variable for both producers and consumers, what goes wrong with
    `signal`?
 

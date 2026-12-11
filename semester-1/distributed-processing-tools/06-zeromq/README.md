@@ -28,14 +28,16 @@ pipeline) are the vocabulary of every message-based system, and this is the tran
 
 | File | Role |
 |---|---|
-| `req-all.c` | server with three endpoints: `REP` on 5610, `PUB` on 6010, `PULL` on 6015 |
-| `req-all-client.c` | client for any of them: `./req-all-client rep tcp://localhost:5610` (also `sub`, `push`) |
-| `req-rep.c`, `req-sub.c`, `req-pull.c` | lab clients written against the university's lab server (`unixlab.cs.put.poznan.pl`); change the address to run them locally |
+| `server.c` | three processes: `REP` on 5610 (echoes each request), `PUB` on 6010 (a tick every 200 ms), `PULL` on 6015 (prints what it receives) |
+| `client.c` | a client for any of them: `rep`, `sub` or `push`, with a 2-second receive timeout |
 
 ```bash
-make            # needs libzmq (e.g. apt install libzmq3-dev)
-./req-all &
-./req-all-client rep tcp://localhost:5610
+make            # needs libzmq (apt install libzmq3-dev)
+./server &
+./client rep tcp://localhost:5610 3
+./client sub tcp://localhost:6010 3
+./client push tcp://localhost:6015 3
+make test
 ```
 
 ## Check yourself
