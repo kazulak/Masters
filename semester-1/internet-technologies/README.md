@@ -40,7 +40,7 @@ Linked topics have a folder with notes or code.
 
 **Shared with**
 
-- [05 REST and resource-oriented design](05-rest-and-resource-oriented-design/) ↔ [PSIEC 11 Application protocols with libcurl](../network-programming/): HTTP from a C client library and HTTP as an architectural style
+- [05 REST and resource-oriented design](05-rest-and-resource-oriented-design/) ↔ [PSIEC 11 Application protocols with libcurl](../network-programming/11-application-protocols-with-libcurl/): HTTP from a C client library and HTTP as an architectural style
 
 <!-- connections:end -->
 

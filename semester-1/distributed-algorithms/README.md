@@ -30,7 +30,7 @@ Linked topics have a folder with notes or code.
 
 **Builds on**
 
-- [PSIEC 10 Broadcast and multicast](../network-programming/) → 02 Broadcast and group communication: IP multicast is the unreliable layer reliable broadcast builds on
+- [PSIEC 10 Broadcast and multicast](../network-programming/10-broadcast-and-multicast/) → 02 Broadcast and group communication: IP multicast is the unreliable layer reliable broadcast builds on
 
 **Feeds into**
 
