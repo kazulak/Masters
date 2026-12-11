@@ -1,20 +1,15 @@
-import pika
+"""Take tasks from the durable queue: point_to_point_consumer.py [--count N]
 
-# Funkcja obsługująca odebrane wiadomości
-def callback(ch, method, properties, body):
-    print(f"Odebrano: {body.decode()}")
-    # Potwierdzenie przetworzenia wiadomości
-    ch.basic_ack(delivery_tag=method.delivery_tag)
+prefetch_count=1 gives each consumer one unacknowledged task at a time, so
+work goes to whichever consumer is free instead of strictly in turn.
+"""
+import sys
 
-# Nawiązanie połączenia z serwerem RabbitMQ
-connection = pika.BlockingConnection(pika.ConnectionParameters('localhost'))
-channel = connection.channel()
+from common import connect, consume, count_arg
 
-# Deklaracja kolejki
-channel.queue_declare(queue='point_to_point_queue')
-
-# Ustawienie konsumenta
-channel.basic_consume(queue='point_to_point_queue', on_message_callback=callback)
-
-print('Oczekiwanie na wiadomości. Aby zakończyć, naciśnij CTRL+C')
-channel.start_consuming()
+count, _ = count_arg(sys.argv[1:])
+with connect() as connection:
+    channel = connection.channel()
+    channel.queue_declare(queue="tasks", durable=True)
+    channel.basic_qos(prefetch_count=1)
+    consume(channel, "tasks", count, ack=True)

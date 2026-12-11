@@ -1,25 +1,16 @@
-import pika
+"""Send a log line with a severity: direct_producer.py SEVERITY MESSAGE...
+
+A direct exchange delivers it to the queues bound with exactly that key.
+"""
 import sys
 
-# Nawiązanie połączenia z serwerem RabbitMQ
-connection = pika.BlockingConnection(pika.ConnectionParameters('localhost'))
-channel = connection.channel()
+from common import connect, usage
 
-# Deklaracja wymiany typu direct
-channel.exchange_declare(exchange='direct_logs', exchange_type='direct')
-
-# Ustalenie klucza routingu i wiadomości
-severity = sys.argv[1] if len(sys.argv) > 1 else 'info'
-message = ' '.join(sys.argv[2:]) or 'Hello World!'
-
-# Wysłanie wiadomości
-channel.basic_publish(
-    exchange='direct_logs',
-    routing_key=severity,
-    body=message.encode()
-)
-
-print(f" [x] Wysłano {severity}: {message}")
-
-# Zamknięcie połączenia
-connection.close()
+if len(sys.argv) < 3:
+    usage("direct_producer.py info|warning|error MESSAGE...")
+severity, message = sys.argv[1], " ".join(sys.argv[2:])
+with connect() as connection:
+    channel = connection.channel()
+    channel.exchange_declare(exchange="direct_logs", exchange_type="direct")
+    channel.basic_publish(exchange="direct_logs", routing_key=severity, body=message.encode())
+    print(f"sent {severity}: {message}")

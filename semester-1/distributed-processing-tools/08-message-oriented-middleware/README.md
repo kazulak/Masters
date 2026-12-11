@@ -22,25 +22,35 @@ In AMQP (RabbitMQ's model) a producer never sends to a queue directly. It publis
 
 - **Queuing** (one queue, several consumers) spreads work: each message goes to one consumer.
 - **Publish-subscribe** (one queue per subscriber) copies each message to everyone.
-- Acknowledgements, durable queues and persistent messages decide what survives a crash.
+- Acknowledgements, durable queues and persistent messages decide what survives a crash:
+  - a message is removed from the queue only when the consumer acknowledges it, so a consumer that
+    dies mid-message leaves it for another one;
+  - a durable queue survives a broker restart, and a persistent message in it is written to disk.
+- `basic_qos(prefetch_count=1)` limits a consumer to one unacknowledged message. Without it the
+  broker deals messages out in turn, however busy each consumer is.
 
 ## Hands-on
 
 | Files | Pattern |
 |---|---|
-| `point_to_point_producer.py`, `point_to_point_consumer.py` | one named queue |
-| `one_to_many_producer.py`, `one_to_many_consumer.py` | `fanout` exchange |
-| `direct_producer.py`, `direct_consumer_info.py`, `direct_consumer_error_warning.py` | `direct` exchange, routing by severity |
-| `topic_producer.py`, `topic_consumer.py` | `topic` exchange |
+| `point_to_point_producer.py`, `point_to_point_consumer.py` | a durable work queue with persistent messages, manual acks and `prefetch_count=1` |
+| `one_to_many_producer.py`, `one_to_many_consumer.py` | `fanout` exchange; each consumer has its own exclusive queue |
+| `direct_producer.py`, `direct_consumer.py` | `direct` exchange, routing by severity |
+| `topic_producer.py`, `topic_consumer.py` | `topic` exchange, routing by pattern |
+| `common.py` | the connection (`RABBITMQ_HOST`, default `localhost`) and the consumer loop |
+| `test_patterns.py` | runs each pair against a live broker and checks who received what |
 
 ```bash
-docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management
-pip install pika
-python direct_consumer_error_warning.py warning error &
+docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:4-management
+pip install -r ../requirements.txt
+python direct_consumer.py warning error &
 python direct_producer.py error "disk full"
+make test
 ```
 
-The management UI is at <http://localhost:15672> (guest/guest).
+Consumers run until Ctrl+C, or stop after `--count N` messages. The management UI is at
+<http://localhost:15672> (guest/guest). From the course folder, `make test` starts the broker with
+Compose and runs the tests against it.
 
 ## Check yourself
 
