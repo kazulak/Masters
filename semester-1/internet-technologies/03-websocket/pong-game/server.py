@@ -313,7 +313,7 @@ class GameManager:
 # Globalny manager gier
 game_manager = GameManager()
 
-async def handle_client(websocket, path):
+async def handle_client(websocket):  # websockets 14+ passes only the connection
     """Obsługuje połączenia WebSocket od klientów."""
     player_id = None
     game = None
