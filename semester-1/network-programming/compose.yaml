@@ -1,0 +1,11 @@
+# The course image with this folder mounted. The tests create network
+# namespaces, veth pairs and dummy interfaces, so the container is privileged;
+# it still has its own network namespace and does not touch the host's.
+services:
+  dev:
+    build: .
+    image: psiec-dev
+    privileged: true
+    volumes:
+      - .:/work
+    working_dir: /work
