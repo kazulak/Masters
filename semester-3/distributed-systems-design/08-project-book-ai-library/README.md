@@ -287,7 +287,7 @@ Recommended final demo flow:
 
 What is still not production-grade:
 
-- Local email/password auth is intentionally simple and should be replaced by Entra External ID, Azure AD B2C, Clerk, or another real identity provider.
+- Local email/password auth is intentionally simple and should be replaced by Entra External ID, Azure AD B2C, Clerk, or another real identity provider. Passwords are stored as salted scrypt hashes; the other services trust the `X-User-Id` header without checking it.
 - Azure deployment still uses connection strings and ACR admin credentials; managed identity/RBAC is the next hardening step.
 - Local Ollama is for a cost-free demo. Azure OpenAI is supported behind `llm-service`, but real deployment settings must be provided to use it.
 - Only the frontend and Recommendation API are public in Azure. Internal services remain private by design.
