@@ -28,7 +28,12 @@ def _browser_page(playwright):
 
 
 def _login_if_needed(page) -> None:
-    if page.get_by_text("Book AI Library").is_visible(timeout=3_000):
+    # Streamlit draws the page only after its websocket connects, and is_visible()
+    # does not wait, so wait for either the sign-in form or the signed-in page first.
+    sign_in_form = page.get_by_text("Account action")
+    signed_in = page.get_by_text("Your reading profile")
+    sign_in_form.or_(signed_in).first.wait_for(timeout=30_000)
+    if sign_in_form.is_visible():
         page.get_by_label("Create account").check(timeout=10_000)
         suffix = uuid4().hex[:8]
         page.get_by_label("Display name").fill(f"Browser User {suffix}")
