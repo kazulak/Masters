@@ -7,25 +7,27 @@ public class FairReadWriteLockTests
     // it. When the first writer releases, both must get the lock in turn. With
     // Monitor.Pulse, only the first waiter (the reader) was woken; it waited
     // again because a writer was waiting, and that writer was never woken.
+    // (The lock keeps counters, not monitor ownership, so it may be released on
+    // another thread after an await.)
     [Fact]
-    public void WriterQueuedBehindAReaderIsWoken()
+    public async Task WriterQueuedBehindAReaderIsWoken()
     {
         var rw = new FairReadWriteLock();
         rw.WriteLock();
         var reader = Task.Run(() => { rw.ReadLock(); rw.ReadUnlock(); });
-        Thread.Sleep(200);                              // the reader is waiting
+        await Task.Delay(200);                          // the reader is waiting
         var writer = Task.Run(() => { rw.WriteLock(); rw.WriteUnlock(); });
-        Thread.Sleep(200);                              // the second writer is waiting
+        await Task.Delay(200);                          // the second writer is waiting
         rw.WriteUnlock();
 
-        Assert.True(Task.WaitAll(new[] { reader, writer }, TimeSpan.FromSeconds(5)),
-                    "a waiting thread was never woken");
+        // Throws TimeoutException if a waiting thread is never woken.
+        await Task.WhenAll(reader, writer).WaitAsync(TimeSpan.FromSeconds(5));
     }
 
     // Many readers and writers: every operation finishes, and a writer is never
     // inside together with anyone else.
     [Fact]
-    public void ReadersAndWritersFinishWithoutOverlap()
+    public async Task ReadersAndWritersFinishWithoutOverlap()
     {
         var rw = new FairReadWriteLock();
         int readers = 0, writers = 0, violations = 0;
@@ -57,7 +59,7 @@ public class FairReadWriteLockTests
                 }
             }));
 
-        Assert.True(Task.WaitAll(tasks.ToArray(), TimeSpan.FromSeconds(30)), "some thread hung");
+        await Task.WhenAll(tasks).WaitAsync(TimeSpan.FromSeconds(30));   // TimeoutException if a thread hangs
         Assert.Equal(0, violations);
     }
 }
