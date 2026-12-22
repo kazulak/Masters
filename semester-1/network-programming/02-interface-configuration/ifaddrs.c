@@ -1,102 +1,76 @@
 /*
- * Program demonstrujący wykorzystanie funkcji systemowej getifaddrs(3)
- * do pobierania informacji o interfejsach sieciowych
+ * Lists every interface address with getifaddrs(3): ifaddrs
  *
- * Compilation: gcc -Wall ./ifaddrs.c -o ./ifaddrs
- * Usage:       ./ifaddrs
+ * getifaddrs returns one entry per address: IPv4 (with netmask and broadcast),
+ * IPv6, and AF_PACKET for the link layer (the MAC address). Unlike
+ * SIOCGIFCONF (ifinfo.c) it also reports IPv6 addresses and interfaces with no
+ * IPv4 address.
  */
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <ifaddrs.h>
-#include <netinet/in.h>
 #include <arpa/inet.h>
-#include <sys/socket.h>
-#include <netpacket/packet.h>
+#include <ifaddrs.h>
 #include <net/if.h>
+#include <netinet/in.h>
+#include <netpacket/packet.h>
+#include <stdio.h>
+#include <sys/socket.h>
 
-void print_interface_info(struct ifaddrs *ifa) {
-    printf("Interface: %s\n", ifa->ifa_name);
-    
-    // Wyświetlanie flag interfejsu
-    printf("  Flags: ");
-    if (ifa->ifa_flags & IFF_UP) printf("UP ");
-    if (ifa->ifa_flags & IFF_BROADCAST) printf("BROADCAST ");
-    if (ifa->ifa_flags & IFF_DEBUG) printf("DEBUG ");
-    if (ifa->ifa_flags & IFF_LOOPBACK) printf("LOOPBACK ");
-    if (ifa->ifa_flags & IFF_POINTOPOINT) printf("POINTOPOINT ");
-    if (ifa->ifa_flags & IFF_RUNNING) printf("RUNNING ");
-    if (ifa->ifa_flags & IFF_NOARP) printf("NOARP ");
-    if (ifa->ifa_flags & IFF_PROMISC) printf("PROMISC ");
-    if (ifa->ifa_flags & IFF_MULTICAST) printf("MULTICAST ");
-    printf("\n");
-    
-    // Sprawdzanie rodzaju adresu
-    if (ifa->ifa_addr != NULL) {
-        switch (ifa->ifa_addr->sa_family) {
-            case AF_INET: {
-                struct sockaddr_in *addr_in = (struct sockaddr_in *)ifa->ifa_addr;
-                printf("  IPv4 Address: %s\n", inet_ntoa(addr_in->sin_addr));
-                
-                // Wyświetlanie maski sieciowej jeśli dostępna
-                if (ifa->ifa_netmask != NULL) {
-                    struct sockaddr_in *netmask_in = (struct sockaddr_in *)ifa->ifa_netmask;
-                    printf("  Netmask: %s\n", inet_ntoa(netmask_in->sin_addr));
-                }
-                
-                // Wyświetlanie adresu broadcast jeśli dostępny
-                if (ifa->ifa_broadaddr != NULL && (ifa->ifa_flags & IFF_BROADCAST)) {
-                    struct sockaddr_in *broadcast_in = (struct sockaddr_in *)ifa->ifa_broadaddr;
-                    printf("  Broadcast: %s\n", inet_ntoa(broadcast_in->sin_addr));
-                }
-                break;
-            }
-            case AF_INET6: {
-                struct sockaddr_in6 *addr_in6 = (struct sockaddr_in6 *)ifa->ifa_addr;
-                char addr_str[INET6_ADDRSTRLEN];
-                inet_ntop(AF_INET6, &addr_in6->sin6_addr, addr_str, INET6_ADDRSTRLEN);
-                printf("  IPv6 Address: %s\n", addr_str);
-                break;
-            }
-            case AF_PACKET: {
-                struct sockaddr_ll *addr_ll = (struct sockaddr_ll *)ifa->ifa_addr;
-                if (addr_ll->sll_halen == 6) {  // Ethernet MAC
-                    printf("  MAC Address: %02x:%02x:%02x:%02x:%02x:%02x\n",
-                           addr_ll->sll_addr[0], addr_ll->sll_addr[1],
-                           addr_ll->sll_addr[2], addr_ll->sll_addr[3],
-                           addr_ll->sll_addr[4], addr_ll->sll_addr[5]);
-                }
-                break;
-            }
-            default:
-                printf("  Address family: %d (other)\n", ifa->ifa_addr->sa_family);
-                break;
-        }
-    }
-    printf("\n");
+static const char *addr_text(const struct sockaddr *sa, char *buf, socklen_t len)
+{
+    const void *a = sa->sa_family == AF_INET ? (const void *)&((const struct sockaddr_in *)sa)->sin_addr
+                                             : (const void *)&((const struct sockaddr_in6 *)sa)->sin6_addr;
+    return inet_ntop(sa->sa_family, a, buf, len);
 }
 
-int main(int argc, char **argv) {
-    struct ifaddrs *ifaddrs_ptr, *ifa;
-    
-    printf("=== Informacje o interfejsach sieciowych (getifaddrs) ===\n\n");
-    
-    // Pobieranie listy interfejsów
-    if (getifaddrs(&ifaddrs_ptr) == -1) {
+static void print_entry(const struct ifaddrs *ifa)
+{
+    static const struct { unsigned flag; const char *name; } flags[] = {
+        {IFF_UP, "UP"}, {IFF_BROADCAST, "BROADCAST"}, {IFF_LOOPBACK, "LOOPBACK"},
+        {IFF_POINTOPOINT, "POINTOPOINT"}, {IFF_RUNNING, "RUNNING"}, {IFF_NOARP, "NOARP"},
+        {IFF_PROMISC, "PROMISC"}, {IFF_MULTICAST, "MULTICAST"},
+    };
+    char buf[INET6_ADDRSTRLEN];
+
+    printf("Interface: %s\n  Flags:", ifa->ifa_name);
+    for (size_t i = 0; i < sizeof flags / sizeof flags[0]; i++)
+        if (ifa->ifa_flags & flags[i].flag)
+            printf(" %s", flags[i].name);
+    printf("\n");
+    if (ifa->ifa_addr == NULL)
+        return;
+
+    switch (ifa->ifa_addr->sa_family) {
+    case AF_INET:
+        printf("  IPv4 Address: %s\n", addr_text(ifa->ifa_addr, buf, sizeof buf));
+        if (ifa->ifa_netmask != NULL)
+            printf("  Netmask: %s\n", addr_text(ifa->ifa_netmask, buf, sizeof buf));
+        if ((ifa->ifa_flags & IFF_BROADCAST) && ifa->ifa_broadaddr != NULL)
+            printf("  Broadcast: %s\n", addr_text(ifa->ifa_broadaddr, buf, sizeof buf));
+        break;
+    case AF_INET6:
+        printf("  IPv6 Address: %s\n", addr_text(ifa->ifa_addr, buf, sizeof buf));
+        break;
+    case AF_PACKET: {
+        const struct sockaddr_ll *ll = (const struct sockaddr_ll *)ifa->ifa_addr;
+        if (ll->sll_halen == 6)
+            printf("  MAC Address: %02x:%02x:%02x:%02x:%02x:%02x\n", ll->sll_addr[0],
+                   ll->sll_addr[1], ll->sll_addr[2], ll->sll_addr[3], ll->sll_addr[4],
+                   ll->sll_addr[5]);
+        break;
+    }
+    default:
+        printf("  Address family: %d\n", ifa->ifa_addr->sa_family);
+    }
+}
+
+int main(void)
+{
+    struct ifaddrs *list;
+    if (getifaddrs(&list) == -1) {
         perror("getifaddrs");
-        return EXIT_FAILURE;
+        return 1;
     }
-    
-    // Iteracja przez wszystkie interfejsy
-    for (ifa = ifaddrs_ptr; ifa != NULL; ifa = ifa->ifa_next) {
-        print_interface_info(ifa);
-    }
-    
-    // Zwolnienie pamięci
-    freeifaddrs(ifaddrs_ptr);
-    
-    printf("=== Demonstracja funkcji getifaddrs(3) zakończona ===\n");
-    
-    return EXIT_SUCCESS;
+    for (struct ifaddrs *ifa = list; ifa != NULL; ifa = ifa->ifa_next)
+        print_entry(ifa);
+    freeifaddrs(list);
+    return 0;
 }
