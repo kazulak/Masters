@@ -21,14 +21,30 @@ the library under tcpdump and Wireshark) and libnet (injection) do the portable,
 
 | File | What it does |
 |---|---|
-| `pcap_protocol_stats.c` | captures traffic and counts ARP, IP, ICMP, UDP and TCP packets |
-| `arping.c` | `./arping <if> <target-ip>`: sends ARP requests and times the replies |
+| `arping.c` | `./arping [-c COUNT] [-w TIMEOUT_MS] [-i INTERVAL_MS] IFACE TARGET_IP`: ARP requests with libnet, replies with libpcap |
+| `pcap_protocol_stats.c` | `./pcap_protocol_stats [-c COUNT] IFACE` or `-r FILE`: counts ARP, IPv4 (ICMP, TCP, UDP), IPv6 and other packets |
+| `test.sh` | arping across a veth pair; the counter on live traffic and on a tcpdump file, compared with tcpdump's own filters |
+
+`arping` matches replies in three ways:
+- The capture filter `arp[6:2] = 2 and arp src host TARGET and arp dst host US` passes only
+  replies from the target to this host.
+- It waits for each reply at most the timeout.
+- It times the round trip with `CLOCK_MONOTONIC`.
+
+In immediate mode a blocking read has no timeout, so the handle is non-blocking and the program
+waits with `poll`. `pcap_protocol_stats` stops on Ctrl+C by calling only `pcap_breakloop` in the
+signal handler.
+
+In the course container (`make shell`):
 
 ```bash
-sudo apt install libpcap-dev libnet1-dev
-gcc -Wall pcap_protocol_stats.c -o stats -lpcap
-gcc -Wall arping.c -o arping -lpcap -lnet
-sudo ./arping eth0 192.168.1.1
+make
+ip netns add peer
+ip link add veth0 type veth peer name veth1 netns peer
+ip addr add 10.4.0.1/24 dev veth0 && ip link set veth0 up
+ip -n peer addr add 10.4.0.2/24 dev veth1 && ip -n peer link set veth1 up
+./arping -c 3 veth0 10.4.0.2
+make test
 ```
 
 ## Check yourself
