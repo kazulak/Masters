@@ -8,7 +8,8 @@
 #   make shell   a shell in the image
 
 COMPOSE ?= docker compose
-DIRS = 01-sockets-refresher 02-interface-configuration 03-packet-sockets
+DIRS = 01-sockets-refresher 02-interface-configuration 03-packet-sockets \
+       04-libpcap-and-libnet
 
 image:
 	$(COMPOSE) build dev
