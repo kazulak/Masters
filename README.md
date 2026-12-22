@@ -45,7 +45,21 @@ semester-N/<course>/
 
 Templates: [course](templates/course-README.md), [topic](templates/topic-README.md).
 
-CI runs `python -I tools/connections.py --check` and `python -I tools/linkcheck.py` on every pull request.
+## Running and CI
+
+Courses with code build and test in one command. Run `make image test` in
+[Distributed Processing Tools](semester-1/distributed-processing-tools/) or
+[Network Programming](semester-1/network-programming/): each runs in its own Docker image. The other
+projects document their commands in their READMEs (`python -m pytest`, `dotnet test`).
+
+GitHub Actions runs on every pull request:
+
+| Workflow | What it checks |
+|---|---|
+| `repo` | connection blocks are up to date (`tools/connections.py --check`), relative links resolve (`tools/linkcheck.py`), no large files, build outputs or copies |
+| `npr`, `psiec` | every topic's tests, in the course image (only when that course changes) |
+| `ti`, `mbp` | the Internet Technologies and Safety-Oriented Programming tests |
+| `book-ai-library` | the semester-3 project: unit, PostgreSQL, Docker, Compose, browser and Bicep checks |
 
 ## Licence
 
