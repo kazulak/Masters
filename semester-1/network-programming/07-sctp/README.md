@@ -24,19 +24,28 @@ transport protocol can offer beyond TCP and UDP.
 
 | File | What it does |
 |---|---|
-| `sctp_server.c` | one-to-many (`SOCK_SEQPACKET`) echo server with 2 streams, alternating replies between them |
-| `sctp_client.c` | one-to-one client that tunes heartbeat and RTO and subscribes to SCTP events |
+| `sctp_server.c` | `./sctp_server [PORT] [COUNT]`: a one-to-many (`SOCK_SEQPACKET`) echo server that answers on the stream each message came in on and reports associations coming up and going down |
+| `sctp_client.c` | `./sctp_client HOST [PORT] [COUNT]`: a one-to-one (`SOCK_STREAM`) client that alternates between streams 0 and 1 |
+| `sctp_common.h` | the options both set: 2 streams, a 2 s heartbeat, at most 2 s between retransmissions, `SCTP_RECVRCVINFO` for stream numbers and `SCTP_EVENT` for association changes |
+| `test.sh` | four messages, each echoed on its own stream |
+
+The kernel needs SCTP support. Containers cannot load modules, so on a Linux host without it run
+`sudo modprobe sctp` first.
+
+In the course container (`make shell`):
 
 ```bash
-sudo apt install libsctp-dev
-gcc -Wall sctp_server.c -o server -lsctp
-gcc -Wall sctp_client.c -o client -lsctp
+make
+./sctp_server 5070 4 &
+./sctp_client 127.0.0.1 5070 4
+make test
 ```
 
 ## Check yourself
 
 1. Show head-of-line blocking: drop packets with `tc netem` and compare one stream with two.
-2. Which `sctp_sndrcvinfo` field tells the receiver which stream a message came on?
+2. Which field of `struct sctp_rcvinfo` tells the receiver which stream a message came on, and
+   what must the socket enable to get it?
 3. Why do many networks and NATs still block SCTP?
 
 ## Further reading
