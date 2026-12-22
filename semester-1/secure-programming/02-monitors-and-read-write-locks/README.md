@@ -41,8 +41,9 @@ dotnet test tests
 
 ## Check yourself
 
-1. `FairReadWriteLock.ReadUnlock` calls `Monitor.Pulse` to wake "hopefully a writer". Construct an
-   interleaving where it wakes a reader instead, and say what happens next.
+1. `FairReadWriteLock` used to wake one waiter with `Monitor.Pulse`, "hopefully a writer". Construct
+   an interleaving where it wakes a reader instead, say what happens next, and compare it with the
+   scenario in `tests/FairReadWriteLockTests.cs`.
 2. Prove that the writer-preference lock never lets a reader and a writer in at the same time.
    Which invariant do you use?
 3. How would you test fairness automatically rather than by reading timestamps?
