@@ -1,5 +1,4 @@
-# Globalne struktury danych w pamięci, aby mogły być współdzielone
-# między różnymi modułami (blueprintami).
+# In-memory data structures, shared by the modules (blueprints).
 
 authors = {}
 books = {}

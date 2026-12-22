@@ -1,9 +1,9 @@
 import uuid
 from datetime import datetime
-from copy import deepcopy  # Dla snapshotu pojedynczych zasobów
+from copy import deepcopy  # For snapshots of single resources
 from flask import Blueprint, request, jsonify, url_for
 
-# Importy relatywne z naszego pakietu 'app'
+# Relative imports from the 'app' package
 from .data import books, orders
 from .utils import (
     create_error_response,
@@ -11,16 +11,16 @@ from .utils import (
     idempotent,
     generate_etag,
     etag_precondition_check,
-    idempotent_patch  # Dla PATCH zwrotów
+    idempotent_patch  # for PATCH returns
 )
 
-# Tworzymy instancję Blueprint dla zamówień
+# The blueprint for orders
 orders_bp = Blueprint('orders_api', __name__, url_prefix='/api/v1/orders')
 
 
 @idempotent
 def create_order():
-    """Tworzy nowe zlecenie atomowo (order + update book)."""
+    """Creates an order atomically (the order plus the book update)."""
     try:
         data = request.get_json()
     except Exception:
@@ -29,7 +29,7 @@ def create_order():
     if not data or not isinstance(data, dict):
         return create_error_response("Invalid JSON payload", 400)
 
-    # Walidacja danych wejściowych zamówienia
+    # Validate the order
     book_id = data.get('bookId')
     quantity = data.get('quantity')
 
@@ -39,16 +39,16 @@ def create_order():
     if not isinstance(quantity, int) or quantity <= 0:
         return create_error_response("Validation error", 400, "Field 'quantity' must be a positive integer.")
 
-    # Sprawdzanie dostępności
+    # Check availability
     if books[book_id]['copies'] < quantity:
         return create_error_response("Insufficient stock", 409, 
                                    f"Not enough copies of '{books[book_id]['title']}'. Available: {books[book_id]['copies']}")
 
-    # Faza 1: Snapshot TYLKO dotkniętego booka
+    # Phase 1: snapshot only the affected book
     book_snapshot = deepcopy(books[book_id])
 
     try:
-        # Faza 2: Wykonanie
+        # Phase 2: apply
         order_id = str(uuid.uuid4())
         order = {
             **data,
@@ -59,12 +59,12 @@ def create_order():
         }
         order['etag'] = generate_etag(order)
 
-        # Odejmij copies
+        # Subtract the copies
         books[book_id]['copies'] -= quantity
         books[book_id]['updated_at'] = datetime.now().isoformat()
         books[book_id]['etag'] = generate_etag(books[book_id])
 
-        # Zapisz order
+        # Store the order
         orders[order_id] = order
 
         response = jsonify(order)
@@ -72,7 +72,7 @@ def create_order():
         return response, 201
 
     except Exception as e:
-        # Faza 3: Rollback TYLKO booka
+        # Phase 3: roll back only the book
         books[book_id] = book_snapshot
         return create_error_response(
             "Transaction failed",
@@ -84,8 +84,8 @@ def create_order():
 @idempotent
 def bulk_create_orders():
     """
-    Atomowo tworzy wiele zamówień (bulk order), aktualizując orders i books.
-    Oczekuje JSON: {"items": [{"bookId": "uuid", "quantity": 2}, ...]}
+    Creates several orders atomically (a bulk order), updating orders and books.
+    Expects JSON: {"items": [{"bookId": "uuid", "quantity": 2}, ...]}
     """
     try:
         data = request.get_json()
@@ -99,9 +99,9 @@ def bulk_create_orders():
     if not items or not isinstance(items, list) or len(items) > 50:
         return create_error_response("Validation error", 400, "items must be a non-empty list with max 50 elements")
 
-    # Faza 1: Walidacja zbiorcza
+    # Phase 1: validate the whole request
     validation_errors = []
-    book_quantities = {}  # book_id -> total quantity (na wypadek duplikatów books)
+    book_quantities = {}  # book_id -> total quantity (a book may appear twice)
     for idx, item in enumerate(items):
         book_id = item.get('bookId')
         quantity = item.get('quantity')
@@ -116,20 +116,20 @@ def bulk_create_orders():
             validation_errors.append(f"Item {idx}: Insufficient copies for '{books[book_id]['title']}' (need {book_quantities[book_id]}, available {books[book_id]['copies']})")
 
     if validation_errors:
-        return create_error_response("Validation failed", 400, "; ".join(validation_errors[:10]))  # Limit błędów
+        return create_error_response("Validation failed", 400, "; ".join(validation_errors[:10]))  # at most 10 errors
 
-    # Faza 2: Snapshot tylko dotkniętych books
+    # Phase 2: snapshot only the affected books
     book_snapshots = {book_id: deepcopy(books[book_id]) for book_id in book_quantities}
 
     try:
-        # Faza 3: Wykonanie atomowe
+        # Phase 3: apply atomically
         created_orders = []
         for item in items:
             book_id = item['bookId']
             quantity = item['quantity']
             order_id = str(uuid.uuid4())
             order = {
-                **item,  # bookId i quantity
+                **item,  # bookId and quantity
                 "id": order_id,
                 "status": "created",
                 "created_at": datetime.now().isoformat(),
@@ -137,7 +137,7 @@ def bulk_create_orders():
             }
             order['etag'] = generate_etag(order)
 
-            # Odejmij quantity (uwzględniając duplikaty via book_quantities, ale tu per-item)
+            # Subtract the quantity (book_quantities covers duplicates; this is per item)
             books[book_id]['copies'] -= quantity
             books[book_id]['updated_at'] = datetime.now().isoformat()
             books[book_id]['etag'] = generate_etag(books[book_id])
@@ -145,18 +145,18 @@ def bulk_create_orders():
             orders[order_id] = order
             created_orders.append(order_id)
 
-        # Commit: Zmiany zapisane
+        # Commit: the changes are stored
         response_data = {
             "status": "Bulk order created successfully",
             "created_count": len(created_orders),
             "order_ids": created_orders
         }
         response = jsonify(response_data)
-        response.headers['Location'] = url_for('orders_api.orders_collection', _external=True)  # Link do kolekcji
+        response.headers['Location'] = url_for('orders_api.orders_collection', _external=True)  # Link to the collection
         return response, 201
 
     except Exception as e:
-        # Faza 4: Rollback tylko dotkniętych books
+        # Phase 4: roll back only the affected books
         for book_id, snapshot in book_snapshots.items():
             books[book_id] = snapshot
         return create_error_response(
@@ -168,7 +168,7 @@ def bulk_create_orders():
 
 @orders_bp.route('', methods=['GET', 'POST'])
 def orders_collection():
-    """Zlecenia z obsługą idempotencji"""
+    """Orders, with idempotency."""
     if request.method == 'GET':
         try:
             page = int(request.args.get('page', 1))
@@ -199,13 +199,13 @@ def orders_collection():
 
 @orders_bp.route('/bulk', methods=['POST'])
 def bulk_orders_endpoint():
-    """Endpoint dla bulk POST - wywołuje wyodrębnioną funkcję z dekoratorem."""
+    """Bulk POST: calls the decorated function."""
     return bulk_create_orders()
 
 
-@orders_bp.route('/<order_id>', methods=['GET', 'DELETE'])  # Dodano 'DELETE'
+@orders_bp.route('/<order_id>', methods=['GET', 'DELETE'])  # with DELETE
 def order_resource(order_id):
-    """Zwraca informacje o pojedynczym zleceniu lub usuwa je"""
+    """Returns one order, or deletes it."""
     if order_id not in orders:
         return create_error_response("Order not found", 404,
                                      f"Order with id '{order_id}' does not exist")
@@ -220,10 +220,10 @@ def order_resource(order_id):
         return delete_order(order_id)
 
 
-@etag_precondition_check(resource_collection=orders, required=False)  # Opcjonalny ETag dla DELETE
-@etag_precondition_check(resource_collection=orders, required=False)  # Opcjonalny ETag dla DELETE
+@etag_precondition_check(resource_collection=orders, required=False)  # Optional ETag for DELETE
+@etag_precondition_check(resource_collection=orders, required=False)  # Optional ETag for DELETE
 def delete_order(order_id):
-    """Atomowo usuwa order i przywraca copies w booku (tylko jeśli status 'created')."""
+    """Deletes an order atomically and puts its copies back (only when its status is 'created')."""
     if order_id not in orders:
         return create_error_response("Order not found", 404, f"Order {order_id} does not exist")
     
@@ -241,25 +241,25 @@ def delete_order(order_id):
     
     book = books[book_id]
     
-    # Faza 1: Snapshot ordera i booka
+    # Phase 1: snapshot the order and the book
     order_snapshot = deepcopy(order)
     book_snapshot = deepcopy(book)
     
     try:
-        # Faza 2: Wykonanie atomowe
-        # Usuń order
+        # Phase 2: apply atomically
+        # Delete the order
         del orders[order_id]
         
-        # Przywróć copies w booku
+        # Put the copies back
         book['copies'] += quantity
         book['updated_at'] = datetime.now().isoformat()
         book['etag'] = generate_etag(book)
         
-        # Commit: Sukces
+        # Commit: success
         return '', 204
         
     except Exception as e:
-        # Faza 3: Rollback – przywróć order i book
+        # Phase 3: roll back; restore the order and the book
         orders[order_id] = order_snapshot
         books[book_id] = book_snapshot
         return create_error_response(
@@ -269,16 +269,16 @@ def delete_order(order_id):
         )
 
 
-@orders_bp.route('/<order_id>/return', methods=['PATCH'])  # Nowy endpoint dla zwrotu
-@idempotent_patch  # Idempotentny PATCH
-@etag_precondition_check(resource_collection=orders, required=True)  # Wymagany ETag dla bezpieczeństwa
+@orders_bp.route('/<order_id>/return', methods=['PATCH'])  # Returning an order
+@idempotent_patch  # Idempotent PATCH
+@etag_precondition_check(resource_collection=orders, required=True)  # An ETag is required
 def return_order(order_id):
-    """Atomowo symuluje zwrot: zmienia status ordera na 'returned', zwiększa copies w booku."""
+    """Simulates a return atomically: the order's status becomes 'returned' and the copies go back."""
     if order_id not in orders:
         return create_error_response("Order not found", 404, f"Order {order_id} does not exist")
     
     order = orders[order_id]
-    if order['status'] != 'created':  # Zakładam, że zwrot tylko dla 'created' (lub dostosuj)
+    if order['status'] != 'created':  # Only an order with status 'created' can be returned
         return create_error_response("Cannot return", 409, f"Order {order_id} is not in 'created' status")
     
     book_id = order.get('bookId')
@@ -291,23 +291,23 @@ def return_order(order_id):
     
     book = books[book_id]
     
-    # Faza 1: Snapshot booka
+    # Phase 1: snapshot the book
     book_snapshot = deepcopy(book)
     
     try:
-        # Faza 2: Wykonanie atomowe
+        # Phase 2: apply atomically
         # Update order
         order['status'] = 'returned'
         order['returned_at'] = datetime.now().isoformat()
         order['updated_at'] = datetime.now().isoformat()
         order['etag'] = generate_etag(order)
         
-        # Update book: zwiększ copies
+        # Update the book: more copies
         book['copies'] += quantity
         book['updated_at'] = datetime.now().isoformat()
         book['etag'] = generate_etag(book)
         
-        # Commit: Zmiany zapisane
+        # Commit: the changes are stored
         response_data = {
             "status": "Order returned successfully",
             "order_id": order_id,
@@ -321,7 +321,7 @@ def return_order(order_id):
         return response, 200
         
     except Exception as e:
-        # Faza 3: Rollback booka
+        # Phase 3: roll back the book
         books[book_id] = book_snapshot
         return create_error_response(
             "Transaction failed",
@@ -330,23 +330,23 @@ def return_order(order_id):
         )
 
 
-@orders_bp.route('/bulk-returned', methods=['DELETE'])  # Nowy bulk DELETE
+@orders_bp.route('/bulk-returned', methods=['DELETE'])  # Bulk DELETE
 def bulk_delete_returned_orders():
-    """Bulk usuwa wszystkie orders ze statusem 'returned'."""
-    # Zbierz orders do usunięcia
+    """Deletes every order whose status is 'returned'."""
+    # The orders to delete
     to_delete = [oid for oid, o in orders.items() if o['status'] == 'returned']
     if not to_delete:
-        return '', 204  # Nic do usunięcia
+        return '', 204  # Nothing to delete
     
-    # Faza 1: Snapshot usuniętych orders (dla rollbacku)
+    # Phase 1: snapshot the orders to delete (for rollback)
     delete_snapshot = {oid: deepcopy(orders[oid]) for oid in to_delete}
     
     try:
-        # Faza 2: Wykonanie – usuń
+        # Phase 2: delete them
         for order_id in to_delete:
             del orders[order_id]
         
-        # Commit: Sukces
+        # Commit: success
         response_data = {
             "status": "Bulk delete completed",
             "deleted_count": len(to_delete)
@@ -354,7 +354,7 @@ def bulk_delete_returned_orders():
         return jsonify(response_data), 200
         
     except Exception as e:
-        # Faza 3: Rollback – przywróć usunięte
+        # Phase 3: roll back; restore the deleted orders
         for order_id, snapshot in delete_snapshot.items():
             orders[order_id] = snapshot
         return create_error_response(

@@ -1,9 +1,9 @@
 import uuid
 from datetime import datetime
-from copy import deepcopy  # Dodany dla bezpiecznych snapshotów
+from copy import deepcopy  # For safe snapshots
 from flask import Blueprint, request, jsonify, url_for
 
-# Importy relatywne z naszego pakietu 'app'
+# Relative imports from the 'app' package
 from .data import authors, books
 from .utils import (
     create_error_response,
@@ -15,18 +15,18 @@ from .utils import (
     idempotent_patch
 )
 
-# Tworzymy instancję Blueprint dla książek
+# The blueprint for books
 books_bp = Blueprint('books_api', __name__, url_prefix='/api/v1/books')
 
 @books_bp.route('', methods=['GET', 'POST'])
 def books_collection():
     """
-    GET /books - Zwraca listę książek ze stronicowaniem
-    POST /books - Dodaje nową książkę
+    GET /books - lists books, paged
+    POST /books - adds a book
     """
     
     if request.method == 'GET':
-        # Pobieranie parametrów stronicowania
+        # Paging parameters
         try:
             page = int(request.args.get('page', 1))
             limit = int(request.args.get('limit', 10))
@@ -34,7 +34,7 @@ def books_collection():
             return create_error_response("Invalid pagination parameters", 400, 
                                        "Parameters 'page' and 'limit' must be positive integers")
         
-        # Walidacja parametrów
+        # Validate the parameters
         if page < 1:
             return create_error_response("Invalid page parameter", 400, 
                                        "Parameter 'page' must be greater than 0")
@@ -43,10 +43,10 @@ def books_collection():
             return create_error_response("Invalid limit parameter", 400, 
                                        "Parameter 'limit' must be between 1 and 100")
         
-        # Stronicowanie danych
+        # Page the data
         result = paginate_data(books, page, limit)
         
-        # Dodawanie informacji o autorach do książek
+        # Add the author details to each book
         for book in result["data"]:
             if book['author_id'] in authors:
                 book['author_name'] = authors[book['author_id']]['name']
@@ -55,7 +55,7 @@ def books_collection():
         
         response = jsonify(result)
         
-        # Budowanie nagłówka Link dla paginacji
+        # The Link header for paging
         links = []
         base_url = url_for('books_api.books_collection', _external=True)
         pagination_info = response.get_json()['pagination']
@@ -76,20 +76,20 @@ def books_collection():
     elif request.method == 'POST':
        return create_book()
 
-@idempotent  # Wymaga Idempotency-Key
+@idempotent  # requires Idempotency-Key
 def create_book():
-     # Dodawanie nowej książki
+     # Add a book
         try:
             data = request.get_json()
         except Exception:
             return create_error_response("Invalid JSON", 400)
         
-        # Walidacja danych
+        # Validate the data
         is_valid, error_msg = validate_book_data(data)
         if not is_valid:
             return create_error_response("Validation error", 400, error_msg)
         
-        # Tworzenie nowej książki (nie potrzeba snapshota, bo nowy zasób)
+        # Create the book (no snapshot needed: a new resource)
         book_id = str(uuid.uuid4())
         book = {
             "id": book_id,
@@ -107,18 +107,18 @@ def create_book():
         book['etag'] = generate_etag(book)
         book['author_name'] = authors[data['author_id']]['name']
         
-        # Faza 1: Snapshot niepotrzebny (nowy zasób), ale try-except dla atomowości zapisu
+        # Phase 1: no snapshot needed (a new resource), but try/except keeps the write atomic
         try:
-            # Faza 2: Wykonanie – zapis
+            # Phase 2: store it
             books[book_id] = book
             
-            # Commit: Sukces
+            # Commit: success
             response = jsonify(book)
             response.headers['Location'] = url_for('books_api.book_resource', book_id=book_id, _external=True)
             return response, 201
             
         except Exception as e:
-            # Faza 3: Rollback – nie zapisano, stan niezmieniony
+            # Phase 3: roll back; nothing was stored, the state is unchanged
             return create_error_response(
                 "Transaction failed",
                 500,
@@ -127,7 +127,7 @@ def create_book():
 
 @books_bp.route('/<book_id>', methods=['GET', 'PUT', 'PATCH', 'DELETE'])
 def book_resource(book_id):
-    """Pojedyncza książka z obsługą ETag i Lost Update Problem"""
+    """One book, with ETags against the lost update problem."""
     if book_id not in books:
         return create_error_response("Book not found", 404)
     
@@ -149,7 +149,7 @@ def book_resource(book_id):
 
 @etag_precondition_check(resource_collection=books, required=True)
 def update_book_put(book_id):
-    """Obsługuje logikę dla PUT /books/{id} z wymaganym ETag – atomowo."""
+    """PUT /books/{id}: requires an ETag; atomic."""
     try:
         data = request.get_json()
     except Exception:
@@ -159,10 +159,10 @@ def update_book_put(book_id):
     if not is_valid:
         return create_error_response("Validation error", 400, error_msg)
 
-    current_book = deepcopy(books[book_id])  # Faza 1: Snapshot bieżącego zasobu
+    current_book = deepcopy(books[book_id])  # Phase 1: snapshot the current resource
 
     try:
-        # Faza 2: Wykonanie aktualizacji
+        # Phase 2: apply the update
         updated_book = {
             "id": book_id,
             "title": data['title'].strip(),
@@ -179,13 +179,13 @@ def update_book_put(book_id):
         updated_book['etag'] = generate_etag(updated_book)
         books[book_id] = updated_book
 
-        # Commit: Sukces
+        # Commit: success
         response = jsonify(updated_book)
         response.headers['ETag'] = f'"{updated_book["etag"]}"'
         return response, 200
         
     except Exception as e:
-        # Faza 3: Rollback zasobu
+        # Phase 3: roll back the resource
         books[book_id] = current_book
         return create_error_response(
             "Transaction failed",
@@ -194,9 +194,9 @@ def update_book_put(book_id):
         )
 
 @etag_precondition_check(resource_collection=books, required=False)
-@idempotent_patch # Wymaganie Idempotency-key
+@idempotent_patch # requires Idempotency-Key
 def update_book_patch(book_id):
-    """Obsługuje logikę dla PATCH /books/{id} z opcjonalnym ETag – atomowo."""
+    """PATCH /books/{id}: optional ETag; atomic."""
     try:
         data = request.get_json()
     except Exception:
@@ -205,10 +205,10 @@ def update_book_patch(book_id):
     if not data or not isinstance(data, dict):
         return create_error_response("Request body must be a non-empty JSON object", 400)
 
-    current_book = deepcopy(books[book_id])  # Faza 1: Snapshot bieżącego zasobu
+    current_book = deepcopy(books[book_id])  # Phase 1: snapshot the current resource
 
     try:
-        # Faza 2: Walidacja i wykonanie
+        # Phase 2: validate and apply
         validation_errors = []
 
         updatable_fields = {
@@ -228,22 +228,22 @@ def update_book_patch(book_id):
                 else: validation_errors.append(f"Invalid value for field '{field}'")
 
         if validation_errors: 
-            raise ValueError(", ".join(validation_errors))  # Rzuć, by wejść w rollback
+            raise ValueError(", ".join(validation_errors))  # Raise, to reach the rollback
 
         current_book['updated_at'] = datetime.now().isoformat()
         current_book['etag'] = generate_etag(current_book)
         books[book_id] = current_book
 
-        # Commit: Sukces
+        # Commit: success
         response = jsonify(current_book)
         response.headers['ETag'] = f'"{current_book["etag"]}"'
         return response, 200
         
     except ValueError as ve:
-        # Obsługa błędów walidacji (bez rollbacku, bo stan niezmieniony)
+        # Validation errors: no rollback needed, the state is unchanged
         return create_error_response("Validation error", 400, str(ve))
     except Exception as e:
-        # Faza 3: Rollback dla innych błędów
+        # Phase 3: roll back on any other error
         books[book_id] = current_book
         return create_error_response(
             "Transaction failed",
@@ -253,6 +253,6 @@ def update_book_patch(book_id):
 
 @etag_precondition_check(resource_collection=books, required=False)
 def delete_book(book_id):
-    """Obsługuje logikę dla DELETE /books/{id} z opcjonalnym ETag."""
+    """DELETE /books/{id}: optional ETag."""
     del books[book_id]
     return '', 204
