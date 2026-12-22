@@ -21,10 +21,27 @@ is also how the kernel reports changes back to user space.
 
 | File | What it does |
 |---|---|
-| `remote_ifconfig_server.c` | receives configuration requests in custom `0x8888` frames and applies them: interface address and up (`SIOCSIFADDR`, `SIOCSIFFLAGS`) and routes (`SIOCADDRT`) |
-| `netlink_route_delete.c` | `./netlink_route_delete <dst> <prefix> <gw> <if>` removes a route with `RTM_DELROUTE` |
+| `remote_ifconfig_server.c` | `./remote_ifconfig_server IFACE [COUNT]` applies requests from `0x8888` frames: an interface address (`SIOCSIFADDR`, `SIOCSIFFLAGS`) or a route (`SIOCADDRT`) |
+| `remote_ifconfig_client.c` | `./remote_ifconfig_client IFACE SERVER_MAC address IFNAME IP` or `... route DST NETMASK GATEWAY` sends one request |
+| `ifrtinfo.h` | the request, `struct ifrtinfo`, shared by both |
+| `netlink_route_delete.c` | `./netlink_route_delete DST PREFIX_LEN GATEWAY IFACE` removes a route with `RTM_DELROUTE` and checks the acknowledgement |
+| `test.sh` | the client configures a peer namespace through the server; netlink deletes routes added by `SIOCADDRT` and by `ip route add` |
 
-Run as root in a VM or network namespace; compare with `ip route` before and after.
+A delete request matches routes by the fields it sets. With protocol `RTPROT_STATIC` it would
+match only routes marked `static`. Routes from `ip route add` and `SIOCADDRT` are marked `boot`,
+so the program sends protocol 0 (any) and scope `RT_SCOPE_NOWHERE` (any), as `ip route del` does.
+The server ignores frames too short for a request and interface names without their NUL.
+
+In the course container (`make shell`):
+
+```bash
+make
+ip link add dummy0 type dummy && ip addr add 10.5.0.1/24 dev dummy0 && ip link set dummy0 up
+ip route add 10.50.0.0/24 via 10.5.0.2
+./netlink_route_delete 10.50.0.0 24 10.5.0.2 dummy0
+ip route
+make test
+```
 
 ## Check yourself
 
