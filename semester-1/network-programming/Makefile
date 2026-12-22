@@ -9,7 +9,7 @@
 
 COMPOSE ?= docker compose
 DIRS = 01-sockets-refresher 02-interface-configuration 03-packet-sockets \
-       04-libpcap-and-libnet 05-routing-tables-and-netlink
+       04-libpcap-and-libnet 05-routing-tables-and-netlink 06-raw-ip-sockets
 
 image:
 	$(COMPOSE) build dev

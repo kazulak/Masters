@@ -20,11 +20,22 @@ but the protocol inside is yours. `ping` and `traceroute` are written this way.
 
 | File | What it does |
 |---|---|
-| `ping.c` | `./ping <ip>`: ICMP echo requests with a PID-based ID, matching replies by sequence number |
-| `raw_custom_protocol.c` | `./raw_custom_protocol <ip>`: sends and receives datagrams with IP protocol 222 |
+| `ping.c` | `./ping [-c COUNT] [-W TIMEOUT_MS] [-i INTERVAL_MS] ADDRESS`: ICMP echo with the PID as identifier, a per-request timeout and the round-trip time from `CLOCK_MONOTONIC` |
+| `raw_custom.c` | `./raw_custom send DST MESSAGE`, `recv [COUNT]` and `relay DST [COUNT]`: datagrams of IP protocol 222 |
+| `test.sh` | `ping` across a veth pair while another `ping` runs, and a datagram sent, relayed and received |
+
+Every raw ICMP socket receives every ICMP packet, so `ping` accepts a reply only if its identifier
+is ours and its sequence number is the one it is waiting for. Ctrl+C only sets a flag, and the
+summary is printed by `main`.
+
+In the course container (`make shell`):
 
 ```bash
-gcc -Wall ping.c -o myping && sudo ./myping 1.1.1.1
+make
+./ping -c 3 127.0.0.1
+./raw_custom recv 1 &
+./raw_custom send 127.0.0.1 "hello 222"
+make test
 ```
 
 ## Check yourself
