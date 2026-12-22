@@ -83,8 +83,13 @@ class Program
         Console.WriteLine("Starting simulation with FairReadWriteLock...");
         RunSimulation(new FairReadWriteLock(), "Fair Lock", numReaders: 5, numWriters: 3); // Increased thread count
 
-        Console.WriteLine("\nAll simulations finished. Press any key to exit.");
-        Console.ReadKey();
+        Console.WriteLine("\nAll simulations finished.");
+        // ReadKey throws when input is redirected (CI, pipes); wait only at a console.
+        if (!Console.IsInputRedirected)
+        {
+            Console.WriteLine("Press any key to exit.");
+            Console.ReadKey();
+        }
     }
 }
 
