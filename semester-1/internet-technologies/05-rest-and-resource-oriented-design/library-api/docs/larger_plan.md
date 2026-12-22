@@ -1,76 +1,76 @@
-# NAGŁÓWEK
-# Operacje HTTP na Zasobach
+# HEADER
+# HTTP operations on the resources
 
 | URI | GET | POST | PUT | PATCH | DELETE |
 |-----|-----|------|-----|-------|--------|
-| `/authors` | lista autorów/stronicowanie | dodaj autora | X | X | X |
-| `/authors/{id}` | info o autorze | X | aktualizacja | aktualizacja częściowa | usuń autora |
-| `/books` | lista książek/stronicowanie | dodaj książkę | X | X | X |
-| `/books/{id}` | info o książce | X | aktualizacja (ETag) | aktualizacja częściowa (ETag) | usuń książkę |
-| `/books/{id}/reviews` | lista recenzji | dodaj recenzję | X | X | X |
-| `/books/{id}/reviews/{rid}` | info o recenzji | X | aktualizacja recenzji | aktualizacja częściowa | usuń recenzję |
-| `/users` | lista użytkowników | rejestracja użytkownika | X | X | X |
-| `/users/{id}` | info o użytkowniku | X | aktualizacja | aktualizacja częściowa | zamknij konto |
-| `/users/{id}/loans` | lista wypożyczeń | X | X | X | X |
-| `/loans` | lista wypożyczeń | wypożycz książkę | X | X | X |
-| `/loans/{id}` | info o wypożyczeniu | X | przedłużenie/zwrot (ETag) | przedłużenie/zwrot częściowe | anuluj wypożyczenie |
-| `/orders` | lista zleceń | złóż zlecenie (Idempotency-Key) | X | X | X |
-| `/orders/{id}` | info o zleceniu | X | X | X | anuluj zlecenie |
-| `/batch-operations/bulk-loan` | X | masowe wypożyczenie | X | X | X |
-| `/batch-operations/bulk-return` | X | masowy zwrot | X | X | X |
-| `/batch-operations/inventory-update` | X | aktualizacja inwentarza | X | X | X |
-# NAGŁÓWEK
-# Plan Projektu REST - System Zarządzania Biblioteką
+| `/authors` | list authors / paging | add an author | X | X | X |
+| `/authors/{id}` | the author | X | update | partial update | delete the author |
+| `/books` | list books / paging | add a book | X | X | X |
+| `/books/{id}` | the book | X | update (ETag) | partial update (ETag) | delete the book |
+| `/books/{id}/reviews` | list reviews | add a review | X | X | X |
+| `/books/{id}/reviews/{rid}` | the review | X | update the review | partial update | delete the review |
+| `/users` | list users | register a user | X | X | X |
+| `/users/{id}` | the user | X | update | partial update | close the account |
+| `/users/{id}/loans` | list loans | X | X | X | X |
+| `/loans` | list loans | borrow a book | X | X | X |
+| `/loans/{id}` | the loan | X | renew/return (ETag) | partial renew/return | cancel the loan |
+| `/orders` | list orders | place an order (Idempotency-Key) | X | X | X |
+| `/orders/{id}` | the order | X | X | X | cancel the order |
+| `/batch-operations/bulk-loan` | X | bulk loan | X | X | X |
+| `/batch-operations/bulk-return` | X | bulk return | X | X | X |
+| `/batch-operations/inventory-update` | X | inventory update | X | X | X |
+# HEADER
+# REST project plan: a library management system
 
-## 1. Koncepcja Aplikacji
+## 1. Application concept
 
-**Temat:** System zarządzania biblioteką cyfrową
-**Uzasadnienie:** Temat jest intuicyjny, pozwala na naturalną hierarchię zasobów i implementację wszystkich wymaganych funkcjonalności REST.
+**Topic:** a digital library management system
+**Rationale:** the topic is intuitive, gives a natural resource hierarchy, and allows all the required REST features.
 
-## 2. Wybór Technologii
+## 2. Technology
 
-### Backend Framework
+### Backend framework
 Python + Flask/FastAPI
 
-### Baza Danych
-**Rekomendacja: MongoDB (z Mongoose ODM)**
-- NoSQL dobrze współgra z JSON
-- Elastyczne schematy
-- Łatwe stronicowanie
+### Database
+**Recommendation: MongoDB (with the Mongoose ODM)**
+- NoSQL fits JSON well
+- Flexible schemas
+- Easy paging
 
-## 3. Hierarchia Zasobów
+## 3. Resource hierarchy
 
 ```
 /api/v1/
-├── /books                    # Kolekcja książek
-│   ├── /{bookId}            # Pojedyncza książka
-│   ├── /{bookId}/reviews    # Kolekcja recenzji książki
-│   └── /{bookId}/reviews/{reviewId}  # Pojedyncza recenzja
-├── /authors                 # Kolekcja autorów
-│   └── /{authorId}          # Pojedynczy autor
-├── /users                   # Kolekcja użytkowników
-│   ├── /{userId}            # Pojedynczy użytkownik
-│   └── /{userId}/loans      # Wypożyczenia użytkownika
-├── /loans                   # Kolekcja wypożyczeń
-│   └── /{loanId}            # Pojedyncze wypożyczenie
-├── /orders                  # Zlecenia (POST once exactly)
-│   └── /{orderId}           # Pojedyncze zlecenie
-└── /batch-operations        # Kontroler do operacji batch
-    ├── /bulk-return         # Zwrot wielu książek
-    └── /bulk-loan           # Wypożyczenie wielu książek
+├── /books                    # Book collection
+│   ├── /{bookId}            # One book
+│   ├── /{bookId}/reviews    # The book's reviews
+│   └── /{bookId}/reviews/{reviewId}  # One review
+├── /authors                 # Author collection
+│   └── /{authorId}          # One author
+├── /users                   # User collection
+│   ├── /{userId}            # One user
+│   └── /{userId}/loans      # The user's loans
+├── /loans                   # Loan collection
+│   └── /{loanId}            # One loan
+├── /orders                  # Orders (POST exactly once)
+│   └── /{orderId}           # One order
+└── /batch-operations        # Controller for batch operations
+    ├── /bulk-return         # Return several books
+    └── /bulk-loan           # Borrow several books
 ```
 
-## 4. Implementacja Wymagań REST
+## 4. Implementing the REST requirements
 
-### 4.1 Proste zasoby CRUD
-**Zasób: `/authors/{authorId}`**
-- GET - pobierz autora
-- POST - utwórz autora (na kolekcji /authors)
-- PUT - aktualizuj autora
-- DELETE - usuń autora
+### 4.1 Simple CRUD resources
+**Resource: `/authors/{authorId}`**
+- GET - get the author
+- POST - create an author (on the /authors collection)
+- PUT - update the author
+- DELETE - delete the author
 
-### 4.2 Zasoby-kolekcje ze stronicowaniem
-**Zasób: `/books`**
+### 4.2 Paged collection resources
+**Resource: `/books`**
 ```
 GET /books?page=1&limit=10&sort=title&order=asc&author=Tolkien
 Response:
@@ -87,8 +87,8 @@ Response:
 }
 ```
 
-### 4.3 Aktualizacja warunkowa (Lost Update Problem)
-**Zasób: `/books/{bookId}`**
+### 4.3 Conditional update (the lost update problem)
+**Resource: `/books/{bookId}`**
 ```
 PUT /books/123
 Headers:
@@ -101,11 +101,11 @@ Body:
   "availableCopies": 5
 }
 ```
-- Zwraca 412 Precondition Failed jeśli ETag się nie zgadza
-- Zwraca 200 + nowy ETag przy sukcesie
+- Returns 412 Precondition Failed if the ETag does not match
+- Returns 200 and a new ETag on success
 
-### 4.4 POST once exactly
-**Zasób: `/orders`**
+### 4.4 POST exactly once
+**Resource: `/orders`**
 ```
 POST /orders
 Headers:
@@ -119,12 +119,12 @@ Body:
   "type": "loan"
 }
 ```
-- Serwer zapamiętuje Idempotency-Key
-- Powtórne żądanie z tym samym kluczem zwraca ten sam rezultat
-- TTL na klucze: 24h
+- The server remembers the Idempotency-Key
+- A repeated request with the same key returns the same result
+- Keys expire after 24 h
 
-### 4.5 Zasoby-kontrolery
-**Zasób: `/batch-operations/bulk-return`**
+### 4.5 Controller resources
+**Resource: `/batch-operations/bulk-return`**
 ```
 POST /batch-operations/bulk-return
 Content-Type: application/json
@@ -134,31 +134,31 @@ Content-Type: application/json
   "returnDate": "2025-06-10T10:00:00Z"
 }
 ```
-- Atomicznie aktualizuje wszystkie wypożyczenia
-- Aktualizuje dostępność książek
-- Zapisuje historię operacji
+- Updates all the loans atomically
+- Updates the books' availability
+- Records the operation in a history
 
-## 5. Formaty Danych
+## 5. Data formats
 
-### 5.1 Książka
+### 5.1 Book
 ```json
 {
   "id": "book123",
-  "title": "Władca Pierścieni",
+  "title": "The Lord of the Rings",
   "authors": ["author1", "author2"],
   "isbn": "978-83-7469-000-0",
   "publishYear": 1954,
-  "genre": ["fantasy", "przygodowa"],
+  "genre": ["fantasy", "adventure"],
   "totalCopies": 10,
   "availableCopies": 7,
-  "description": "Opis książki...",
+  "description": "Book description...",
   "createdAt": "2025-01-01T00:00:00Z",
   "updatedAt": "2025-06-10T10:00:00Z",
   "etag": "abc123def456"
 }
 ```
 
-### 5.2 Autor
+### 5.2 Author
 ```json
 {
   "id": "author1",
@@ -166,14 +166,14 @@ Content-Type: application/json
   "lastName": "Tolkien",
   "dateOfBirth": "1892-01-03",
   "nationality": "British",
-  "biography": "Opis autora...",
+  "biography": "Author biography...",
   "createdAt": "2025-01-01T00:00:00Z",
   "updatedAt": "2025-06-10T10:00:00Z",
   "etag": "xyz789abc123"
 }
 ```
 
-### 5.3 Użytkownik
+### 5.3 User
 ```json
 {
   "id": "user123",
@@ -188,7 +188,7 @@ Content-Type: application/json
 }
 ```
 
-### 5.4 Wypożyczenie
+### 5.4 Loan
 ```json
 {
   "id": "loan123",
@@ -204,24 +204,24 @@ Content-Type: application/json
 }
 ```
 
-## 6. Kody Odpowiedzi HTTP
+## 6. HTTP response codes
 
-| Kod | Znaczenie | Kiedy używać |
+| Code | Meaning | When to use it |
 |-----|-----------|--------------|
-| 200 | OK | Sukces GET, PUT |
-| 201 | Created | Sukces POST (tworzenie) |
-| 204 | No Content | Sukces DELETE |
-| 400 | Bad Request | Błędne dane wejściowe |
-| 401 | Unauthorized | Brak autoryzacji |
-| 403 | Forbidden | Brak uprawnień |
-| 404 | Not Found | Zasób nie istnieje |
-| 409 | Conflict | Konflikt biznesowy |
-| 412 | Precondition Failed | Błędny ETag |
-| 422 | Unprocessable Entity | Błędy walidacji |
+| 200 | OK | GET, PUT succeeded |
+| 201 | Created | POST succeeded (created) |
+| 204 | No Content | DELETE succeeded |
+| 400 | Bad Request | Invalid input |
+| 401 | Unauthorized | Not authenticated |
+| 403 | Forbidden | Not allowed |
+| 404 | Not Found | The resource does not exist |
+| 409 | Conflict | Business conflict |
+| 412 | Precondition Failed | Wrong ETag |
+| 422 | Unprocessable Entity | Validation errors |
 | 429 | Too Many Requests | Rate limiting |
-| 500 | Internal Server Error | Błąd serwera |
+| 500 | Internal Server Error | Server error |
 
-## 7. Struktura Projektu
+## 7. Project structure
 
 ```
 library-rest-api/
@@ -254,222 +254,222 @@ library-rest-api/
 └── README.md
 ```
 
-## 8. Przykładowe Scenariusze Testowe
+## 8. Sample test scenarios
 
-### 8.1 CRUD na autorze
-1. POST /authors (utworzenie)
-2. GET /authors/{id} (odczyt)
-3. PUT /authors/{id} (aktualizacja)
-4. DELETE /authors/{id} (usunięcie)
+### 8.1 CRUD on an author
+1. POST /authors (create)
+2. GET /authors/{id} (read)
+3. PUT /authors/{id} (update)
+4. DELETE /authors/{id} (delete)
 
-### 8.2 Stronicowanie książek
+### 8.2 Paging books
 1. GET /books?page=1&limit=5
 2. GET /books?page=2&limit=5
-3. Weryfikacja linków next/prev
+3. Check the next/prev links
 
-### 8.3 Lost Update Prevention
-1. GET /books/{id} (pobranie ETag)
-2. PUT z poprawnym ETag (sukces)
-3. PUT z nieaktualnym ETag (412 error)
+### 8.3 Lost update prevention
+1. GET /books/{id} (get the ETag)
+2. PUT with the right ETag (success)
+3. PUT with a stale ETag (412 error)
 
 ### 8.4 Idempotency
-1. POST /orders z Idempotency-Key
-2. Powtórny POST z tym samym kluczem
-3. Weryfikacja identycznej odpowiedzi
+1. POST /orders with an Idempotency-Key
+2. The same POST again with the same key
+3. Check that the response is identical
 
-### 8.5 Batch Operations
+### 8.5 Batch operations
 1. POST /batch-operations/bulk-loan
-2. Weryfikacja atomowości operacji
-3. Test rollback przy błędzie
+2. Check that the operation is atomic
+3. Test the rollback on an error
 
-## 9. Plan Implementacji
+## 9. Implementation plan
 
-### Faza 1: Setup
-- Konfiguracja Python + FastAPI
-- Podłączenie MongoDB
-- Podstawowa struktura projektu
+### Phase 1: setup
+- Set up Python + FastAPI
+- Connect MongoDB
+- The basic project structure
 
-### Faza 2: Modele i CRUD
-- Modele danych (Mongoose)
-- Podstawowe operacje CRUD
-- Walidacja danych
+### Phase 2: models and CRUD
+- Data models (Mongoose)
+- Basic CRUD operations
+- Data validation
 
-### Faza 3: Funkcjonalności REST
-- Stronicowanie
-- ETag i warunkowe aktualizacje
+### Phase 3: REST features
+- Paging
+- ETags and conditional updates
 - Idempotency
 - Batch operations
 
-### Faza 4: Testy i Dokumentacja
-- Testowanie w Postman
-- Dokumentacja API
-- Prezentacja
+### Phase 4: tests and documentation
+- Testing in Postman
+- API documentation
+- Presentation
 
-## 10. Prezentacja Projektu
+## 10. Presenting the project
 
-### Narzędzia demonstracji:
-1. **Postman Collection** - przygotowane zapytania
-2. **Curl scripts** - przykłady z linii poleceń
-3. **Simple HTML client** - podstawowy interfejs (opcjonalnie)
+### Demonstration tools:
+1. **Postman collection** - prepared requests
+2. **curl scripts** - command-line examples
+3. **Simple HTML client** - a basic interface (optional)
 
-### Scenariusz prezentacji:
-1. Demonstracja CRUD na autorach
-2. Stronicowanie kolekcji książek
-3. Test Lost Update Problem
-4. Pokazanie POST once exactly
-5. Batch operation na wypożyczeniach
+### Presentation scenario:
+1. CRUD on authors
+2. Paging the book collection
+3. The lost update problem
+4. POST exactly once
+5. A batch operation on loans
 
-Ten plan zapewnia pełną implementację wszystkich wymagań projektu przy jednoczesnym zachowaniu edukacyjnego charakteru zadania.
-# NAGŁÓWEK
-# Projekt Usługi REST - System Zarządzania Biblioteką
+This plan implements all the project requirements while keeping the assignment educational.
+# HEADER
+# REST service design: a library management system
 
-## 1. Hierarchia Zasobów
+## 1. Resource hierarchy
 
-### 1.1 Struktura Hierarchiczna
+### 1.1 Hierarchical structure
 
 ```
 /api/v1/
-├── /authors                              # Kolekcja autorów
-│   └── /{authorId}                       # Pojedynczy autor
-├── /books                                # Kolekcja książek
-│   ├── /{bookId}                         # Pojedyncza książka
-│   └── /{bookId}/reviews                 # Kolekcja recenzji książki
-│       └── /{reviewId}                   # Pojedyncza recenzja
-├── /users                                # Kolekcja użytkowników
-│   ├── /{userId}                         # Pojedynczy użytkownik
-│   └── /{userId}/loans                   # Kolekcja wypożyczeń użytkownika
-├── /loans                                # Kolekcja wszystkich wypożyczeń
-│   └── /{loanId}                         # Pojedyncze wypożyczenie
-├── /orders                               # Kolekcja zleceń (POST once exactly)
-│   └── /{orderId}                        # Pojedyncze zlecenie
-└── /batch-operations                     # Kontrolery batch
-    ├── /bulk-loan                        # Kontroler masowego wypożyczenia
-    ├── /bulk-return                      # Kontroler masowego zwrotu
-    └── /inventory-update                 # Kontroler aktualizacji inwentarza
+├── /authors                              # Author collection
+│   └── /{authorId}                       # One author
+├── /books                                # Book collection
+│   ├── /{bookId}                         # One book
+│   └── /{bookId}/reviews                 # The book's reviews
+│       └── /{reviewId}                   # One review
+├── /users                                # User collection
+│   ├── /{userId}                         # One user
+│   └── /{userId}/loans                   # The user's loans
+├── /loans                                # All loans
+│   └── /{loanId}                         # One loan
+├── /orders                               # Order collection (POST exactly once)
+│   └── /{orderId}                        # One order
+└── /batch-operations                     # Batch controllers
+    ├── /bulk-loan                        # Bulk loan controller
+    ├── /bulk-return                      # Bulk return controller
+    └── /inventory-update                 # Inventory update controller
 ```
 
-### 1.2 Relacje między Zasobami
+### 1.2 Relations between resources
 
-| Zasób Nadrzędny | Zasób Podrzędny | Typ Relacji | Opis |
+| Parent resource | Child resource | Relation | Description |
 |-----------------|-----------------|-------------|------|
-| /books | /books/{id}/reviews | 1:N | Książka może mieć wiele recenzji |
-| /users | /users/{id}/loans | 1:N | Użytkownik może mieć wiele wypożyczeń |
-| /authors | /books | N:M | Autor może napisać wiele książek, książka może mieć wielu autorów |
-| /users | /loans | 1:N | Użytkownik może mieć wiele wypożyczeń |
-| /books | /loans | 1:N | Książka może być wypożyczona wiele razy |
+| /books | /books/{id}/reviews | 1:N | A book can have many reviews |
+| /users | /users/{id}/loans | 1:N | A user can have many loans |
+| /authors | /books | N:M | An author can write many books, and a book can have many authors |
+| /users | /loans | 1:N | A user can have many loans |
+| /books | /loans | 1:N | A book can be borrowed many times |
 
-## 2. Operacje HTTP na Zasobach
+## 2. HTTP operations on the resources
 
-### 2.1 Kolekcja Autorów (/authors)
+### 2.1 Author collection (/authors)
 
-| Metoda HTTP | Endpoint | Znaczenie | Kod Odpowiedzi | Opis |
+| HTTP method | Endpoint | Meaning | Response codes | Description |
 |-------------|----------|-----------|----------------|------|
-| GET | /authors | Pobierz listę autorów | 200 | Zwraca stronicowaną listę autorów z możliwością filtrowania |
-| POST | /authors | Utwórz nowego autora | 201, 400, 409, 422 | Tworzy nowego autora w systemie |
-| HEAD | /authors | Metadane kolekcji | 200 | Zwraca nagłówki bez body (liczba autorów, ETag kolekcji) |
+| GET | /authors | List authors | 200 | Returns a paged list of authors, with filtering |
+| POST | /authors | Create an author | 201, 400, 409, 422 | Creates a new author in the system |
+| HEAD | /authors | Collection metadata | 200 | Returns headers without a body (number of authors, collection ETag) |
 
-### 2.2 Pojedynczy Autor (/authors/{authorId})
+### 2.2 One author (/authors/{authorId})
 
-| Metoda HTTP | Endpoint | Znaczenie | Kod Odpowiedzi | Opis |
+| HTTP method | Endpoint | Meaning | Response codes | Description |
 |-------------|----------|-----------|----------------|------|
-| GET | /authors/{id} | Pobierz dane autora | 200, 404 | Zwraca szczegóły konkretnego autora |
-| PUT | /authors/{id} | Aktualizuj autora | 200, 400, 404, 412, 422 | Pełna aktualizacja danych autora z obsługą ETag |
-| PATCH | /authors/{id} | Częściowa aktualizacja | 200, 400, 404, 412, 422 | Częściowa aktualizacja wybranych pól |
-| DELETE | /authors/{id} | Usuń autora | 204, 404, 409 | Usuwa autora (jeśli nie ma powiązanych książek) |
-| HEAD | /authors/{id} | Metadane autora | 200, 404 | Zwraca nagłówki z ETag do walidacji |
+| GET | /authors/{id} | Get the author | 200, 404 | Returns the author's details |
+| PUT | /authors/{id} | Update the author | 200, 400, 404, 412, 422 | Full update of the author, with an ETag |
+| PATCH | /authors/{id} | Partial update | 200, 400, 404, 412, 422 | Updates the chosen fields |
+| DELETE | /authors/{id} | Delete the author | 204, 404, 409 | Deletes the author (if no books refer to them) |
+| HEAD | /authors/{id} | Author metadata | 200, 404 | Returns the headers, with the ETag for validation |
 
-### 2.3 Kolekcja Książek (/books)
+### 2.3 Book collection (/books)
 
-| Metoda HTTP | Endpoint | Znaczenie | Kod Odpowiedzi | Opis |
+| HTTP method | Endpoint | Meaning | Response codes | Description |
 |-------------|----------|-----------|----------------|------|
-| GET | /books | Pobierz listę książek | 200 | Stronicowana lista z filtrowaniem i sortowaniem |
-| POST | /books | Utwórz nową książkę | 201, 400, 409, 422 | Dodaje nową książkę do katalogu |
-| HEAD | /books | Metadane kolekcji | 200 | Informacje o liczbie książek i metadanych kolekcji |
+| GET | /books | List books | 200 | A paged list, with filtering and sorting |
+| POST | /books | Create a book | 201, 400, 409, 422 | Adds a book to the catalogue |
+| HEAD | /books | Collection metadata | 200 | The number of books and the collection's metadata |
 
-### 2.4 Pojedyncza Książka (/books/{bookId})
+### 2.4 One book (/books/{bookId})
 
-| Metoda HTTP | Endpoint | Znaczenie | Kod Odpowiedzi | Opis |
+| HTTP method | Endpoint | Meaning | Response codes | Description |
 |-------------|----------|-----------|----------------|------|
-| GET | /books/{id} | Pobierz dane książki | 200, 404 | Szczegóły książki z dostępnością |
-| PUT | /books/{id} | Aktualizuj książkę | 200, 400, 404, 412, 422 | Pełna aktualizacja z walidacją ETag (Lost Update Prevention) |
-| PATCH | /books/{id} | Częściowa aktualizacja | 200, 400, 404, 412, 422 | Aktualizacja wybranych pól (np. dostępności) |
-| DELETE | /books/{id} | Usuń książkę | 204, 404, 409 | Usuwa książkę (jeśli nie jest wypożyczona) |
-| HEAD | /books/{id} | Metadane książki | 200, 404 | ETag dla walidacji współbieżności |
+| GET | /books/{id} | Get the book | 200, 404 | The book's details, with availability |
+| PUT | /books/{id} | Update the book | 200, 400, 404, 412, 422 | Full update with ETag validation (lost update prevention) |
+| PATCH | /books/{id} | Partial update | 200, 400, 404, 412, 422 | Updates the chosen fields (for example availability) |
+| DELETE | /books/{id} | Delete the book | 204, 404, 409 | Deletes the book (if it is not on loan) |
+| HEAD | /books/{id} | Book metadata | 200, 404 | The ETag, for concurrency checks |
 
-### 2.5 Kolekcja Recenzji (/books/{bookId}/reviews)
+### 2.5 Review collection (/books/{bookId}/reviews)
 
-| Metoda HTTP | Endpoint | Znaczenie | Kod Odpowiedzi | Opis |
+| HTTP method | Endpoint | Meaning | Response codes | Description |
 |-------------|----------|-----------|----------------|------|
-| GET | /books/{id}/reviews | Pobierz recenzje książki | 200, 404 | Lista recenzji dla konkretnej książki |
-| POST | /books/{id}/reviews | Dodaj recenzję | 201, 400, 404, 409, 422 | Nowa recenzja (jeden użytkownik - jedna recenzja) |
+| GET | /books/{id}/reviews | Get the book's reviews | 200, 404 | The reviews of one book |
+| POST | /books/{id}/reviews | Add a review | 201, 400, 404, 409, 422 | A new review (one review per user) |
 
-### 2.6 Pojedyncza Recenzja (/books/{bookId}/reviews/{reviewId})
+### 2.6 One review (/books/{bookId}/reviews/{reviewId})
 
-| Metoda HTTP | Endpoint | Znaczenie | Kod Odpowiedzi | Opis |
+| HTTP method | Endpoint | Meaning | Response codes | Description |
 |-------------|----------|-----------|----------------|------|
-| GET | /books/{bookId}/reviews/{reviewId} | Pobierz recenzję | 200, 404 | Szczegóły konkretnej recenzji |
-| PUT | /books/{bookId}/reviews/{reviewId} | Aktualizuj recenzję | 200, 400, 403, 404, 412 | Autor może aktualizować swoją recenzję |
-| DELETE | /books/{bookId}/reviews/{reviewId} | Usuń recenzję | 204, 403, 404 | Autor może usunąć swoją recenzję |
+| GET | /books/{bookId}/reviews/{reviewId} | Get the review | 200, 404 | The review's details |
+| PUT | /books/{bookId}/reviews/{reviewId} | Update the review | 200, 400, 403, 404, 412 | Its author can update the review |
+| DELETE | /books/{bookId}/reviews/{reviewId} | Delete the review | 204, 403, 404 | Its author can delete the review |
 
-### 2.7 Kolekcja Użytkowników (/users)
+### 2.7 User collection (/users)
 
-| Metoda HTTP | Endpoint | Znaczenie | Kod Odpowiedzi | Opis |
+| HTTP method | Endpoint | Meaning | Response codes | Description |
 |-------------|----------|-----------|----------------|------|
-| GET | /users | Pobierz listę użytkowników | 200 | Stronicowana lista użytkowników (admin) |
-| POST | /users | Zarejestruj użytkownika | 201, 400, 409, 422 | Rejestracja nowego użytkownika |
+| GET | /users | List users | 200 | A paged list of users (admin) |
+| POST | /users | Register a user | 201, 400, 409, 422 | Registers a new user |
 
-### 2.8 Pojedynczy Użytkownik (/users/{userId})
+### 2.8 One user (/users/{userId})
 
-| Metoda HTTP | Endpoint | Znaczenie | Kod Odpowiedzi | Opis |
+| HTTP method | Endpoint | Meaning | Response codes | Description |
 |-------------|----------|-----------|----------------|------|
-| GET | /users/{id} | Pobierz dane użytkownika | 200, 403, 404 | Profil użytkownika (własny lub admin) |
-| PUT | /users/{id} | Aktualizuj użytkownika | 200, 400, 403, 404, 412 | Aktualizacja profilu z ETag |
-| PATCH | /users/{id} | Częściowa aktualizacja | 200, 400, 403, 404, 412 | Zmiana wybranych danych profilu |
-| DELETE | /users/{id} | Usuń konto | 204, 403, 404, 409 | Deaktywacja konta (jeśli brak aktywnych wypożyczeń) |
+| GET | /users/{id} | Get the user | 200, 403, 404 | The user's profile (their own, or for an admin) |
+| PUT | /users/{id} | Update the user | 200, 400, 403, 404, 412 | Profile update with an ETag |
+| PATCH | /users/{id} | Partial update | 200, 400, 403, 404, 412 | Changes chosen profile fields |
+| DELETE | /users/{id} | Delete the account | 204, 403, 404, 409 | Deactivates the account (if it has no active loans) |
 
-### 2.9 Wypożyczenia Użytkownika (/users/{userId}/loans)
+### 2.9 The user's loans (/users/{userId}/loans)
 
-| Metoda HTTP | Endpoint | Znaczenie | Kod Odpowiedzi | Opis |
+| HTTP method | Endpoint | Meaning | Response codes | Description |
 |-------------|----------|-----------|----------------|------|
-| GET | /users/{id}/loans | Pobierz wypożyczenia użytkownika | 200, 403, 404 | Historia wypożyczeń konkretnego użytkownika |
+| GET | /users/{id}/loans | Get the user's loans | 200, 403, 404 | The user's loan history |
 
-### 2.10 Kolekcja Wypożyczeń (/loans)
+### 2.10 Loan collection (/loans)
 
-| Metoda HTTP | Endpoint | Znaczenie | Kod Odpowiedzi | Opis |
+| HTTP method | Endpoint | Meaning | Response codes | Description |
 |-------------|----------|-----------|----------------|------|
-| GET | /loans | Pobierz wszystkie wypożyczenia | 200 | Stronicowana lista wypożyczeń (admin) |
-| POST | /loans | Utwórz wypożyczenie | 201, 400, 409, 422 | Nowe wypożyczenie książki |
+| GET | /loans | List all loans | 200 | A paged list of loans (admin) |
+| POST | /loans | Create a loan | 201, 400, 409, 422 | Borrows a book |
 
-### 2.11 Pojedyncze Wypożyczenie (/loans/{loanId})
+### 2.11 One loan (/loans/{loanId})
 
-| Metoda HTTP | Endpoint | Znaczenie | Kod Odpowiedzi | Opis |
+| HTTP method | Endpoint | Meaning | Response codes | Description |
 |-------------|----------|-----------|----------------|------|
-| GET | /loans/{id} | Pobierz dane wypożyczenia | 200, 403, 404 | Szczegóły wypożyczenia |
-| PUT | /loans/{id} | Aktualizuj wypożyczenie | 200, 400, 403, 404, 412 | Przedłużenie lub zwrot z ETag |
-| PATCH | /loans/{id} | Częściowa aktualizacja | 200, 400, 403, 404, 412 | Zmiana statusu lub daty zwrotu |
-| DELETE | /loans/{id} | Anuluj wypożyczenie | 204, 403, 404, 409 | Anulowanie (tylko jeśli nie rozpoczęte) |
+| GET | /loans/{id} | Get the loan | 200, 403, 404 | The loan's details |
+| PUT | /loans/{id} | Update the loan | 200, 400, 403, 404, 412 | Renew or return, with an ETag |
+| PATCH | /loans/{id} | Partial update | 200, 400, 403, 404, 412 | Changes the status or the return date |
+| DELETE | /loans/{id} | Cancel the loan | 204, 403, 404, 409 | Cancels it (only if it has not started) |
 
-### 2.12 Kolekcja Zleceń (/orders) - POST Once Exactly
+### 2.12 Order collection (/orders) - POST exactly once
 
-| Metoda HTTP | Endpoint | Znaczenie | Kod Odpowiedzi | Opis |
+| HTTP method | Endpoint | Meaning | Response codes | Description |
 |-------------|----------|-----------|----------------|------|
-| GET | /orders | Pobierz zlecenia | 200 | Lista zleceń z możliwością filtrowania |
-| POST | /orders | Utwórz zlecenie | 201, 400, 409, 422 | Nowe zlecenie z Idempotency-Key |
+| GET | /orders | List orders | 200 | A list of orders, with filtering |
+| POST | /orders | Create an order | 201, 400, 409, 422 | A new order, with an Idempotency-Key |
 
-### 2.13 Pojedyncze Zlecenie (/orders/{orderId})
+### 2.13 One order (/orders/{orderId})
 
-| Metoda HTTP | Endpoint | Znaczenie | Kod Odpowiedzi | Opis |
+| HTTP method | Endpoint | Meaning | Response codes | Description |
 |-------------|----------|-----------|----------------|------|
-| GET | /orders/{id} | Pobierz status zlecenia | 200, 404 | Status przetwarzania zlecenia |
-| DELETE | /orders/{id} | Anuluj zlecenie | 204, 404, 409 | Anulowanie (tylko jeśli w trakcie) |
+| GET | /orders/{id} | Get the order's status | 200, 404 | The order's processing status |
+| DELETE | /orders/{id} | Cancel the order | 204, 404, 409 | Cancels it (only while it is in progress) |
 
-### 2.14 Kontrolery Batch Operations
+### 2.14 Batch operation controllers
 
-| Metoda HTTP | Endpoint | Znaczenie | Kod Odpowiedzi | Opis |
+| HTTP method | Endpoint | Meaning | Response codes | Description |
 |-------------|----------|-----------|----------------|------|
-| POST | /batch-operations/bulk-loan | Masowe wypożyczenie | 200, 400, 422 | Atomowe wypożyczenie wielu książek |
-| POST | /batch-operations/bulk-return | Masowy zwrot | 200, 400, 422 | Atomowy zwrot wielu książek |
-| POST | /batch-operations/inventory-update | Aktualizacja inwentarza | 200, 400, 422 | Atomowa aktualizacja dostępności |
+| POST | /batch-operations/bulk-loan | Bulk loan | 200, 400, 422 | Borrows several books atomically |
+| POST | /batch-operations/bulk-return | Bulk return | 200, 400, 422 | Returns several books atomically |
+| POST | /batch-operations/inventory-update | Inventory update | 200, 400, 422 | Updates availability atomically |
 
 ## 3. Formaty Danych
 
