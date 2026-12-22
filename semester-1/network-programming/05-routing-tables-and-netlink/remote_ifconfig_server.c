@@ -1,208 +1,137 @@
+/*
+ * Applies configuration requests that arrive in Ethernet frames:
+ *   remote_ifconfig_server IFACE [COUNT]
+ *
+ * Listens for frames of EtherType 0x8888 on IFACE carrying a struct ifrtinfo
+ * (ifrtinfo.h) and applies each one with ioctl: an interface address
+ * (SIOCSIFADDR, then SIOCSIFFLAGS to bring it up) or a route (SIOCADDRT).
+ * Stops after COUNT requests (default: never). Needs CAP_NET_ADMIN.
+ *
+ * Every field comes from the network, so a frame that is too short, an
+ * interface name without its terminating NUL or an address that is not IPv4
+ * is ignored. Anyone on the link can still reconfigure this machine: there is
+ * no authentication at all.
+ */
 #include <arpa/inet.h>
-#include <errno.h>
-#include <linux/if.h>
 #include <linux/if_ether.h>
 #include <linux/if_packet.h>
-#include <linux/route.h>
-#include <netinet/in.h>
+#include <net/if.h>
+#include <net/route.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
+#include <sys/socket.h>
 #include <unistd.h>
 
-// Define the custom EtherType for our protocol
-#define ETH_P_CUSTOM 0x8888
+#include "ifrtinfo.h"
 
-// Define message types from the task description
-#define IRI_T_ADDRESS 0
-#define IRI_T_ROUTE 1
-
-// Structure for transmitting configuration data, as per the task description.
-struct ifrtinfo {
-  int iri_type;
-  char iri_iname[IFNAMSIZ];
-  struct sockaddr_in iri_iaddr; /* IP address */
-  struct sockaddr_in iri_rtdst; /* dst. IP address */
-  struct sockaddr_in iri_rtmsk; /* dst. netmask */
-  struct sockaddr_in iri_rtgip; /* gateway IP */
-};
-
-/**
- * @brief Configures the IP address of a network interface and brings it up.
- *
- * @param iri A pointer to the received configuration data.
- * @return 0 on success, -1 on failure.
- */
-int configure_address(const struct ifrtinfo* iri) {
-  struct ifreq ifr;
-  struct sockaddr_in* sin;
-  int sfd;
-
-  printf("--> Received ADDRESS configuration request for interface '%s'\n", iri->iri_iname);
-
-  // Create a socket to use for ioctl calls
-  sfd = socket(PF_INET, SOCK_DGRAM, 0);
-  if (sfd == -1) {
-    perror("socket(PF_INET, SOCK_DGRAM)");
-    return -1;
-  }
-
-  // Copy the interface name safely
-  strncpy(ifr.ifr_name, iri->iri_iname, IFNAMSIZ - 1);
-  ifr.ifr_name[IFNAMSIZ - 1] = '\0';
-
-  // Set the IP address
-  sin = (struct sockaddr_in*)&ifr.ifr_addr;
-  *sin = iri->iri_iaddr; // Struct copy
-  printf("    Setting IP address: %s\n", inet_ntoa(sin->sin_addr));
-  if (ioctl(sfd, SIOCSIFADDR, &ifr) == -1) {
-    perror("ioctl(SIOCSIFADDR)");
-    close(sfd);
-    return -1;
-  }
-
-  // Get the current interface flags
-  if (ioctl(sfd, SIOCGIFFLAGS, &ifr) == -1) {
-    perror("ioctl(SIOCGIFFLAGS)");
-    close(sfd);
-    return -1;
-  }
-
-  // Set the interface "UP" and "RUNNING" flags
-  ifr.ifr_flags |= (IFF_UP | IFF_RUNNING);
-  if (ioctl(sfd, SIOCSIFFLAGS, &ifr) == -1) {
-    perror("ioctl(SIOCSIFFLAGS)");
-    close(sfd);
-    return -1;
-  }
-
-  printf("    Interface '%s' is now up.\n", iri->iri_iname);
-  close(sfd);
-  return 0;
+static int configure_address(const struct ifrtinfo *iri)
+{
+    struct ifreq ifr;
+    int sfd = socket(AF_INET, SOCK_DGRAM, 0);
+    memset(&ifr, 0, sizeof ifr);
+    strcpy(ifr.ifr_name, iri->iri_iname);           /* length checked by the caller */
+    memcpy(&ifr.ifr_addr, &iri->iri_iaddr, sizeof iri->iri_iaddr);
+    printf("address %s on %s\n", inet_ntoa(iri->iri_iaddr.sin_addr), iri->iri_iname);
+    int rc = -1;
+    if (sfd < 0 || ioctl(sfd, SIOCSIFADDR, &ifr) < 0)
+        perror("SIOCSIFADDR");
+    else if (ioctl(sfd, SIOCGIFFLAGS, &ifr) < 0)
+        perror("SIOCGIFFLAGS");
+    else if ((ifr.ifr_flags |= IFF_UP | IFF_RUNNING, ioctl(sfd, SIOCSIFFLAGS, &ifr)) < 0)
+        perror("SIOCSIFFLAGS");
+    else
+        rc = 0;
+    if (sfd >= 0)
+        close(sfd);
+    return rc;
 }
 
-/**
- * @brief Adds a new entry to the system's kernel routing table.
- *
- * @param iri A pointer to the received configuration data.
- * @return 0 on success, -1 on failure.
- */
-int configure_route(const struct ifrtinfo* iri) {
-  struct rtentry route;
-  int sfd;
-
-  printf("--> Received ROUTE configuration request.\n");
-
-  // Create a socket to use for ioctl calls
-  sfd = socket(PF_INET, SOCK_DGRAM, 0);
-  if (sfd == -1) {
-    perror("socket(PF_INET, SOCK_DGRAM)");
-    return -1;
-  }
-
-  // Zero out the route structure and populate it from the received data
-  memset(&route, 0, sizeof(route));
-  route.rt_gateway = *(struct sockaddr*)&iri->iri_rtgip;
-  route.rt_dst = *(struct sockaddr*)&iri->iri_rtdst;
-  route.rt_genmask = *(struct sockaddr*)&iri->iri_rtmsk;
-  route.rt_flags = RTF_UP | RTF_GATEWAY;
-
-  // inet_ntoa is not thread-safe, but acceptable in this single-threaded context.
-  printf("    Destination: %s\n", inet_ntoa(((struct sockaddr_in*)&route.rt_dst)->sin_addr));
-  printf("    Gateway:     %s\n", inet_ntoa(((struct sockaddr_in*)&route.rt_gateway)->sin_addr));
-  printf("    Netmask:     %s\n", inet_ntoa(((struct sockaddr_in*)&route.rt_genmask)->sin_addr));
-
-  // Add the route using ioctl
-  if (ioctl(sfd, SIOCADDRT, &route) == -1) {
-    perror("ioctl(SIOCADDRT)");
-    close(sfd);
-    return -1;
-  }
-
-  printf("    Route has been successfully added.\n");
-  close(sfd);
-  return 0;
+static int configure_route(const struct ifrtinfo *iri)
+{
+    struct rtentry route;
+    int sfd = socket(AF_INET, SOCK_DGRAM, 0);
+    memset(&route, 0, sizeof route);
+    memcpy(&route.rt_dst, &iri->iri_rtdst, sizeof iri->iri_rtdst);
+    memcpy(&route.rt_genmask, &iri->iri_rtmsk, sizeof iri->iri_rtmsk);
+    memcpy(&route.rt_gateway, &iri->iri_rtgip, sizeof iri->iri_rtgip);
+    route.rt_flags = RTF_UP | RTF_GATEWAY;
+    char dst[INET_ADDRSTRLEN], mask[INET_ADDRSTRLEN], gw[INET_ADDRSTRLEN];
+    inet_ntop(AF_INET, &iri->iri_rtdst.sin_addr, dst, sizeof dst);
+    inet_ntop(AF_INET, &iri->iri_rtmsk.sin_addr, mask, sizeof mask);
+    inet_ntop(AF_INET, &iri->iri_rtgip.sin_addr, gw, sizeof gw);
+    printf("route %s netmask %s via %s\n", dst, mask, gw);
+    int rc = sfd >= 0 ? ioctl(sfd, SIOCADDRT, &route) : -1;
+    if (rc < 0)
+        perror("SIOCADDRT");
+    if (sfd >= 0)
+        close(sfd);
+    return rc;
 }
 
-int main(int argc, char** argv) {
-  if (argc < 2) {
-    fprintf(stderr, "Usage: %s <interface>\n", argv[0]);
-    return EXIT_FAILURE;
-  }
-  const char* ifname = argv[1];
-
-  int sfd;
-  ssize_t n;
-  char frame[ETH_FRAME_LEN];
-  char* fdata;
-  struct ifrtinfo* iri;
-  struct sockaddr_ll sall;
-  struct ifreq ifr;
-
-  // 1. Create a raw socket to receive all packets of our custom EtherType
-  sfd = socket(AF_PACKET, SOCK_RAW, htons(ETH_P_CUSTOM));
-  if (sfd == -1) {
-    perror("socket(AF_PACKET, SOCK_RAW)");
-    return EXIT_FAILURE;
-  }
-
-  // 2. Get the index of the interface to listen on
-  strncpy(ifr.ifr_name, ifname, IFNAMSIZ - 1);
-  ifr.ifr_name[IFNAMSIZ - 1] = '\0';
-  if (ioctl(sfd, SIOCGIFINDEX, &ifr) == -1) {
-    perror("ioctl(SIOCGIFINDEX)");
-    close(sfd);
-    return EXIT_FAILURE;
-  }
-
-  // 3. Bind the raw socket to the specified interface
-  memset(&sall, 0, sizeof(sall));
-  sall.sll_family = AF_PACKET;
-  sall.sll_protocol = htons(ETH_P_CUSTOM);
-  sall.sll_ifindex = ifr.ifr_ifindex;
-  if (bind(sfd, (struct sockaddr*)&sall, sizeof(sall)) == -1) {
-    perror("bind");
-    close(sfd);
-    return EXIT_FAILURE;
-  }
-
-  printf("Listening for frames with EtherType 0x%04X on interface %s...\n", ETH_P_CUSTOM, ifname);
-
-  // 4. Main loop to receive and process frames
-  while (1) {
-    n = recvfrom(sfd, frame, ETH_FRAME_LEN, 0, NULL, NULL);
-    if (n == -1) {
-      perror("recvfrom");
-      continue; // Try again on error
-    }
-
-    // The data payload (fdata) is located after the Ethernet header (14 bytes)
-    fdata = frame + ETH_HLEN;
-    iri = (struct ifrtinfo*)fdata;
-
-    // Dispatch based on message type
+/* Returns a reason to ignore the request, or NULL if it is well formed. */
+static const char *invalid(const struct ifrtinfo *iri)
+{
     switch (iri->iri_type) {
-      case IRI_T_ADDRESS:
-        if (configure_address(iri) != 0) {
-          fprintf(stderr, "Failed to configure IP address.\n");
-        }
-        break;
-
-      case IRI_T_ROUTE:
-        if (configure_route(iri) != 0) {
-          fprintf(stderr, "Failed to configure route.\n");
-        }
-        break;
-
-      default:
-        fprintf(stderr, "Received unknown message type: %d\n", iri->iri_type);
-        break;
+    case IRI_T_ADDRESS:
+        if (memchr(iri->iri_iname, '\0', IFNAMSIZ) == NULL)
+            return "interface name without NUL";
+        return iri->iri_iaddr.sin_family == AF_INET ? NULL : "address is not IPv4";
+    case IRI_T_ROUTE:
+        if (iri->iri_rtdst.sin_family != AF_INET || iri->iri_rtmsk.sin_family != AF_INET ||
+            iri->iri_rtgip.sin_family != AF_INET)
+            return "route address is not IPv4";
+        return NULL;
+    default:
+        return "unknown request type";
     }
-    printf("\nListening for next frame...\n");
-  }
+}
 
-  // Cleanup (only reached if the loop is broken)
-  close(sfd);
-  return EXIT_SUCCESS;
+int main(int argc, char **argv)
+{
+    if (argc < 2 || argc > 3) {
+        fprintf(stderr, "usage: %s IFACE [COUNT]\n", argv[0]);
+        return 2;
+    }
+    int count = argc == 3 ? atoi(argv[2]) : 0;
+    int sfd = socket(AF_PACKET, SOCK_RAW, htons(ETH_P_CUSTOM));
+    struct sockaddr_ll sll = {.sll_family = AF_PACKET, .sll_protocol = htons(ETH_P_CUSTOM),
+                              .sll_ifindex = (int)if_nametoindex(argv[1])};
+    if (sfd < 0 || sll.sll_ifindex == 0 || bind(sfd, (struct sockaddr *)&sll, sizeof sll) < 0) {
+        perror(argv[1]);
+        return 1;
+    }
+    printf("waiting for requests on %s\n", argv[1]);
+    fflush(stdout);
+
+    unsigned char frame[ETH_FRAME_LEN];
+    for (int handled = 0; count == 0 || handled < count;) {
+        struct sockaddr_ll from;
+        socklen_t fromlen = sizeof from;
+        ssize_t n = recvfrom(sfd, frame, sizeof frame, 0, (struct sockaddr *)&from, &fromlen);
+        if (n < 0) {
+            perror("recvfrom");
+            return 1;
+        }
+        if (from.sll_pkttype == PACKET_OUTGOING)
+            continue;
+        handled++;
+        if ((size_t)n < ETH_HLEN + sizeof(struct ifrtinfo)) {
+            printf("ignored: %zd-byte frame is too short for a request\n", n);
+        } else {
+            struct ifrtinfo iri;                     /* copied: the payload may be unaligned */
+            memcpy(&iri, frame + ETH_HLEN, sizeof iri);
+            const char *why = invalid(&iri);
+            if (why != NULL)
+                printf("ignored: %s\n", why);
+            else if (iri.iri_type == IRI_T_ADDRESS)
+                configure_address(&iri);
+            else
+                configure_route(&iri);
+        }
+        fflush(stdout);
+    }
+    close(sfd);
+    return 0;
 }
