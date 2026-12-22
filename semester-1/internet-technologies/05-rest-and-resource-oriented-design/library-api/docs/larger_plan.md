@@ -471,11 +471,11 @@ Ten plan zapewnia pełną implementację wszystkich wymagań projektu przy jedno
 | POST | /batch-operations/bulk-return | Masowy zwrot | 200, 400, 422 | Atomowy zwrot wielu książek |
 | POST | /batch-operations/inventory-update | Aktualizacja inwentarza | 200, 400, 422 | Atomowa aktualizacja dostępności |
 
-## 3. Formaty Danych
+## 3. Data formats
 
-### 3.1 Autor (Author)
+### 3.1 Author
 
-#### Wejście (POST/PUT):
+#### Input (POST/PUT):
 ```json
 {
   "firstName": "John Ronald Reuel",
@@ -483,12 +483,12 @@ Ten plan zapewnia pełną implementację wszystkich wymagań projektu przy jedno
   "dateOfBirth": "1892-01-03",
   "dateOfDeath": "1973-09-02",
   "nationality": "British",
-  "biography": "Brytyjski filolog, językoznawca i pisarz...",
+  "biography": "British philologist, linguist and writer...",
   "website": "https://www.tolkiensociety.org"
 }
 ```
 
-#### Wyjście (GET):
+#### Output (GET):
 ```json
 {
   "id": "author_507f1f77bcf86cd799439011",
@@ -498,7 +498,7 @@ Ten plan zapewnia pełną implementację wszystkich wymagań projektu przy jedno
   "dateOfBirth": "1892-01-03",
   "dateOfDeath": "1973-09-02",
   "nationality": "British",
-  "biography": "Brytyjski filolog, językoznawca i pisarz...",
+  "biography": "British philologist, linguist and writer...",
   "website": "https://www.tolkiensociety.org",
   "booksCount": 15,
   "createdAt": "2025-01-01T10:00:00.000Z",
@@ -511,20 +511,20 @@ Ten plan zapewnia pełną implementację wszystkich wymagań projektu przy jedno
 }
 ```
 
-#### Częściowa aktualizacja (PATCH):
+#### Partial update (PATCH):
 ```json
 {
-  "biography": "Zaktualizowana biografia autora...",
+  "biography": "Updated author biography...",
   "website": "https://new-website.com"
 }
 ```
 
-### 3.2 Książka (Book)
+### 3.2 Book
 
-#### Wejście (POST/PUT):
+#### Input (POST/PUT):
 ```json
 {
-  "title": "Władca Pierścieni: Drużyna Pierścienia",
+  "title": "The Lord of the Rings: The Fellowship of the Ring",
   "originalTitle": "The Lord of the Rings: The Fellowship of the Ring",
   "authors": ["507f1f77bcf86cd799439011"],
   "isbn": "978-83-7469-123-4",
@@ -533,7 +533,7 @@ Ten plan zapewnia pełną implementację wszystkich wymagań projektu przy jedno
   "pages": 635,
   "language": "pl",
   "genres": ["fantasy", "adventure", "classic"],
-  "description": "Pierwsza część trylogii Władca Pierścieni...",
+  "description": "The first part of The Lord of the Rings trilogy...",
   "totalCopies": 10,
   "availableCopies": 7,
   "price": 45.99,
@@ -541,11 +541,11 @@ Ten plan zapewnia pełną implementację wszystkich wymagań projektu przy jedno
 }
 ```
 
-#### Wyjście (GET):
+#### Output (GET):
 ```json
 {
   "id": "book_507f1f77bcf86cd799439012",
-  "title": "Władca Pierścieni: Drużyna Pierścienia",
+  "title": "The Lord of the Rings: The Fellowship of the Ring",
   "originalTitle": "The Lord of the Rings: The Fellowship of the Ring",
   "authors": [
     {
@@ -559,7 +559,7 @@ Ten plan zapewnia pełną implementację wszystkich wymagań projektu przy jedno
   "pages": 635,
   "language": "pl",
   "genres": ["fantasy", "adventure", "classic"],
-  "description": "Pierwsza część trylogii Władca Pierścieni...",
+  "description": "The first part of The Lord of the Rings trilogy...",
   "totalCopies": 10,
   "availableCopies": 7,
   "price": 45.99,
@@ -581,9 +581,9 @@ Ten plan zapewnia pełną implementację wszystkich wymagań projektu przy jedno
 }
 ```
 
-### 3.3 Użytkownik (User)
+### 3.3 User
 
-#### Wejście (POST):
+#### Input (POST):
 ```json
 {
   "email": "jan.kowalski@example.com",
@@ -593,15 +593,15 @@ Ten plan zapewnia pełną implementację wszystkich wymagań projektu przy jedno
   "dateOfBirth": "1990-05-15",
   "phone": "+48123456789",
   "address": {
-    "street": "ul. Przykładowa 123",
-    "city": "Warszawa",
+    "street": "123 Example Street",
+    "city": "Warsaw",
     "postalCode": "00-001",
     "country": "Poland"
   }
 }
 ```
 
-#### Wyjście (GET):
+#### Output (GET):
 ```json
 {
   "id": "user_507f1f77bcf86cd799439013",
@@ -612,8 +612,8 @@ Ten plan zapewnia pełną implementację wszystkich wymagań projektu przy jedno
   "dateOfBirth": "1990-05-15",
   "phone": "+48123456789",
   "address": {
-    "street": "ul. Przykładowa 123",
-    "city": "Warszawa",
+    "street": "123 Example Street",
+    "city": "Warsaw",
     "postalCode": "00-001",
     "country": "Poland"
   },
@@ -635,9 +635,9 @@ Ten plan zapewnia pełną implementację wszystkich wymagań projektu przy jedno
 }
 ```
 
-### 3.4 Wypożyczenie (Loan)
+### 3.4 Loan
 
-#### Wejście (POST):
+#### Input (POST):
 ```json
 {
   "userId": "507f1f77bcf86cd799439013",
@@ -646,7 +646,7 @@ Ten plan zapewnia pełną implementację wszystkich wymagań projektu przy jedno
 }
 ```
 
-#### Wyjście (GET):
+#### Output (GET):
 ```json
 {
   "id": "loan_507f1f77bcf86cd799439014",
@@ -659,7 +659,7 @@ Ten plan zapewnia pełną implementację wszystkich wymagań projektu przy jedno
   },
   "book": {
     "id": "507f1f77bcf86cd799439012",
-    "title": "Władca Pierścieni: Drużyna Pierścienia",
+    "title": "The Lord of the Rings: The Fellowship of the Ring",
     "authors": ["John Ronald Reuel Tolkien"],
     "isbn": "978-83-7469-123-4"
   },
@@ -683,20 +683,20 @@ Ten plan zapewnia pełną implementację wszystkich wymagań projektu przy jedno
 }
 ```
 
-### 3.5 Recenzja (Review)
+### 3.5 Review
 
-#### Wejście (POST):
+#### Input (POST):
 ```json
 {
   "userId": "507f1f77bcf86cd799439013",
   "rating": 5,
-  "title": "Wspaniała książka!",
-  "content": "Jedna z najlepszych książek fantasy jakie czytałem...",
+  "title": "A wonderful book!",
+  "content": "One of the best fantasy books I have read...",
   "isRecommended": true
 }
 ```
 
-#### Wyjście (GET):
+#### Output (GET):
 ```json
 {
   "id": "review_507f1f77bcf86cd799439015",
@@ -707,8 +707,8 @@ Ten plan zapewnia pełną implementację wszystkich wymagań projektu przy jedno
     "fullName": "Jan Kowalski"
   },
   "rating": 5,
-  "title": "Wspaniała książka!",
-  "content": "Jedna z najlepszych książek fantasy jakie czytałem...",
+  "title": "A wonderful book!",
+  "content": "One of the best fantasy books I have read...",
   "isRecommended": true,
   "helpfulVotes": 12,
   "totalVotes": 15,
@@ -723,9 +723,9 @@ Ten plan zapewnia pełną implementację wszystkich wymagań projektu przy jedno
 }
 ```
 
-### 3.6 Zlecenie (Order) - POST Once Exactly
+### 3.6 Order - POST exactly once
 
-#### Wejście (POST):
+#### Input (POST):
 ```json
 {
   "type": "bulk_loan",
@@ -736,11 +736,11 @@ Ten plan zapewnia pełną implementację wszystkich wymagań projektu przy jedno
     "507f1f77bcf86cd799439017"
   ],
   "loanDuration": 14,
-  "notes": "Wypożyczenie na wakacje"
+  "notes": "A loan for the holidays"
 }
 ```
 
-#### Wyjście (GET):
+#### Output (GET):
 ```json
 {
   "id": "order_507f1f77bcf86cd799439018",
@@ -752,7 +752,7 @@ Ten plan zapewnia pełną implementację wszystkich wymagań projektu przy jedno
     "507f1f77bcf86cd799439017"
   ],
   "loanDuration": 14,
-  "notes": "Wypożyczenie na wakacje",
+  "notes": "A loan for the holidays",
   "status": "completed",
   "result": {
     "successful": [
@@ -784,22 +784,22 @@ Ten plan zapewnia pełną implementację wszystkich wymagań projektu przy jedno
 }
 ```
 
-### 3.7 Kolekcje ze Stronicowaniem
+### 3.7 Paged collections
 
-#### Przykład: GET /books
+#### Example: GET /books
 
-#### Parametry zapytania:
+#### Query parameters:
 ```
 GET /api/v1/books?page=2&limit=10&sort=title&order=asc&author=Tolkien&genre=fantasy&available=true
 ```
 
-#### Odpowiedź:
+#### Response:
 ```json
 {
   "data": [
     {
       "id": "book_507f1f77bcf86cd799439012",
-      "title": "Władca Pierścieni: Drużyna Pierścienia",
+      "title": "The Lord of the Rings: The Fellowship of the Ring",
       "authors": [{"id": "507f1f77bcf86cd799439011", "fullName": "J.R.R. Tolkien"}],
       "availableCopies": 7,
       "totalCopies": 10,
@@ -835,9 +835,9 @@ GET /api/v1/books?page=2&limit=10&sort=title&order=asc&author=Tolkien&genre=fant
 }
 ```
 
-### 3.8 Batch Operations
+### 3.8 Batch operations
 
-#### Masowe Wypożyczenie (POST /batch-operations/bulk-loan):
+#### Bulk loan (POST /batch-operations/bulk-loan):
 ```json
 {
   "operations": [
@@ -856,7 +856,7 @@ GET /api/v1/books?page=2&limit=10&sort=title&order=asc&author=Tolkien&genre=fant
 }
 ```
 
-#### Odpowiedź:
+#### Response:
 ```json
 {
   "batchId": "batch_507f1f77bcf86cd799439021",
@@ -884,9 +884,9 @@ GET /api/v1/books?page=2&limit=10&sort=title&order=asc&author=Tolkien&genre=fant
 }
 ```
 
-### 3.9 Formaty Błędów
+### 3.9 Error formats
 
-#### Błąd Walidacji (422):
+#### Validation error (422):
 ```json
 {
   "error": {
@@ -909,7 +909,7 @@ GET /api/v1/books?page=2&limit=10&sort=title&order=asc&author=Tolkien&genre=fant
 }
 ```
 
-#### Błąd Konfliktu Biznesowego (409):
+#### Business conflict error (409):
 ```json
 {
   "error": {
@@ -927,7 +927,7 @@ GET /api/v1/books?page=2&limit=10&sort=title&order=asc&author=Tolkien&genre=fant
 }
 ```
 
-#### Błąd Not Found (404):
+#### Not found error (404):
 ```json
 {
   "error": {
@@ -940,112 +940,112 @@ GET /api/v1/books?page=2&limit=10&sort=title&order=asc&author=Tolkien&genre=fant
 }
 ```
 
-## 4. Nagłówki HTTP
+## 4. HTTP headers
 
-### 4.1 Nagłówki Żądań
+### 4.1 Request headers
 
-| Nagłówek | Zastosowanie | Przykład | Opis |
+| Header | Used with | Example | Description |
 |----------|--------------|----------|------|
-| `Content-Type` | POST, PUT, PATCH | `application/json` | Format danych w body |
-| `Accept` | Wszystkie | `application/json` | Preferowany format odpowiedzi |
-| `If-Match` | PUT, PATCH, DELETE | `"507f1f77bcf86cd799439012-1736515800000"` | ETag dla walidacji konkurencji |
-| `If-None-Match` | GET | `"507f1f77bcf86cd799439012-1736515800000"` | Walidacja cache |
-| `Idempotency-Key` | POST (orders) | `user13-order-20250610-001` | Klucz idempotencji |
-| `Authorization` | Wszystkie chronione | `Bearer eyJhbGciOiJIUzI1NiIs...` | Token autoryzacji |
-| `X-Request-ID` | Wszystkie | `req_507f1f77bcf86cd799439030` | Identyfikator żądania |
+| `Content-Type` | POST, PUT, PATCH | `application/json` | Body format |
+| `Accept` | All | `application/json` | Preferred response format |
+| `If-Match` | PUT, PATCH, DELETE | `"507f1f77bcf86cd799439012-1736515800000"` | ETag for concurrency checks |
+| `If-None-Match` | GET | `"507f1f77bcf86cd799439012-1736515800000"` | Cache validation |
+| `Idempotency-Key` | POST (orders) | `user13-order-20250610-001` | Idempotency key |
+| `Authorization` | All protected | `Bearer eyJhbGciOiJIUzI1NiIs...` | Authorization token |
+| `X-Request-ID` | All | `req_507f1f77bcf86cd799439030` | Request id |
 
-### 4.2 Nagłówki Odpowiedzi
+### 4.2 Response headers
 
-| Nagłówek | Zastosowanie | Przykład | Opis |
+| Header | Used with | Example | Description |
 |----------|--------------|----------|------|
-| `Content-Type` | Wszystkie z body | `application/json; charset=utf-8` | Format danych odpowiedzi |
-| `ETag` | GET, PUT, PATCH | `"507f1f77bcf86cd799439012-1736515800000"` | Tag dla walidacji konkurencji |
-| `Last-Modified` | GET | `Wed, 10 Jun 2025 15:30:00 GMT` | Data ostatniej modyfikacji |
-| `Location` | 201, 202 | `/api/v1/books/507f1f77bcf86cd799439012` | URL utworzonego zasobu |
-| `X-Total-Count` | Kolekcje | `156` | Łączna liczba elementów |
-| `X-Page-Count` | Kolekcje | `16` | Liczba stron |
-| `X-Rate-Limit-Remaining` | Wszystkie | `97` | Pozostałe żądania |
-| `X-Request-ID` | Wszystkie | `req_507f1f77bcf86cd799439030` | Identyfikator żądania |
-| `Cache-Control` | GET | `max-age=3600, must-revalidate` | Polityka cache |
+| `Content-Type` | All with a body | `application/json; charset=utf-8` | Response format |
+| `ETag` | GET, PUT, PATCH | `"507f1f77bcf86cd799439012-1736515800000"` | Tag for concurrency checks |
+| `Last-Modified` | GET | `Wed, 10 Jun 2025 15:30:00 GMT` | Last modification date |
+| `Location` | 201, 202 | `/api/v1/books/507f1f77bcf86cd799439012` | URL of the created resource |
+| `X-Total-Count` | Collections | `156` | Total number of items |
+| `X-Page-Count` | Collections | `16` | Number of pages |
+| `X-Rate-Limit-Remaining` | All | `97` | Remaining requests |
+| `X-Request-ID` | All | `req_507f1f77bcf86cd799439030` | Request id |
+| `Cache-Control` | GET | `max-age=3600, must-revalidate` | Cache policy |
 
-## 5. Walidacja i Ograniczenia
+## 5. Validation and constraints
 
-### 5.1 Walidacja Danych Wejściowych
+### 5.1 Input validation
 
-| Pole | Typ | Ograniczenia | Walidacja |
+| Field | Type | Constraints | Validation |
 |------|-----|--------------|-----------|
-| `firstName` | string | 1-50 znaków | Tylko litery, spacje, łączniki |
-| `lastName` | string | 1-50 znaków | Tylko litery, spacje, łączniki |
-| `email` | string | 5-100 znaków | Format email RFC 5322 |
-| `isbn` | string | 10 lub 13 znaków | Format ISBN-10/13 z checksumą |
-| `publishYear` | integer | 1000-2025 | Rok publikacji |
-| `rating` | integer | 1-5 | Ocena recenzji |
-| `totalCopies` | integer | 1-1000 | Liczba egzemplarzy |
-| `loanDuration` | integer | 1-90 dni | Czas wypożyczenia |
-| `phone` | string | 9-15 znaków | Format międzynarodowy |
+| `firstName` | string | 1-50 characters | Letters, spaces and hyphens only |
+| `lastName` | string | 1-50 characters | Letters, spaces and hyphens only |
+| `email` | string | 5-100 characters | RFC 5322 email format |
+| `isbn` | string | 10 or 13 characters | ISBN-10/13 format with checksum |
+| `publishYear` | integer | 1000-2025 | Publication year |
+| `rating` | integer | 1-5 | Review rating |
+| `totalCopies` | integer | 1-1000 | Number of copies |
+| `loanDuration` | integer | 1-90 days | Loan duration |
+| `phone` | string | 9-15 characters | International format |
 
-### 5.2 Ograniczenia Biznesowe
+### 5.2 Business constraints
 
-| Zasada | Opis | Implementacja |
+| Rule | Description | Implementation |
 |--------|------|---------------|
-| Maksymalne wypożyczenia | Użytkownik może mieć max 5 aktywnych wypożyczeń | Walidacja przy POST /loans |
-| Unikalne ISBN | Każda książka ma unikalny ISBN | Indeks unique w bazie |
-| Jeden autor - jedna recenzja | Użytkownik może dodać tylko jedną recenzję na książkę | Composite unique key |
-| Dostępność książek | availableCopies ≤ totalCopies | Walidacja przy aktualizacji |
-| Aktywne wypożyczenia | Nie można usunąć książki z aktywnymi wypożyczeniami | Check przed DELETE |
+| Maximum loans | A user can have at most 5 active loans | Checked on POST /loans |
+| Unique ISBN | Every book has a unique ISBN | A unique index in the database |
+| One reviewer, one review | A user can add only one review per book | Composite unique key |
+| Book availability | availableCopies ≤ totalCopies | Checked on update |
+| Active loans | A book with active loans cannot be deleted | Checked before DELETE |
 
-## 6. Statusy i Stany Zasobów
+## 6. Resource statuses and states
 
-### 6.1 Stany Książki
-- `available` - dostępna do wypożyczenia
-- `unavailable` - wszystkie egzemplarze wypożyczone
-- `maintenance` - w trakcie konserwacji
-- `discontinued` - wycofana z obiegu
+### 6.1 Book states
+- `available` - can be borrowed
+- `unavailable` - every copy is on loan
+- `maintenance` - being repaired
+- `discontinued` - withdrawn
 
-### 6.2 Stany Wypożyczenia
-- `active` - aktywne wypożyczenie
-- `overdue` - przeterminowane
-- `returned` - zwrócone
-- `cancelled` - anulowane
-- `lost` - zgubione
+### 6.2 Loan states
+- `active` - an active loan
+- `overdue` - past its due date
+- `returned` - returned
+- `cancelled` - cancelled
+- `lost` - lost
 
-### 6.3 Stany Zlecenia
-- `pending` - oczekuje na przetworzenie
-- `processing` - w trakcie przetwarzania
-- `completed` - zakończone pomyślnie
-- `failed` - zakończone niepowodzeniem
-- `cancelled` - anulowane
+### 6.3 Order states
+- `pending` - waiting to be processed
+- `processing` - being processed
+- `completed` - finished successfully
+- `failed` - finished with a failure
+- `cancelled` - cancelled
 
-### 6.4 Stany Użytkownika
-- `active` - aktywny
-- `inactive` - nieaktywny
-- `suspended` - zawieszony
-- `banned` - zbanowany
+### 6.4 User states
+- `active` - active
+- `inactive` - inactive
+- `suspended` - suspended
+- `banned` - banned
 
-## 7. Przykłady Kompletnych Scenariuszy
+## 7. Complete scenarios
 
-### 7.1 Scenariusz: Wypożyczenie Książki z Walidacją ETag
+### 7.1 Scenario: borrowing a book with ETag validation
 
-#### Krok 1: Sprawdzenie dostępności
+#### Step 1: check availability
 ```http
 GET /api/v1/books/507f1f77bcf86cd799439012
 Accept: application/json
 ```
 
-#### Odpowiedź:
+#### Response:
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
 ETag: "507f1f77bcf86cd799439012-1736515800000"
 {
   "id": "507f1f77bcf86cd799439012",
-  "title": "Władca Pierścieni: Drużyna Pierścienia",
+  "title": "The Lord of the Rings: The Fellowship of the Ring",
   "availableCopies": 3,
   "totalCopies": 10
 }
 ```
 
-#### Krok 2: Aktualizacja dostępności (symulacja konkurencji)
+#### Step 2: update availability (simulating concurrency)
 ```http
 PUT /api/v1/books/507f1f77bcf86cd799439012
 Content-Type: application/json
@@ -1055,7 +1055,7 @@ If-Match: "507f1f77bcf86cd799439012-1736515800000"
 }
 ```
 
-#### Odpowiedź (sukces):
+#### Response (success):
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -1067,7 +1067,7 @@ ETag: "507f1f77bcf86cd799439012-1736515860000"
 }
 ```
 
-#### Krok 3: Próba aktualizacji z nieaktualnym ETag
+#### Step 3: try to update with a stale ETag
 ```http
 PUT /api/v1/books/507f1f77bcf86cd799439012
 Content-Type: application/json
@@ -1077,7 +1077,7 @@ If-Match: "507f1f77bcf86cd799439012-1736515800000"
 }
 ```
 
-#### Odpowiedź (błąd konkurencji):
+#### Response (concurrency error):
 ```http
 HTTP/1.1 412 Precondition Failed
 Content-Type: application/json
@@ -1093,9 +1093,9 @@ Content-Type: application/json
 }
 ```
 
-### 7.2 Scenariusz: POST Once Exactly dla Zlecenia
+### 7.2 Scenario: POST exactly once for an order
 
-#### Krok 1: Pierwsze zlecenie
+#### Step 1: the first order
 ```http
 POST /api/v1/orders
 Content-Type: application/json
@@ -1107,7 +1107,7 @@ Idempotency-Key: user13-bulk-loan-20250610-001
 }
 ```
 
-#### Odpowiedź:
+#### Response:
 ```http
 HTTP/1.1 201 Created
 Content-Type: application/json
@@ -1123,7 +1123,7 @@ Location: /api/v1/orders/507f1f77bcf86cd799439018
 }
 ```
 
-#### Krok 2: Powtórzenie tego samego zlecenia
+#### Step 2: the same order again
 ```http
 POST /api/v1/orders
 Content-Type: application/json
@@ -1135,7 +1135,7 @@ Idempotency-Key: user13-bulk-loan-20250610-001
 }
 ```
 
-#### Odpowiedź (identyczna jak poprzednio):
+#### Response (identical to the first):
 ```http
 HTTP/1.1 201 Created
 Content-Type: application/json
@@ -1151,9 +1151,9 @@ Location: /api/v1/orders/507f1f77bcf86cd799439018
 }
 ```
 
-### 7.3 Scenariusz: Atomowa Operacja Batch
+### 7.3 Scenario: an atomic batch operation
 
-#### Żądanie:
+#### Request:
 ```http
 POST /api/v1/batch-operations/bulk-return
 Content-Type: application/json
@@ -1172,7 +1172,7 @@ Content-Type: application/json
 }
 ```
 
-#### Odpowiedź (sukces):
+#### Response (success):
 ```http
 HTTP/1.1 200 OK
 Content-Type: application/json
@@ -1203,40 +1203,40 @@ Content-Type: application/json
 }
 ```
 
-## 8. Mapowanie Wymagań na Implementację
+## 8. Requirements and their implementation
 
-| Wymaganie | Zasób | Implementacja |
+| Requirement | Resource | Implementation |
 |-----------|-------|---------------|
-| **Proste zasoby CRUD** | `/authors/{id}` | Pełny CRUD z walidacją i ETag |
-| **Zasoby-kolekcje ze stronicowaniem** | `/books` | Parametry page, limit, sort z metadanymi |
-| **Warunková aktualizacja (Lost Update)** | `/books/{id}`, `/loans/{id}` | If-Match header z ETag validation |
-| **POST once exactly** | `/orders` | Idempotency-Key header z TTL storage |
-| **Zasoby-kontrolery** | `/batch-operations/*` | Atomowe operacje na wielu zasobach |
+| **Simple CRUD resources** | `/authors/{id}` | Full CRUD with validation and ETags |
+| **Paged collection resources** | `/books` | page, limit and sort parameters, with metadata |
+| **Conditional update (lost update)** | `/books/{id}`, `/loans/{id}` | If-Match header with ETag validation |
+| **POST exactly once** | `/orders` | Idempotency-Key header, stored with a TTL |
+| **Controller resources** | `/batch-operations/*` | Atomic operations on several resources |
 
-## 9. Podsumowanie Specyfikacji
+## 9. Specification summary
 
-### 9.1 Statystyki API
-- **Liczba zasobów:** 8 głównych typów
-- **Liczba endpointów:** 24 unikalne ścieżki
-- **Obsługiwane metody HTTP:** GET, POST, PUT, PATCH, DELETE, HEAD
-- **Formaty danych:** JSON (wejście i wyjście)
-- **Mechanizmy bezpieczeństwa:** ETag, Idempotency-Key, Authorization
+### 9.1 API statistics
+- **Resources:** 8 main types
+- **Endpoints:** 24 unique paths
+- **HTTP methods:** GET, POST, PUT, PATCH, DELETE, HEAD
+- **Data formats:** JSON (input and output)
+- **Safety mechanisms:** ETag, Idempotency-Key, Authorization
 
-### 9.2 Zgodność z REST
-- ✅ **Uniform Interface:** Konsystentne użycie metod HTTP
-- ✅ **Stateless:** Każde żądanie zawiera pełny kontekst
-- ✅ **Cacheable:** Nagłówki Cache-Control i ETag
-- ✅ **Client-Server:** Wyraźny podział odpowiedzialności
-- ✅ **Layered System:** Możliwość dodania proxy, cache, load balancer
-- ✅ **HATEOAS:** Linki _links w odpowiedziach
+### 9.2 REST constraints
+- ✅ **Uniform Interface:** consistent use of the HTTP methods
+- ✅ **Stateless:** every request carries its full context
+- ✅ **Cacheable:** Cache-Control and ETag headers
+- ✅ **Client-Server:** a clear split of responsibilities
+- ✅ **Layered System:** a proxy, cache or load balancer can be added
+- ✅ **HATEOAS:** _links in the responses
 
-Ta specyfikacja stanowi kompletną dokumentację tabelaryczną dla systemu REST zarządzania biblioteką, spełniającą wszystkie wymagania projektowe.": "2025-06-10T16:20:00.000Z",
+This specification is the complete tabular documentation of the REST library management system and meets all the project requirements.": "2025-06-10T16:20:00.000Z",
   "path": "/api/v1/users",
   "method": "POST"
 }
 ```
 
-#### Błąd Konkurencji (412):
+#### Concurrency error (412):
 ```json
 {
   "error": {
