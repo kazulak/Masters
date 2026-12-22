@@ -1,13 +1,13 @@
-Znaczenie Operacji HTTP i Formaty Danych
-Poniżej znajduje się opis każdego zasobu, znaczenia operacji HTTP, które można na nim wykonać, oraz formatów danych wejściowych i wyjściowych.
+The meaning of the HTTP operations, and the data formats
+Below is a description of each resource, the meaning of the HTTP operations it supports, and the input and output data formats.
 
-Zasób: /authors
-Reprezentuje kolekcję wszystkich autorów w systemie.
+Resource: /authors
+Represents the collection of all authors in the system.
 
 GET /api/v1/authors
-Znaczenie: Pobiera listę wszystkich autorów.
-Dane wejściowe: Brak.
-Format wyjściowy: Obiekt JSON zawierający listę autorów oraz ich łączną liczbę.
+Meaning: returns the list of all authors.
+Input: none.
+Output: a JSON object with the list of authors and their total number.
 JSON
 ```
 {
@@ -26,8 +26,8 @@ JSON
 }
 ```
 POST /api/v1/authors
-Znaczenie: Tworzy nowego autora w systemie.
-Dane wejściowe: Obiekt JSON z danymi autora. Pole name jest wymagane. Pola bio i birth_year są opcjonalne.
+Meaning: creates a new author in the system.
+Input: a JSON object with the author's data. The name field is required; bio and birth_year are optional.
 JSON
 ```
 {
@@ -36,33 +36,33 @@ JSON
   "birth_year": 1903
 }
 ```
-Format wyjściowy: Pełny obiekt nowo utworzonego autora, zawierający pola wygenerowane przez serwer (id, created_at, updated_at, etag).
-Zasób: /authors/{id}
-Reprezentuje pojedynczego autora, identyfikowanego przez jego unikalny identyfikator.
+Output: the full object of the new author, including the fields the server generates (id, created_at, updated_at, etag).
+Resource: /authors/{id}
+Represents a single author, identified by a unique id.
 
 GET /api/v1/authors/{id}
-Znaczenie: Pobiera szczegółowe informacje o jednym autorze.
-Dane wejściowe: author_id w ścieżce URL.
-Format wyjściowy: Obiekt JSON z danymi autora. Odpowiedź zawiera również nagłówek ETag z aktualną wersją zasobu.
+Meaning: returns the details of one author.
+Input: author_id in the URL path.
+Output: a JSON object with the author's data. The response also carries an ETag header with the resource's current version.
 PUT /api/v1/authors/{id}
-Znaczenie: Pełna aktualizacja (zamiana) istniejącego autora. Wszystkie wymagane pola muszą być dostarczone.
-Dane wejściowe: author_id w ścieżce URL oraz obiekt JSON z kompletnymi, nowymi danymi autora.
-Format wyjściowy: Zaktualizowany obiekt autora.
+Meaning: a full update (replacement) of an existing author. All required fields must be provided.
+Input: author_id in the URL path and a JSON object with the author's complete new data.
+Output: the updated author object.
 PATCH /api/v1/authors/{id}
-Znaczenie: Częściowa aktualizacja istniejącego autora. Zmienia tylko te pola, które zostały dostarczone w ciele żądania.
-Dane wejściowe: author_id w ścieżce URL oraz obiekt JSON z polami do zmiany.
-Format wyjściowy: Zaktualizowany obiekt autora.
+Meaning: a partial update of an existing author. Only the fields provided in the request body change.
+Input: author_id in the URL path and a JSON object with the fields to change.
+Output: the updated author object.
 DELETE /api/v1/authors/{id}
-Znaczenie: Usuwa autora z systemu.
-Dane wejściowe: author_id w ścieżce URL.
-Format wyjściowy: Brak ciała odpowiedzi (status 204 No Content).
-Zasób: /books
-Reprezentuje kolekcję wszystkich książek w systemie.
+Meaning: deletes the author from the system.
+Input: author_id in the URL path.
+Output: no response body (status 204 No Content).
+Resource: /books
+Represents the collection of all books in the system.
 
 GET /api/v1/books
-Znaczenie: Pobiera listę książek z obsługą stronicowania.
-Dane wejściowe: Opcjonalne parametry zapytania ?page= (numer strony) i ?limit= (liczba wyników na stronę).
-Format wyjściowy: Obiekt JSON zawierający listę książek (data) oraz metadane stronicowania (pagination).
+Meaning: returns the list of books, paged.
+Input: optional query parameters ?page= (page number) and ?limit= (results per page).
+Output: a JSON object with the list of books (data) and the paging metadata (pagination).
 JSON
 ```
 {
@@ -88,55 +88,55 @@ JSON
 }
 ```
 POST /api/v1/books
-Znaczenie: Tworzy nową książkę w systemie. Wymaga istnienia autora o podanym author_id.
-Dane wejściowe: Obiekt JSON z danymi książki. Wymagane pola to title i author_id. Opcjonalne to m.in. copies, isbn, publication_year.
-Format wyjściowy: Pełny obiekt nowo utworzonej książki.
-Zasób: /books/{id}
-Reprezentuje pojedynczą książkę, chronioną przed problemem "lost update" za pomocą ETag.
+Meaning: creates a new book in the system. The author with the given author_id must exist.
+Input: a JSON object with the book's data. title and author_id are required; copies, isbn and publication_year are among the optional fields.
+Output: the full object of the new book.
+Resource: /books/{id}
+Represents a single book, protected from the "lost update" problem by an ETag.
 
 GET /api/v1/books/{id}
-Znaczenie: Pobiera szczegółowe informacje o jednej książce.
-Dane wejściowe: book_id w ścieżce URL.
-Format wyjściowy: Obiekt JSON z danymi książki oraz nagłówek ETag z jej aktualną wersją.
+Meaning: returns the details of one book.
+Input: book_id in the URL path.
+Output: a JSON object with the book's data and an ETag header with its current version.
 PUT /api/v1/books/{id}
-Znaczenie: Pełna, warunkowa aktualizacja książki. Zapobiega nadpisaniu zmian, jeśli zasób został w międzyczasie zmodyfikowany przez innego klienta.
-Dane wejściowe: book_id w ścieżce URL, nagłówek If-Match z aktualną wartością ETag oraz obiekt JSON z kompletnymi danymi książki.
-Format wyjściowy: Zaktualizowany obiekt książki. W przypadku niezgodności ETag zwracany jest błąd 412 Precondition Failed.
+Meaning: a full, conditional update of a book. It prevents overwriting changes if another client modified the resource in the meantime.
+Input: book_id in the URL path, an If-Match header with the current ETag value, and a JSON object with the book's complete data.
+Output: the updated book object. If the ETag does not match, the server returns 412 Precondition Failed.
 PATCH /api/v1/books/{id}
-Znaczenie: Częściowa, warunkowa aktualizacja książki.
-Dane wejściowe: book_id w ścieżce URL, opcjonalny nagłówek If-Match oraz obiekt JSON z polami do zmiany.
-Format wyjściowy: Zaktualizowany obiekt książki.
+Meaning: a partial, conditional update of a book.
+Input: book_id in the URL path, an optional If-Match header, and a JSON object with the fields to change.
+Output: the updated book object.
 DELETE /api/v1/books/{id}
-Znaczenie: Warunkowe usunięcie książki.
-Dane wejściowe: book_id w ścieżce URL, opcjonalny nagłówek If-Match.
-Format wyjściowy: Brak ciała odpowiedzi (status 204 No Content).
-Zasób: /orders
-Reprezentuje kolekcję zleceń, z mechanizmem eliminującym duplikaty.
+Meaning: a conditional delete of a book.
+Input: book_id in the URL path, an optional If-Match header.
+Output: no response body (status 204 No Content).
+Resource: /orders
+Represents the collection of orders, with a mechanism that eliminates duplicates.
 
 GET /api/v1/orders
-Znaczenie: Pobiera listę wszystkich złożonych zleceń.
-Dane wejściowe: Brak.
-Format wyjściowy: Obiekt JSON z listą wszystkich obiektów zleceń.
+Meaning: returns the list of all placed orders.
+Input: none.
+Output: a JSON object with the list of all order objects.
 POST /api/v1/orders
-Znaczenie: Tworzy nowe zlecenie w sposób idempotentny ("exactly once"). Powtórne wysłanie tego samego żądania z tym samym kluczem nie spowoduje utworzenia nowego zlecenia.
-Dane wejściowe: Obiekt JSON z danymi zlecenia oraz nagłówek Idempotency-Key z unikalną wartością identyfikującą żądanie.
+Meaning: creates a new order idempotently ("exactly once"). Sending the same request again with the same key does not create another order.
+Input: a JSON object with the order's data, and an Idempotency-Key header with a unique value identifying the request.
 JSON
 
-// Nagłówek: Idempotency-Key: "unikalny-klucz-12345"
-// Ciało:
+// Header: Idempotency-Key: "unique-key-12345"
+// Body:
 ```
 {
   "bookId": "1",
   "quantity": 2
 }
 ```
-Format wyjściowy: Obiekt nowo utworzonego zlecenia. W przypadku duplikatu zwracana jest pierwotna odpowiedź.
-Zasób: /bulk-update
-Zasób typu kontroler, umożliwiający wykonanie operacji na wielu innych zasobach atomowo.
+Output: the new order object. For a duplicate, the original response is returned.
+Resource: /bulk-update
+A controller resource that performs an operation on many other resources atomically.
 
 POST /api/v1/bulk-update
-Znaczenie: Zbiorcza aktualizacja wielu książek w ramach jednej operacji.
-Dane wejściowe: Obiekt JSON zawierający listę identyfikatorów książek (bookIds) oraz słownik ze zmianami do wprowadzenia (updates).
+Meaning: updates many books in one operation.
+Input: a JSON object with a list of book ids (bookIds) and a dictionary of the changes to make (updates).
 JSON
 ```
 {
@@ -147,4 +147,4 @@ JSON
   }
 }
 ```
-Format wyjściowy: Obiekt JSON z podsumowaniem operacji, zawierający listę zaktualizowanych książek (updated) oraz listę ID, których nie znaleziono (notFound).
+Output: a JSON object summarising the operation, with the list of updated books (updated) and the list of ids that were not found (notFound).

@@ -1,39 +1,39 @@
-# Maksymalnie Uproszczony Plan REST API - System Biblioteki
+# The simplest possible REST API plan: a library system
 
-## 1. Koncepcja
-**System zarządzania biblioteką** - implementacja w pamięci bez bazy danych.
+## 1. Concept
+**A library management system**, held in memory, without a database.
 
-## 2. Technologia
-- **Backend**: Python + Flask (pojedynczy plik)
-- **Dane**: Słowniki Python w pamięci
-- **Serwer**: Flask development server
+## 2. Technology
+- **Backend**: Python + Flask (a single file)
+- **Data**: Python dictionaries in memory
+- **Server**: the Flask development server
 
-## 3. Hierarchia Zasobów
+## 3. Resource hierarchy
 
 ```
 /api/v1/
-├── /authors                    # Kolekcja autorów (CRUD)
-├── /authors/{id}              # Pojedynczy autor (CRUD)
-├── /books                     # Kolekcja książek (stronicowanie)
-├── /books/{id}                # Pojedyncza książka (Lost Update - ETag)
-├── /orders                    # Zlecenia (POST once exactly)
-└── /bulk-update               # Kontroler (aktualizacja wielu książek)
+├── /authors                    # Author collection (CRUD)
+├── /authors/{id}              # One author (CRUD)
+├── /books                     # Book collection (paging)
+├── /books/{id}                # One book (lost update: ETag)
+├── /orders                    # Orders (POST exactly once)
+└── /bulk-update               # Controller (updates several books)
 ```
 
-## 4. Struktura Danych w Pamięci
+## 4. In-memory data structures
 
 ```python
-# Globalne słowniki
+# Global dictionaries
 authors = {}
 books = {}
 orders = {}
-idempotency_keys = {}  # TTL: restart aplikacji
-etags = {}             # Wersjonowanie
+idempotency_keys = {}  # TTL: until the application restarts
+etags = {}             # Versioning
 ```
 
-## 5. Implementacja Wymagań
+## 5. Implementing the requirements
 
-### 5.1 CRUD - Autorzy (w pamięci)
+### 5.1 CRUD: authors (in memory)
 ```python
 authors = {
     "1": {"id": "1", "name": "Tolkien", "etag": "v1"},
@@ -41,38 +41,38 @@ authors = {
 }
 ```
 
-### 5.2 Kolekcja ze stronicowaniem - Książki
+### 5.2 A paged collection: books
 ```python
-# Stronicowanie przez slice()
+# Paging with a slice
 def paginate(data, page, limit):
     start = (page - 1) * limit
     end = start + limit
     return list(data.values())[start:end]
 ```
 
-### 5.3 Lost Update Problem - ETag
+### 5.3 The lost update problem: ETag
 ```python
-# Generator ETag
+# ETag generator
 import hashlib
 def generate_etag(data):
     return hashlib.md5(str(data).encode()).hexdigest()[:8]
 ```
 
-### 5.4 POST once exactly - Idempotency Key
+### 5.4 POST exactly once: Idempotency-Key
 ```python
 idempotency_keys = {}  # {key: response}
 ```
 
-### 5.5 Kontroler - Bulk Update
+### 5.5 Controller: bulk update
 ```python
 def bulk_update(book_ids, updates):
-    # Atomowa aktualizacja w pamięci
+    # Atomic update in memory
     for book_id in book_ids:
         if book_id in books:
             books[book_id].update(updates)
 ```
 
-## 6. Przykładowa Implementacja (app.py)
+## 6. Sample implementation (app.py)
 
 ```python
 from flask import Flask, request, jsonify
@@ -81,7 +81,7 @@ import uuid
 
 app = Flask(__name__)
 
-# Dane w pamięci
+# In-memory data
 authors = {}
 books = {}
 orders = {}
@@ -90,7 +90,7 @@ idempotency_keys = {}
 def generate_etag(data):
     return hashlib.md5(str(data).encode()).hexdigest()[:8]
 
-# CRUD - Autorzy
+# CRUD: authors
 @app.route('/authors', methods=['GET', 'POST'])
 def authors_collection():
     if request.method == 'GET':
@@ -117,7 +117,7 @@ def author_resource(id):
         del authors[id]
         return '', 204
 
-# Stronicowanie - Książki
+# Paging: books
 @app.route('/books', methods=['GET'])
 def books_collection():
     page = int(request.args.get('page', 1))
@@ -134,7 +134,7 @@ def books_collection():
         "total": len(all_books)
     })
 
-# Lost Update - ETag
+# Lost update: ETag
 @app.route('/books/<id>', methods=['PUT'])
 def book_update(id):
     if id not in books:
@@ -148,7 +148,7 @@ def book_update(id):
     books[id] = {**data, "id": id, "etag": generate_etag(data)}
     return jsonify(books[id])
 
-# POST once exactly - Idempotency
+# POST exactly once: idempotency
 @app.route('/orders', methods=['POST'])
 def create_order():
     idempotency_key = request.headers.get('Idempotency-Key')
@@ -167,7 +167,7 @@ def create_order():
     
     return response
 
-# Kontroler - Bulk Update
+# Controller: bulk update
 @app.route('/bulk-update', methods=['POST'])
 def bulk_update():
     data = request.json
@@ -184,51 +184,51 @@ def bulk_update():
     return jsonify({"updated": updated})
 
 if __name__ == '__main__':
-    # Przykładowe dane
+    # Sample data
     books["1"] = {"id": "1", "title": "Hobbit", "copies": 5, "etag": "v1"}
     books["2"] = {"id": "2", "title": "LOTR", "copies": 3, "etag": "v1"}
     
     app.run(debug=True)
 ```
 
-## 7. Dokumentacja Usługi
+## 7. Service documentation
 
 | URI | GET | POST | PUT | PATCH | DELETE |
 |-----|-----|------|-----|-------|--------|
-| /authors | lista autorów | dodaj autora | X | X | X |
-| /authors/{id} | info o autorze | X | aktualizacja | aktualizacja częściowa | usunięcie |
-| /books | lista książek/stronicowanie | dodaj książkę | X | X | X |
-| /books/{id} | info o książce | X | aktualizacja (ETag) | aktualizacja częściowa (ETag) | usunięcie |
-| /orders | lista zleceń | utwórz zlecenie (idempotent) | X | X | X |
-| /batch/bulk-update | X | aktualizuj wiele książek | X | X | X |
+| /authors | list authors | add an author | X | X | X |
+| /authors/{id} | the author | X | update | partial update | delete |
+| /books | list books / paging | add a book | X | X | X |
+| /books/{id} | the book | X | update (ETag) | partial update (ETag) | delete |
+| /orders | list orders | create an order (idempotent) | X | X | X |
+| /batch/bulk-update | X | update several books | X | X | X |
 
-## 8. Uruchomienie
+## 8. Running it
 
 ```bash
 pip install flask
 python app.py
-# Serwer na http://localhost:5000
+# The server is at http://localhost:5000
 ```
 
-## 9. Testowanie w Postman
+## 9. Testing in Postman
 
 ```bash
-# CRUD - Autor
+# CRUD: an author
 POST /authors {"name": "Tolkien"}
 GET /authors/1
 PUT /authors/1 {"name": "J.R.R. Tolkien"}
 DELETE /authors/1
 
-# Stronicowanie
+# Paging
 GET /books?page=1&limit=2
 
-# Lost Update
-GET /books/1  # Pobierz ETag
+# Lost update
+GET /books/1  # Get the ETag
 PUT /books/1 + Header: If-Match: "v1"
 
 # Idempotency
 POST /orders + Header: Idempotency-Key: "key123"
 
-# Bulk Update
+# Bulk update
 POST /bulk-update {"bookIds": ["1","2"], "updates": {"copies": 10}}
 ```

@@ -1,13 +1,13 @@
-# Operacje HTTP na Zasobach
+# HTTP operations on the resources
 | URI | GET | POST | PUT | PATCH | DELETE |
 |-----|-----|------|-----|-------|--------|
-| /api/v1/authors | lista autorów (stronicowana) | dodaj autora (idempotentne) | X | X | X |
-| /api/v1/authors/{id} | info o autorze (ETag) | X | aktualizacja (ETag) | aktualizacja częściowa (idempotentne, ETag) | usunięcie (kaskadowe) |
-| /api/v1/books | lista książek (stronicowana) | dodaj książkę (idempotentne) | X | X | X |
-| /api/v1/books/{id} | info o książce (ETag) | X | aktualizacja (ETag) | aktualizacja częściowa (idempotentne, ETag) | usunięcie |
-| /api/v1/orders | lista zleceń (stronicowana) | utwórz zlecenie (idempotentne) | X | X | X |
-| /api/v1/orders/bulk | X | utwórz wiele zleceń (idempotentne) | X | X | X |
-| /api/v1/orders/{id} | info o zleceniu (ETag) | X | X | X | usunięcie (zwraca zasoby) |
-| /api/v1/orders/{id}/return | X | X | X | zwrot zlecenia (idempotentne, ETag) | X |
-| /api/v1/orders/bulk-returned | X | X | X | X | usuń zwrócone zlecenia |
-| /api/v1/batch/bulk-update | X | aktualizuj wiele książek (idempotentne) | X | X | X |
+| /api/v1/authors | list authors (paged) | add an author (idempotent) | X | X | X |
+| /api/v1/authors/{id} | the author (ETag) | X | update (ETag) | partial update (idempotent, ETag) | delete (cascading) |
+| /api/v1/books | list books (paged) | add a book (idempotent) | X | X | X |
+| /api/v1/books/{id} | the book (ETag) | X | update (ETag) | partial update (idempotent, ETag) | delete |
+| /api/v1/orders | list orders (paged) | create an order (idempotent) | X | X | X |
+| /api/v1/orders/bulk | X | create several orders (idempotent) | X | X | X |
+| /api/v1/orders/{id} | the order (ETag) | X | X | X | delete (returns the copies) |
+| /api/v1/orders/{id}/return | X | X | X | return the order (idempotent, ETag) | X |
+| /api/v1/orders/bulk-returned | X | X | X | X | delete returned orders |
+| /api/v1/batch/bulk-update | X | update several books (idempotent) | X | X | X |
