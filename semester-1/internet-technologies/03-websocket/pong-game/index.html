@@ -40,7 +40,8 @@
                 this.maxReconnectAttempts = 10;
                 this.reconnectDelay = 1000;
                 
-                // A unique player id, kept in localStorage, with a fallback
+                // A unique player id per tab: sessionStorage survives a reload of the tab,
+                // but unlike localStorage it is not shared with the browser's other tabs
                 this.playerId = this.getOrCreatePlayerId();
                 
                 this.connect();
@@ -49,14 +50,14 @@
 
             getOrCreatePlayerId() {
                 try {
-                    let playerId = localStorage.getItem('pongPlayerId');
+                    let playerId = sessionStorage.getItem('pongPlayerId');
                     if (!playerId) {
                         playerId = 'player_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-                        localStorage.setItem('pongPlayerId', playerId);
+                        sessionStorage.setItem('pongPlayerId', playerId);
                     }
                     return playerId;
                 } catch (e) {
-                    // Fallback where localStorage is unavailable
+                    // Fallback where sessionStorage is unavailable
                     return 'player_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
                 }
             }

@@ -30,5 +30,5 @@ python -m pytest    # two clients join a game and receive its state
 - **Two-way, real-time messages:** WebSocket carries both directions on one connection.
 - **Several games at once:** the server runs many games in parallel.
 - **Small messages:** the binary format is much smaller than JSON.
-- **Rejoining after a reload:** the `playerId` is kept in `localStorage`, so a player who reloads
-  the page returns to the same game.
+- **Rejoining after a reload:** each tab keeps its `playerId` in `sessionStorage`, so a player who
+  reloads the page returns to the same game, and a second tab joins as the second player.
