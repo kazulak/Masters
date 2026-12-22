@@ -31,17 +31,28 @@ sequenceDiagram
 
 | File | What it does |
 |---|---|
-| `tcp_forwarder.c` | listens on port 1234, reads one message per connection and forwards it to `<host> <port>` |
-| `getaddrinfo_client.c` | protocol-independent client: resolves `<host> <service>` and tries each address |
+| `tcp_forwarder.c` | `./tcp_forwarder LISTEN_PORT HOST PORT`: a relay. One dual-stack listening socket, `getaddrinfo` for the upstream, a child process per connection, bytes copied both ways with `poll` until both sides finish |
+| `getaddrinfo_client.c` | `./getaddrinfo_client HOST PORT`: tries every address `getaddrinfo` returns, then copies standard input to the server and the server to standard output |
+| `test.sh` | a request and its reply through the relay, over IPv4 and IPv6 |
+
+In the course container (`make shell` in the course folder):
 
 ```bash
-gcc -Wall tcp_forwarder.c -o tcp_forwarder && ./tcp_forwarder localhost 5000
-gcc -Wall getaddrinfo_client.c -o client && ./client localhost 1234
+make
+./tcp_forwarder 5000 localhost 5001 &
+printf 'reply\n' | nc -N -l 127.0.0.1 5001 &
+printf 'request\n' | ./getaddrinfo_client ::1 5000
+make test
 ```
+
+The client shuts down its sending direction at the end of its input. The relay passes that on to
+the upstream server, which can still answer. A relay that closed both connections at the first
+end of file would cut the reply off.
 
 ## Check yourself
 
-1. `tcp_forwarder` calls `read` once. When does that lose data, and how would you fix it?
+1. The relay keeps copying in one direction after the other has reached end of file. Which
+   request-reply exchange would break if it closed both connections at the first end of file?
 2. Why does `getaddrinfo` return a list instead of one address?
 3. What does `SO_REUSEADDR` change when you restart a server quickly?
 

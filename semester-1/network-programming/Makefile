@@ -8,7 +8,7 @@
 #   make shell   a shell in the image
 
 COMPOSE ?= docker compose
-DIRS =
+DIRS = 01-sockets-refresher
 
 image:
 	$(COMPOSE) build dev
