@@ -14,7 +14,7 @@ Architecture diagram: [index.html](./index.html)
 | Serverless / Kubernetes-like | Target: Azure Container Apps via Bicep |
 | Minimal frontend | Streamlit |
 | Infrastructure as Code | `infra/bicep/main.bicep` |
-| CI/CD | `.github/workflows/ci.yml` |
+| CI/CD | `.github/workflows/book-ai-library.yml` at the repository root |
 | Architecture diagram | `index.html` |
 
 ## Current App Shape
@@ -126,9 +126,11 @@ This creates an internal `book-ai-library-ollama` Container App and points `llm-
 ├── tests/                   # unit, integration, real-process HTTP, browser hooks
 ├── docker-compose.yml       # local app stack
 ├── docker-compose.ci.yml    # deterministic CI smoke stack
-├── docker-compose.test.yml  # Docker pytest stack
-└── .github/workflows/ci.yml
+└── docker-compose.test.yml  # Docker pytest stack
 ```
+
+GitHub runs workflows only from the repository root, so the CI workflow is
+`.github/workflows/book-ai-library.yml` there.
 
 Generated local folders such as `.venv/`, `.local/`, `.pytest_cache/`, and `__pycache__/` are ignored and should not be committed.
 
@@ -300,20 +302,25 @@ What is still not production-grade:
 | `serverless lub Kubernetes` | Azure Container Apps hosts each container app in a managed serverless Kubernetes-like environment with scale settings. | Show Container Apps resources in Azure or `infra/bicep/main.bicep`; explain local Docker maps to ACA. |
 | `minimalny frontend` | Streamlit frontend in `frontend/streamlit`, public on port `8501` locally and as a public Container App in Azure. | Open <http://127.0.0.1:8501>; sign in, add books, ask for recommendations. |
 | `Infrastructure as Code` | Azure resources are defined in Bicep at `infra/bicep/main.bicep`. | Run `az bicep build --file infra/bicep/main.bicep`; show Bicep resources. |
-| `CI/CD` | GitHub Actions runs tests, Docker pytest, Compose smoke, browser checks, Bicep build, and a manual Azure deployment gate. | Open `.github/workflows/ci.yml`; show completed CI jobs or run the workflow manually. |
+| `CI/CD` | GitHub Actions runs tests, PostgreSQL integration tests, Docker pytest, Compose smoke, Bicep build, and a manual Azure deployment gate. | Open `.github/workflows/book-ai-library.yml` at the repository root; show its completed jobs on a pull request. |
 | `Diagram architektury` | Static architecture document is `index.html`; frontend Architecture tab shows the live topology. | Open `index.html`; compare it to the Architecture tab in Streamlit. |
 
 ## CI/CD
 
-GitHub Actions jobs:
+`.github/workflows/book-ai-library.yml` at the repository root runs on every pull request that
+changes this folder. GitHub Actions jobs:
 
 - `test`: install deps, compile, run pytest
 - `postgres-integration`: run PostgreSQL/pgvector integration tests
 - `docker-pytest`: run tests inside Docker with PostgreSQL
 - `compose-smoke`: build/run deterministic local stack and smoke it
-- `streamlit-browser`: run browser screenshot checks against the CI stack
 - `bicep-build`: validate Bicep syntax
 - `azure-deploy-gate`: manual Azure deployment gate only
+
+The Streamlit browser checks (`tests/test_streamlit_browser.py`, run with `FRONTEND_URL` against
+the CI stack and Playwright) are not in CI: on a GitHub-hosted runner both tests timed out waiting
+for the "Architecture" tab, probably because the sign-in step only runs if the app has rendered
+within 3 seconds.
 
 Azure deployment is manual by design. Do not deploy paid resources automatically.
 
@@ -337,9 +344,10 @@ Current local-to-Azure mapping:
 - Local Docker Compose services -> Azure Container Apps containers.
 - Local Streamlit frontend -> public Azure Container App.
 
-## Current Azure Deployment
+## Past Azure Deployment
 
 Deployed on 2026-06-16 and fixed/validated again on 2026-06-17 in the Azure for Students subscription.
+It is no longer running: none of the URLs below responded on 2026-12-22.
 
 | Item | Value |
 | --- | --- |
@@ -350,10 +358,10 @@ Deployed on 2026-06-16 and fixed/validated again on 2026-06-17 in the Azure for 
 | ACR | `bookaibookailibrary4biet5q2bsamwacr.azurecr.io` |
 | PostgreSQL server | `book-ai-library-4biet5q2bsamw-pg` |
 | Service Bus namespace | `book-ai-library-4biet5q2bsamw-bus` |
-| Frontend URL | Current observed URL: `https://book-ai-library-frontend.wittydesert-682b90bb.spaincentral.azurecontainerapps.io/`; previous deleted URL was `https://book-ai-library-frontend.whitehill-edc41080.spaincentral.azurecontainerapps.io` |
-| Recommendation URL | Current observed URL: `https://book-ai-library-recommendation.wittydesert-682b90bb.spaincentral.azurecontainerapps.io`; previous deleted URL was `https://book-ai-library-recommendation.whitehill-edc41080.spaincentral.azurecontainerapps.io` |
+| Frontend URL (offline) | `https://book-ai-library-frontend.wittydesert-682b90bb.spaincentral.azurecontainerapps.io/`; before that `https://book-ai-library-frontend.whitehill-edc41080.spaincentral.azurecontainerapps.io` |
+| Recommendation URL (offline) | `https://book-ai-library-recommendation.wittydesert-682b90bb.spaincentral.azurecontainerapps.io`; before that `https://book-ai-library-recommendation.whitehill-edc41080.spaincentral.azurecontainerapps.io` |
 
-The current stage was updated in place on 2026-06-17. To recreate the same stage deployment, run:
+The stage was last updated in place on 2026-06-17. To recreate the same stage deployment, run:
 
 ```bash
 DEPLOY_APPS=true DEPLOY_POSTGRES=true DEPLOY_OLLAMA=true \
