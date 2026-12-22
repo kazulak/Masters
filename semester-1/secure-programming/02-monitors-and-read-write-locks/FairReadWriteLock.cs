@@ -35,7 +35,9 @@ namespace CustomLocks
                 // The WriteUnlock logic handles waking readers if no writers are pending.
                 if (_activeReaders == 0 && _waitingWriters > 0)
                 {
-                    Monitor.Pulse(_gate); // Wake one waiting thread (hopefully a writer)
+                    // Readers and writers wait on the same monitor, so Pulse could wake a
+                    // reader, which waits again while a writer waits: the writer is never woken.
+                    Monitor.PulseAll(_gate);
                 }
             }
         }
@@ -63,7 +65,7 @@ namespace CustomLocks
                 // Fair unlocking: Prioritize waiting writers. If none, wake all waiting readers.
                 if (_waitingWriters > 0)
                 {
-                    Monitor.Pulse(_gate); // Wake one waiting writer
+                    Monitor.PulseAll(_gate); // Pulse could wake a reader instead (see ReadUnlock)
                 }
                 else if (_waitingReaders > 0)
                 {

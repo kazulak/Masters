@@ -7,4 +7,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- The test project has its own .csproj. -->
+    <Compile Remove="tests/**" />
+  </ItemGroup>
+
 </Project>

@@ -30,17 +30,20 @@ about who may be overtaken by whom is the core skill of the course.
 |---|---|
 | `IReadWriteLock.cs` | the interface: `ReadLock`, `ReadUnlock`, `WriteLock`, `WriteUnlock` |
 | `WriterPreferenceReadWriteLock.cs` | writers waiting block new readers |
-| `FairReadWriteLock.cs` | alternates readers and writers |
+| `FairReadWriteLock.cs` | despite its name, writer preference: new readers wait while any writer waits, so readers can starve. It wakes waiters with `PulseAll`; with `Pulse` it could wake a reader instead of a waiting writer and hang |
 | `Program.cs` | readers and writers on a shared value, with timestamps to see the interleaving |
+| `tests/` | xUnit tests: the lost wake-up (a writer queued behind a reader), and many readers and writers finishing without overlap |
 
 ```bash
 dotnet run
+dotnet test tests
 ```
 
 ## Check yourself
 
-1. `FairReadWriteLock.ReadUnlock` calls `Monitor.Pulse` to wake "hopefully a writer". Construct an
-   interleaving where it wakes a reader instead, and say what happens next.
+1. `FairReadWriteLock` used to wake one waiter with `Monitor.Pulse`, "hopefully a writer". Construct
+   an interleaving where it wakes a reader instead, say what happens next, and compare it with the
+   scenario in `tests/FairReadWriteLockTests.cs`.
 2. Prove that the writer-preference lock never lets a reader and a writer in at the same time.
    Which invariant do you use?
 3. How would you test fairness automatically rather than by reading timestamps?
