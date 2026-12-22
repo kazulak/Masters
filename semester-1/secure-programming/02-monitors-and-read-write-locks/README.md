@@ -30,11 +30,13 @@ about who may be overtaken by whom is the core skill of the course.
 |---|---|
 | `IReadWriteLock.cs` | the interface: `ReadLock`, `ReadUnlock`, `WriteLock`, `WriteUnlock` |
 | `WriterPreferenceReadWriteLock.cs` | writers waiting block new readers |
-| `FairReadWriteLock.cs` | alternates readers and writers |
+| `FairReadWriteLock.cs` | despite its name, writer preference: new readers wait while any writer waits, so readers can starve. It wakes waiters with `PulseAll`; with `Pulse` it could wake a reader instead of a waiting writer and hang |
 | `Program.cs` | readers and writers on a shared value, with timestamps to see the interleaving |
+| `tests/` | xUnit tests: the lost wake-up (a writer queued behind a reader), and many readers and writers finishing without overlap |
 
 ```bash
 dotnet run
+dotnet test tests
 ```
 
 ## Check yourself
