@@ -39,9 +39,10 @@ README (in Polish) has the details.
 | `pong-game/index.html` | canvas client: sends arrow keys, draws the state it receives |
 
 ```bash
-pip install websockets
+pip install -r pong-game/requirements.txt
 python pong-game/server.py
 # open pong-game/index.html in two browser tabs
+python -m pytest pong-game           # two clients join a game and receive its state
 ```
 
 ## Check yourself
