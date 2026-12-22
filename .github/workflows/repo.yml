@@ -20,3 +20,14 @@ jobs:
         run: python -I tools/connections.py --check
       - name: Relative links resolve
         run: python -I tools/linkcheck.py
+      - name: No large files, build outputs or copies
+        shell: python
+        run: |
+          import re, subprocess, sys
+          from pathlib import Path
+          files = subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True).stdout.decode().split("\0")
+          pattern = re.compile(r"(^|/)(bin|obj|\.vs)/|\.(o|class)$|(^|/)[^/]* copy[^/]*$")
+          bad = [f for f in files if f and (pattern.search(f) or Path(f).stat().st_size > 1024 * 1024)]
+          for f in bad:
+              print(f"not allowed (over 1 MB, build output or copy): {f}")
+          sys.exit(1 if bad else 0)
