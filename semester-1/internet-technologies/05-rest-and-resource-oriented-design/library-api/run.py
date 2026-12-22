@@ -1,3 +1,5 @@
+import os
+
 # Import the application factory
 from app import create_app
 # Import the data initialization function
@@ -15,5 +17,6 @@ app = create_app()
 if __name__ == '__main__':
     
     print(app.url_map)
-    # Run the development server
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    # Run the development server on this machine only. The debugger runs code
+    # sent from the browser, so it is opt-in (FLASK_DEBUG=1) and never public.
+    app.run(debug=os.environ.get('FLASK_DEBUG') == '1', host='127.0.0.1', port=5000)

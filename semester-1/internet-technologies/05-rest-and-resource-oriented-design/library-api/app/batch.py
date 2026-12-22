@@ -15,8 +15,10 @@ from .utils import (
 batch_bp = Blueprint('batch_api', __name__, url_prefix='/api/v1/batch')
 
 
-@idempotent
+# route() registers the function it is given, so @idempotent must be applied
+# first (below it); above it, the undecorated function was registered.
 @batch_bp.route('/bulk-update', methods=['POST'])
+@idempotent
 def bulk_update():
     """
     Aktualizuje wiele książek w jednej operacji (atomowo).
