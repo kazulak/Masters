@@ -1,12 +1,10 @@
 /*
  * Copyright (C) 2020 Michal Kalewski <mkalewski at cs.put.poznan.pl>
+ * Course-provided; modified in this repository: English messages and comments.
  *
- * Compilation:  gcc -Wall ./ifsetup.c -o ./ifsetup
- * Usage:        ./ifsetup IFNAME IP NETMASK
- * NOTE:         This program requires root privileges.
- *
- * Bug reports:  https://gitlab.cs.put.poznan.pl/mkalewski/ps-2020/issues
- *
+ * Sets an interface's IPv4 address and netmask and brings it up:
+ *   ifsetup IFNAME IP NETMASK
+ * Needs CAP_NET_ADMIN.
  */
 
 #include <arpa/inet.h>
@@ -16,87 +14,64 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
+#include <sys/socket.h>
 #include <unistd.h>
 
-int main(int argc, char** argv) {
-  int sfd;
-  struct ifreq ifr;
-  struct sockaddr_in* sin;
+/* Stores ADDRESS in the sockaddr_in that sa points to; returns -1 if it is invalid. */
+static int set_inet(struct sockaddr *sa, const char *address)
+{
+  struct sockaddr_in *sin = (struct sockaddr_in *)sa;
+  memset(sin, 0, sizeof *sin);
+  sin->sin_family = AF_INET;
+  return inet_pton(AF_INET, address, &sin->sin_addr) == 1 ? 0 : -1;
+}
 
-  // Sprawdzenie argumentów
+int main(int argc, char **argv)
+{
   if (argc != 4) {
-    printf("Usage: %s <interface_name> <ip_address> <netmask>\n", argv[0]);
-    printf("Example: %s eth0 192.168.1.100 255.255.255.0\n", argv[0]);
-    return EXIT_FAILURE;
+    fprintf(stderr, "usage: %s IFNAME IP NETMASK\n", argv[0]);
+    fprintf(stderr, "example: %s eth0 192.168.1.100 255.255.255.0\n", argv[0]);
+    return 2;
   }
-
-  sfd = socket(PF_INET, SOCK_DGRAM, 0);
+  int sfd = socket(PF_INET, SOCK_DGRAM, 0);
   if (sfd < 0) {
     perror("socket");
     return EXIT_FAILURE;
   }
-  
-  // Przygotowanie struktury interfejsu
-  memset(&ifr, 0, sizeof(ifr));
+
+  struct ifreq ifr;
+  memset(&ifr, 0, sizeof ifr);
   strncpy(ifr.ifr_name, argv[1], IFNAMSIZ - 1);
-  ifr.ifr_name[IFNAMSIZ - 1] = '\0';
-  
-  sin = (struct sockaddr_in*) &ifr.ifr_addr;
-  memset(sin, 0, sizeof(struct sockaddr_in));
-  sin->sin_family = AF_INET;
-  sin->sin_port = 0;
-  
-  // Ustawianie adresu IP
-  if (inet_pton(AF_INET, argv[2], &sin->sin_addr) <= 0) {
-    printf("Błędny adres IP: %s\n", argv[2]);
-    close(sfd);
+
+  if (set_inet(&ifr.ifr_addr, argv[2]) < 0) {
+    fprintf(stderr, "invalid IP address: %s\n", argv[2]);
     return EXIT_FAILURE;
   }
-  
   if (ioctl(sfd, SIOCSIFADDR, &ifr) < 0) {
-    perror("ioctl SIOCSIFADDR");
-    close(sfd);
+    perror("SIOCSIFADDR");
     return EXIT_FAILURE;
   }
-  
-  // Ustawianie maski sieciowej
-  sin = (struct sockaddr_in*) &ifr.ifr_netmask;
-  memset(sin, 0, sizeof(struct sockaddr_in));
-  sin->sin_family = AF_INET;
-  sin->sin_port = 0;
-  
-  if (inet_pton(AF_INET, argv[3], &sin->sin_addr) <= 0) {
-    printf("Błędna maska sieciowa: %s\n", argv[3]);
-    close(sfd);
+
+  if (set_inet(&ifr.ifr_netmask, argv[3]) < 0) {
+    fprintf(stderr, "invalid netmask: %s\n", argv[3]);
     return EXIT_FAILURE;
   }
-  
   if (ioctl(sfd, SIOCSIFNETMASK, &ifr) < 0) {
-    perror("ioctl SIOCSIFNETMASK");
-    close(sfd);
+    perror("SIOCSIFNETMASK");
     return EXIT_FAILURE;
   }
-  
-  // Pobieranie aktualnych flag i włączanie interfejsu
+
   if (ioctl(sfd, SIOCGIFFLAGS, &ifr) < 0) {
-    perror("ioctl SIOCGIFFLAGS");
-    close(sfd);
+    perror("SIOCGIFFLAGS");
     return EXIT_FAILURE;
   }
-  
   ifr.ifr_flags |= IFF_UP | IFF_RUNNING;
-  
   if (ioctl(sfd, SIOCSIFFLAGS, &ifr) < 0) {
-    perror("ioctl SIOCSIFFLAGS");
-    close(sfd);
+    perror("SIOCSIFFLAGS");
     return EXIT_FAILURE;
   }
-  
-  printf("Interfejs %s skonfigurowany:\n", argv[1]);
-  printf("  Adres IP: %s\n", argv[2]);
-  printf("  Maska sieciowa: %s\n", argv[3]);
-  printf("  Status: UP\n");
-  
+
+  printf("%s: address %s, netmask %s, up\n", argv[1], argv[2], argv[3]);
   close(sfd);
   return EXIT_SUCCESS;
 }
