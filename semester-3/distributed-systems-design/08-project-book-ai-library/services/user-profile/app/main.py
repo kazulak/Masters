@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import hashlib
+import hmac
+import secrets
+
 import requests
 from fastapi import FastAPI, Header, HTTPException, status
 from pydantic import BaseModel, Field
@@ -50,14 +54,32 @@ def _clean_email(email: str) -> str:
     return email.strip().lower()
 
 
+# Preference keys that hold credentials. "_password" is the plain text stored
+# before passwords were hashed; it is replaced at the user's next sign-in.
+SECRET_KEYS = ("_password_hash", "_password")
+SCRYPT = {"n": 2**14, "r": 8, "p": 1, "dklen": 32}
+
+
 def _public_user(row: dict) -> dict:
-    preferences = dict(row.get("preferences") or {})
-    preferences.pop("_password", None)
+    preferences = {k: v for k, v in (row.get("preferences") or {}).items() if k not in SECRET_KEYS}
     return row | {"preferences": preferences}
 
 
-def _password_for(row: dict) -> str | None:
-    return (row.get("preferences") or {}).get("_password")
+def _hash_password(password: str) -> str:
+    salt = secrets.token_bytes(16)
+    digest = hashlib.scrypt(password.encode("utf-8"), salt=salt, **SCRYPT)
+    return f"scrypt${salt.hex()}${digest.hex()}"
+
+
+def _password_matches(row: dict, password: str) -> bool:
+    preferences = row.get("preferences") or {}
+    stored = preferences.get("_password_hash")
+    if stored:
+        _, salt, digest = stored.split("$")
+        candidate = hashlib.scrypt(password.encode("utf-8"), salt=bytes.fromhex(salt), **SCRYPT)
+        return hmac.compare_digest(candidate.hex(), digest)
+    legacy = preferences.get("_password")
+    return legacy is not None and hmac.compare_digest(legacy.encode("utf-8"), password.encode("utf-8"))
 
 
 def _default_profile(user_id: str) -> dict:
@@ -83,7 +105,7 @@ def signup(payload: SignUpRequest) -> UserProfile:
         "preferences": {
             "mood": payload.mood,
             "genres": payload.genres,
-            "_password": payload.password,
+            "_password_hash": _hash_password(payload.password),
         },
     }
     return UserProfile(**_public_user(upsert_user(profile)))
@@ -92,8 +114,11 @@ def signup(payload: SignUpRequest) -> UserProfile:
 @app.post("/auth/signin", response_model=UserProfile)
 def signin(payload: SignInRequest) -> UserProfile:
     user = get_user_by_email(_clean_email(payload.email))
-    if not user or _password_for(user) != payload.password:
+    if not user or not _password_matches(user, payload.password):
         raise HTTPException(status_code=401, detail="Invalid email or password")
+    if "_password" in (user.get("preferences") or {}):
+        preferences = _public_user(user)["preferences"] | {"_password_hash": _hash_password(payload.password)}
+        user = upsert_user(user | {"preferences": preferences})
     return UserProfile(**_public_user(user))
 
 
@@ -108,9 +133,10 @@ def upsert_me(profile: UserProfile, x_user_id: str | None = Header(default=None)
     user_id = _current_user_id(x_user_id)
     existing = get_or_create_user(user_id, _default_profile(user_id))
     profile.id = user_id
-    preferences = dict(profile.preferences)
-    if _password_for(existing):
-        preferences["_password"] = _password_for(existing)
+    # Credentials are never taken from the request; the stored ones are kept.
+    preferences = {k: v for k, v in profile.preferences.items() if k not in SECRET_KEYS}
+    stored = existing.get("preferences") or {}
+    preferences |= {k: stored[k] for k in SECRET_KEYS if k in stored}
     profile.preferences = preferences
     return UserProfile(**_public_user(upsert_user(profile.model_dump())))
 
