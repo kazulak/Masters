@@ -53,9 +53,14 @@ Polish under `docs/`.
 | `library-api/postman/` | a Postman collection that exercises every endpoint |
 
 ```bash
-pip install flask
-cd library-api && python run.py      # http://localhost:5000/api/v1/books
+cd library-api
+pip install -r requirements.txt
+python run.py                        # http://localhost:5000/api/v1/books
+python -m pytest                     # tests/: the bulk update is idempotent
 ```
+
+The server listens on this machine only. `FLASK_DEBUG=1` turns on Flask's debugger, which runs code
+sent from the browser, so it stays off by default.
 
 ## Check yourself
 
