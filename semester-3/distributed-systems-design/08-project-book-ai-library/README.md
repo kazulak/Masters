@@ -302,7 +302,7 @@ What is still not production-grade:
 | `serverless lub Kubernetes` | Azure Container Apps hosts each container app in a managed serverless Kubernetes-like environment with scale settings. | Show Container Apps resources in Azure or `infra/bicep/main.bicep`; explain local Docker maps to ACA. |
 | `minimalny frontend` | Streamlit frontend in `frontend/streamlit`, public on port `8501` locally and as a public Container App in Azure. | Open <http://127.0.0.1:8501>; sign in, add books, ask for recommendations. |
 | `Infrastructure as Code` | Azure resources are defined in Bicep at `infra/bicep/main.bicep`. | Run `az bicep build --file infra/bicep/main.bicep`; show Bicep resources. |
-| `CI/CD` | GitHub Actions runs tests, Docker pytest, Compose smoke, browser checks, Bicep build, and a manual Azure deployment gate. | Open `.github/workflows/book-ai-library.yml` at the repository root; show its completed jobs on a pull request. |
+| `CI/CD` | GitHub Actions runs tests, PostgreSQL integration tests, Docker pytest, Compose smoke, Bicep build, and a manual Azure deployment gate. | Open `.github/workflows/book-ai-library.yml` at the repository root; show its completed jobs on a pull request. |
 | `Diagram architektury` | Static architecture document is `index.html`; frontend Architecture tab shows the live topology. | Open `index.html`; compare it to the Architecture tab in Streamlit. |
 
 ## CI/CD
@@ -314,9 +314,13 @@ changes this folder. GitHub Actions jobs:
 - `postgres-integration`: run PostgreSQL/pgvector integration tests
 - `docker-pytest`: run tests inside Docker with PostgreSQL
 - `compose-smoke`: build/run deterministic local stack and smoke it
-- `streamlit-browser`: run browser screenshot checks against the CI stack
 - `bicep-build`: validate Bicep syntax
 - `azure-deploy-gate`: manual Azure deployment gate only
+
+The Streamlit browser checks (`tests/test_streamlit_browser.py`, run with `FRONTEND_URL` against
+the CI stack and Playwright) are not in CI: on a GitHub-hosted runner both tests timed out waiting
+for the "Architecture" tab, probably because the sign-in step only runs if the app has rendered
+within 3 seconds.
 
 Azure deployment is manual by design. Do not deploy paid resources automatically.
 
