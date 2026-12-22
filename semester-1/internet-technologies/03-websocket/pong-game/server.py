@@ -7,7 +7,7 @@ import time
 import logging
 from typing import Dict, List, Optional
 
-# Konfiguracja logowania
+# Logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
@@ -18,11 +18,11 @@ CANVAS_HEIGHT = 600
 PADDLE_HEIGHT = 50
 PADDLE_WIDTH = 10
 
-# Definicje typów wiadomości binarnych
-# Klient -> Serwer
+# Binary message types
+# Client -> server
 C2S_JOIN = 1
 C2S_INPUT = 2
-# Serwer -> Klient
+# Server -> client
 S2C_WAITING_FOR_PLAYER = 10
 S2C_GAME_JOINED = 11
 S2C_GAME_STARTED = 12
@@ -33,12 +33,12 @@ class Player:
     def __init__(self, player_id: str, websocket, player_number: int):
         self.player_id = player_id
         self.websocket = websocket
-        self.player_number = player_number  # 1 lub 2
+        self.player_number = player_number  # 1 or 2
         self.connected = True
         self.last_seen = time.time()
     
     async def send_binary(self, data: bytes):
-        """Wysyła dane binarne do gracza."""
+        """Sends binary data to the player."""
         if self.connected and self.websocket:
             try:
                 await self.websocket.send(data)
@@ -54,7 +54,7 @@ class Game:
         self.running = False
         self.task = None
         
-        # Stan gry
+        # Game state
         self.state = {
             "ball_x": CANVAS_WIDTH / 2,
             "ball_y": CANVAS_HEIGHT / 2,
@@ -67,19 +67,19 @@ class Game:
         }
 
     def add_player(self, player_id: str, websocket) -> int:
-        """Dodaje gracza do gry. Zwraca numer gracza (1 lub 2)."""
+        """Adds a player to the game. Returns the player number (1 or 2)."""
         if player_id in self.players:
-            # Gracz powraca - aktualizuj połączenie
+            # A returning player: update the connection
             self.players[player_id].websocket = websocket
             self.players[player_id].connected = True
             self.players[player_id].last_seen = time.time()
             logger.info(f"Player {player_id} reconnected to game {self.id}")
             return self.players[player_id].player_number
         else:
-            # Nowy gracz
+            # A new player
             player_number = len(self.players) + 1
             if player_number > 2:
-                return None  # Gra jest pełna
+                return None  # The game is full
             
             player = Player(player_id, websocket, player_number)
             self.players[player_id] = player
@@ -87,22 +87,22 @@ class Game:
             return player_number
 
     def remove_player(self, player_id: str):
-        """Oznacza gracza jako rozłączonego."""
+        """Marks the player as disconnected."""
         if player_id in self.players:
             self.players[player_id].connected = False
             logger.info(f"Player {player_id} disconnected from game {self.id}")
 
     def get_connected_players_count(self) -> int:
-        """Zwraca liczbę połączonych graczy."""
+        """Returns the number of connected players."""
         return sum(1 for p in self.players.values() if p.connected)
 
     def should_be_removed(self) -> bool:
-        """Sprawdza, czy gra powinna być usunięta (brak graczy przez długi czas)."""
+        """Says whether the game should be removed (no players for a long time)."""
         if not self.players:
             return True
         
-        # Usuń grę jeśli wszyscy gracze są rozłączeni przez ponad 5 minut
-        all_disconnected_time = 5 * 60  # 5 minut
+        # Remove the game when all players have been disconnected for over 5 minutes
+        all_disconnected_time = 5 * 60  # 5 minutes
         current_time = time.time()
         
         for player in self.players.values():
@@ -112,44 +112,44 @@ class Game:
         return True
 
     async def update_game_state(self):
-        """Aktualizuje stan gry (fizyka)."""
-        # Aktualizacja pozycji piłki
+        """Updates the game state (physics)."""
+        # Move the ball
         self.state["ball_x"] += self.state["ball_dx"]
         self.state["ball_y"] += self.state["ball_dy"]
 
-        # Odbicia od górnej i dolnej ściany
+        # Bounce off the top and bottom walls
         if self.state["ball_y"] <= 5 or self.state["ball_y"] >= CANVAS_HEIGHT - 5:
             self.state["ball_dy"] *= -1
 
-        # Ograniczenia paletek
+        # Keep the paddles on the board
         self.state["paddle1_y"] = max(0, min(CANVAS_HEIGHT - PADDLE_HEIGHT, self.state["paddle1_y"]))
         self.state["paddle2_y"] = max(0, min(CANVAS_HEIGHT - PADDLE_HEIGHT, self.state["paddle2_y"]))
 
-        # Kolizje z paletkami
+        # Collisions with the paddles
         ball_left = self.state["ball_x"] - 5
         ball_right = self.state["ball_x"] + 5
         ball_top = self.state["ball_y"] - 5
         ball_bottom = self.state["ball_y"] + 5
 
-        # Kolizja z lewą paletką (gracz 1)
+        # Collision with the left paddle (player 1)
         if (ball_left <= PADDLE_WIDTH and 
             self.state["paddle1_y"] <= self.state["ball_y"] <= self.state["paddle1_y"] + PADDLE_HEIGHT and
             self.state["ball_dx"] < 0):
             self.state["ball_dx"] *= -1
-            # Dodaj efekt "spin" w zależności od miejsca uderzenia
+            # Add "spin" depending on where the ball hits the paddle
             hit_pos = (self.state["ball_y"] - self.state["paddle1_y"]) / PADDLE_HEIGHT
             self.state["ball_dy"] += (hit_pos - 0.5) * 2
 
-        # Kolizja z prawą paletką (gracz 2)
+        # Collision with the right paddle (player 2)
         elif (ball_right >= CANVAS_WIDTH - PADDLE_WIDTH and 
               self.state["paddle2_y"] <= self.state["ball_y"] <= self.state["paddle2_y"] + PADDLE_HEIGHT and
               self.state["ball_dx"] > 0):
             self.state["ball_dx"] *= -1
-            # Dodaj efekt "spin"
+            # Add "spin"
             hit_pos = (self.state["ball_y"] - self.state["paddle2_y"]) / PADDLE_HEIGHT
             self.state["ball_dy"] += (hit_pos - 0.5) * 2
 
-        # Punkty
+        # Scoring
         if self.state["ball_x"] < 0:
             self.state["score2"] += 1
             await self.reset_ball()
@@ -160,18 +160,18 @@ class Game:
         self.last_update = time.time()
 
     async def reset_ball(self):
-        """Resetuje piłkę na środek po zdobyciu punktu."""
+        """Puts the ball back in the middle after a point."""
         self.state["ball_x"] = CANVAS_WIDTH / 2
         self.state["ball_y"] = CANVAS_HEIGHT / 2
         self.state["ball_dx"] = BALL_SPEED if random.random() > 0.5 else -BALL_SPEED
         self.state["ball_dy"] = BALL_SPEED if random.random() > 0.5 else -BALL_SPEED
         
-        # Krótka pauza po golu
+        # A short pause after a goal
         await asyncio.sleep(1)
 
     async def send_state_to_players(self):
-        """Wysyła stan gry do wszystkich połączonych graczy."""
-        # Pakowanie stanu gry do formatu binarnego
+        """Sends the game state to every connected player."""
+        # Pack the game state into the binary format
         buffer = struct.pack("<Bffffhh",
                            S2C_GAME_STATE,
                            self.state["ball_x"], 
@@ -181,13 +181,13 @@ class Game:
                            self.state["score1"], 
                            self.state["score2"])
         
-        # Wysyłanie do wszystkich połączonych graczy
+        # Send it to every connected player
         for player in self.players.values():
             if player.connected:
                 await player.send_binary(buffer)
 
     def handle_input(self, player_id: str, direction: str):
-        """Obsługuje input od gracza."""
+        """Handles input from a player."""
         if player_id not in self.players:
             return
         
@@ -211,22 +211,22 @@ class GameManager:
         self.player_to_game: Dict[str, int] = {}  # player_id -> game_id
         
     def find_or_create_game(self, player_id: str) -> Game:
-        """Znajduje grę dla gracza lub tworzy nową."""
-        # Sprawdź czy gracz już ma przypisaną grę
+        """Finds a game for the player or creates a new one."""
+        # Does the player already have a game?
         if player_id in self.player_to_game:
             game_id = self.player_to_game[player_id]
             if game_id in self.games:
                 return self.games[game_id]
             else:
-                # Gra została usunięta, usuń mapowanie
+                # The game was removed: drop the mapping
                 del self.player_to_game[player_id]
         
-        # Znajdź grę oczekującą na gracza
+        # Find a game waiting for a player
         for game in self.games.values():
             if len(game.players) < 2:
                 return game
         
-        # Utwórz nową grę
+        # Create a new game
         game = Game(self.next_game_id)
         self.games[self.next_game_id] = game
         self.next_game_id += 1
@@ -234,39 +234,39 @@ class GameManager:
         return game
 
     async def add_player_to_game(self, player_id: str, websocket) -> Game:
-        """Dodaje gracza do gry."""
+        """Adds the player to a game."""
         game = self.find_or_create_game(player_id)
         player_number = game.add_player(player_id, websocket)
         
         if player_number is None:
-            return None  # Gra jest pełna
+            return None  # The game is full
         
         self.player_to_game[player_id] = game.id
         
-        # Powiadom gracza o dołączeniu
+        # Tell the player they joined
         if player_id in game.players and len(game.players) == 1:
-            # Gracz 1, czeka na przeciwnika
+            # Player 1, waiting for an opponent
             msg = struct.pack("<Bh", S2C_WAITING_FOR_PLAYER, game.id)
             await game.players[player_id].send_binary(msg)
         else:
-            # Gracz 2 dołączył
+            # Player 2 joined
             msg = struct.pack("<BhB", S2C_GAME_JOINED, game.id, player_number)
             await game.players[player_id].send_binary(msg)
         
-        # Jeśli gra ma 2 graczy i nie jest uruchomiona, uruchom ją.
-        # Drugi gracz, który dołączył, wywoła start gry.
+        # With 2 players and the game not running yet, start it:
+        # the second player to join starts the game.
         if len(game.players) == 2 and not game.running:
             await self.start_game(game)
         
         return game
 
     async def start_game(self, game: Game):
-        """Uruchamia pętlę gry."""
+        """Starts the game loop."""
         if game.running:
             return
         
         game.running = True
-        # Powiadom obu graczy o starcie gry
+        # Tell both players the game has started
         msg = struct.pack("<B", S2C_GAME_STARTED)
         for player in game.players.values():
             if player.connected:
@@ -287,14 +287,14 @@ class GameManager:
         game.task = asyncio.create_task(game_loop())
 
     def remove_player(self, player_id: str):
-        """Usuwa gracza z gry."""
+        """Removes the player from the game."""
         if player_id in self.player_to_game:
             game_id = self.player_to_game[player_id]
             if game_id in self.games:
                 self.games[game_id].remove_player(player_id)
 
     async def cleanup_old_games(self):
-        """Usuwa stare, nieaktywne gry."""
+        """Removes old, inactive games."""
         games_to_remove = []
         for game_id, game in self.games.items():
             if game.should_be_removed():
@@ -304,17 +304,17 @@ class GameManager:
         
         for game_id in games_to_remove:
             del self.games[game_id]
-            # Usuń mapowania graczy
+            # Drop the players' mappings
             players_to_remove = [pid for pid, gid in self.player_to_game.items() if gid == game_id]
             for player_id in players_to_remove:
                 del self.player_to_game[player_id]
             logger.info(f"Removed old game {game_id}")
 
-# Globalny manager gier
+# The global game manager
 game_manager = GameManager()
 
 async def handle_client(websocket):  # websockets 14+ passes only the connection
-    """Obsługuje połączenia WebSocket od klientów."""
+    """Handles a client's WebSocket connection."""
     player_id = None
     game = None
     try:
@@ -325,28 +325,28 @@ async def handle_client(websocket):  # websockets 14+ passes only the connection
             opcode = message[0]
 
             if opcode == C2S_JOIN:
-                if player_id is not None: # Gracz próbuje dołączyć ponownie na tym samym połączeniu
+                if player_id is not None: # The player tries to join again on the same connection
                     continue
                 
                 try:
-                    # Reszta wiadomości to player_id
+                    # The rest of the message is the player_id
                     pid = message[1:].decode('utf-8')
                     game = await game_manager.add_player_to_game(pid, websocket)
                     if game is None:
-                        # Gra jest pełna
+                        # The game is full
                         await websocket.send(struct.pack("<B", S2C_ERROR_GAME_FULL))
                         break
                     else:
-                        player_id = pid # Pomyślnie dołączono, zapisz player_id dla tego połączenia
+                        player_id = pid # Joined: remember the player_id for this connection
                 except UnicodeDecodeError:
-                    logger.warning("Otrzymano nieprawidłową wiadomość 'join'.")
+                    logger.warning("Received an invalid 'join' message.")
                     break
 
             elif opcode == C2S_INPUT:
-                if player_id is None or len(message) != 2: # Musi najpierw dołączyć
+                if player_id is None or len(message) != 2: # Must join first
                     continue
                 
-                # Rozpakuj kierunek (0: góra, 1: dół)
+                # Unpack the direction (0: up, 1: down)
                 _, direction_code = struct.unpack("<BB", message)
                 direction = "down" if direction_code == 1 else "up"
 
@@ -362,19 +362,19 @@ async def handle_client(websocket):  # websockets 14+ passes only the connection
             game_manager.remove_player(player_id)
 
 async def cleanup_task():
-    """Okresowe czyszczenie starych gier."""
+    """Periodically removes old games."""
     while True:
-        await asyncio.sleep(60)  # Co minutę
+        await asyncio.sleep(60)  # Every minute
         await game_manager.cleanup_old_games()
 
 async def main():
-    """Główna funkcja serwera."""
+    """The server's main function."""
     logger.info("Starting Pong server on localhost:8765")
     
-    # Uruchom serwer WebSocket
+    # Start the WebSocket server
     server = await websockets.serve(handle_client, "localhost", 8765)
     
-    # Uruchom zadanie czyszczenia
+    # Start the cleanup task
     cleanup = asyncio.create_task(cleanup_task())
     
     try:

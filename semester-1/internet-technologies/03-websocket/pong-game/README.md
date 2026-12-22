@@ -1,47 +1,34 @@
-##  Jak uruchomić aplikację?
-* Zainstaluj wymagane biblioteki w Pythonie:
-``bash``
-`pip install websockets`
+# Pong over WebSocket
 
-* Uruchom serwer:
-* * Zapisz kod serwera jako `server.py`.
+## How to run it
 
-* * W terminalu wykonaj:
-bash
+```bash
+pip install -r requirements.txt
+python server.py
+```
 
-`python3 server.py`
+Open `index.html` in a browser (Firefox or Chrome), then open it again in a second tab or browser
+to play as the second player. Both players move their paddle with ↑ and ↓.
 
-* Uruchom klienta:
-* * Zapisz kod klienta jako `index.html`.
+```bash
+python -m pytest    # two clients join a game and receive its state
+```
 
-* * Otwórz plik w przeglądarce (np. Firefox/Chrome).
+## How it works
 
-* * Otwórz drugą kartę lub przeglądarkę z tym samym plikiem, aby zasymulować dwóch graczy.
+- **Server:**
+  - pairs players into games
+  - updates the game state (ball, paddles, score) in a loop at 60 frames per second
+  - sends that state to both clients as binary WebSocket messages
+- **Client:**
+  - connects, joins a game by sending its `playerId`
+  - draws each state it receives on a `<canvas>`
+  - sends paddle moves (up or down) to the server as keys are pressed
 
-* Sterowanie:
-* * Gracz 1 i Gracz 2 używają strzałek ↑ (góra) i ↓ (dół) do poruszania paletkami.
+## Features
 
-## Jak działa aplikacja?
-* Serwer:
-* * Tworzy instancje gry dla dwóch graczy.
-
-* * Aktualizuje stan gry (pozycja piłki, paletek, punkty) w pętli 60 FPS.
-
-* * Wysyła stan gry do klientów w formacie binarnym za pomocą WebSocket.
-
-* Klient:
-* * Łączy się z serwerem i dołącza do gry, wysyłając swoje `playerId`.
-
-* * Odbiera stan gry i renderuje go na `<canvas>`.
-
-* * ysyła ruchy paletek (góra/dół) do serwera na podstawie naciśnięć klawiszy.
-
-## Funkcjonalności
-* Komunikacja asynchroniczna: WebSocket umożliwia dwukierunkową komunikację w czasie rzeczywistym.
-
-* Obsługa wielu gier: Serwer może zarządzać wieloma instancjami gry równocześnie.
-
-* Optymalizacja: Użycie binarnych komunikatów zmniejsza rozmiar przesyłanych danych.
-
-* Odporność na odświeżanie: playerId w localStorage pozwala graczowi wrócić do gry po odświeżeniu strony.
-
+- **Two-way, real-time messages:** WebSocket carries both directions on one connection.
+- **Several games at once:** the server runs many games in parallel.
+- **Small messages:** the binary format is much smaller than JSON.
+- **Rejoining after a reload:** the `playerId` is kept in `localStorage`, so a player who reloads
+  the page returns to the same game.
