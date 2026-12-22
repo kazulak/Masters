@@ -25,16 +25,36 @@ sniffers live. It is also where you meet BPF, the in-kernel filter that tcpdump 
 
 | File | What it does |
 |---|---|
-| `eth_receiver.c` | `./eth_receiver <if>` prints every `0x8888` frame |
-| `eth_send_receive.c` | `./eth_send_receive <if> <dst-mac>` sends and receives `0x8888` frames |
-| `eth_filter_receiver.c` | the receiver with a classic BPF filter attached |
+| `eth_sender.c` | `./eth_sender IFACE DST_MAC MESSAGE [COUNT]` builds whole frames, padded to the 60-byte minimum |
+| `eth_receiver.c` | `./eth_receiver IFACE [COUNT]` prints each frame of EtherType `0x8888`, payload as text |
+| `eth_forwarder.c` | `./eth_forwarder IN_IFACE OUT_IFACE DST_MAC` rewrites both addresses and sends each frame on |
+| `eth_filter_receiver.c` | `./eth_filter_receiver IFACE` prints the UDP port 53 datagrams a classic BPF filter lets through |
+| `eth.h` | opening a bound packet socket, MAC parsing and printing |
+| `test.sh` | sender, receiver, forwarder and filter between two network namespaces |
 
-Run as root on two machines (or two network namespaces joined by a veth pair).
+A socket bound to one EtherType receives only frames that arrive, so the forwarder can send on
+the interface it receives from without seeing its own frames again. A socket bound to
+`ETH_P_ALL`, as tcpdump's is, also receives the frames its own host sends, marked
+`PACKET_OUTGOING` in `sll_pkttype`. `eth_filter_receiver` skips them, so it reports only
+datagrams that arrive.
+
+The payload of a received frame is not a C string, so it is printed only up to the received length.
+
+In the course container (`make shell`), a veth pair joins two interfaces of one machine:
+
+```bash
+make
+ip link add veth0 type veth peer name veth1
+ip link set veth0 up && ip link set veth1 up
+./eth_receiver veth1 2 &
+./eth_sender veth0 "$(cat /sys/class/net/veth1/address)" "hello frames" 2
+make test
+```
 
 ## Check yourself
 
-1. The filter in `eth_filter_receiver.c` is described as matching DNS over UDP, but the socket only
-   receives EtherType `0x8888`. What does the program actually receive?
+1. An earlier version opened its socket for EtherType `0x8888` only and attached this DNS filter.
+   What did it receive, and why did it not report an error?
 2. Why must Ethernet payloads be at least 46 bytes, and who pads them?
 3. What changes if you open the socket with `SOCK_DGRAM` instead of `SOCK_RAW`?
 

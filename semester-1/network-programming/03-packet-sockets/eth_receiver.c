@@ -1,129 +1,44 @@
-#include <arpa/inet.h>
-#include <linux/if_arp.h>
-#include <linux/if_ether.h>
-#include <linux/if_packet.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <sys/ioctl.h>
-#include <unistd.h>
+/*
+ * Prints the frames of EtherType 0x8888 that arrive on an interface:
+ *   eth_receiver IFACE [COUNT]
+ *
+ * Stops after COUNT frames (default: never). A socket bound to one EtherType
+ * sees only frames arriving on the interface, not those this host sends (only
+ * an ETH_P_ALL socket sees those, see eth_filter_receiver.c). Needs CAP_NET_RAW.
+ */
+#include "eth.h"
 
-#define ETH_P_CUSTOM 0x8888
+int main(int argc, char **argv)
+{
+    if (argc < 2 || argc > 3) {
+        fprintf(stderr, "usage: %s IFACE [COUNT]\n", argv[0]);
+        return 2;
+    }
+    int count = argc == 3 ? atoi(argv[2]) : 0;
+    int fd = open_bound(argv[1], ETH_P_CUSTOM, NULL);
+    printf("listening for EtherType 0x%04x on %s\n", ETH_P_CUSTOM, argv[1]);
+    fflush(stdout);
 
-int main(int argc, char** argv) {
-    int sfd;
-    ssize_t len;
-    char* frame;
-    char* fdata;
-    struct ethhdr* fhead;
-    struct ifreq ifr;
-    struct sockaddr_ll sall, sender;
-    socklen_t addr_len = sizeof(sender);
-    
-    // Check if interface name is provided
-    if (argc < 2) {
-        fprintf(stderr, "Usage: %s <interface_name>\n", argv[0]);
-        return EXIT_FAILURE;
-    }
-    
-    // Create raw socket for custom EtherType
-    sfd = socket(PF_PACKET, SOCK_RAW, htons(ETH_P_CUSTOM));
-    if (sfd < 0) {
-        perror("socket");
-        return EXIT_FAILURE;
-    }
-    
-    // Get interface index
-    strncpy(ifr.ifr_name, argv[1], IFNAMSIZ - 1);
-    ifr.ifr_name[IFNAMSIZ - 1] = '\0';
-    if (ioctl(sfd, SIOCGIFINDEX, &ifr) < 0) {
-        perror("ioctl SIOCGIFINDEX");
-        close(sfd);
-        return EXIT_FAILURE;
-    }
-    
-    // Initialize sockaddr_ll structures
-    memset(&sall, 0, sizeof(struct sockaddr_ll));
-    memset(&sender, 0, sizeof(struct sockaddr_ll));
-    
-    // Configure socket address for binding
-    sall.sll_family = AF_PACKET;
-    sall.sll_protocol = htons(ETH_P_CUSTOM);
-    sall.sll_ifindex = ifr.ifr_ifindex;
-    sall.sll_hatype = ARPHRD_ETHER;
-    sall.sll_pkttype = PACKET_HOST;
-    sall.sll_halen = ETH_ALEN;
-    
-    // Bind socket to interface
-    if (bind(sfd, (struct sockaddr*) &sall, sizeof(struct sockaddr_ll)) < 0) {
-        perror("bind");
-        close(sfd);
-        return EXIT_FAILURE;
-    }
-    
-    printf("Listening for frames on interface %s...\n\n", argv[1]);
-    
-    // Main loop - receive and process frames
-    while(1) {
-        // Allocate memory for frame
-        frame = malloc(ETH_FRAME_LEN);
-        if (!frame) {
-            perror("malloc");
-            break;
-        }
-        memset(frame, 0, ETH_FRAME_LEN);
-        
-        // Set up pointers to frame parts
-        fhead = (struct ethhdr*) frame;
-        fdata = frame + ETH_HLEN;
-        
-        // Receive frame
-        len = recvfrom(sfd, frame, ETH_FRAME_LEN, 0, (struct sockaddr*)&sender, &addr_len);
+    unsigned char frame[ETH_FRAME_LEN];
+    char src[18], dst[18];
+    for (int received = 0; count == 0 || received < count;) {
+        struct sockaddr_ll from;
+        socklen_t fromlen = sizeof from;
+        ssize_t len = recvfrom(fd, frame, sizeof frame, 0, (struct sockaddr *)&from, &fromlen);
         if (len < 0) {
             perror("recvfrom");
-            free(frame);
-            break;
+            return 1;
         }
-        
-        // Display frame information
-        printf("=== Received Frame ===\n");
-        printf("Frame size: %d bytes\n", (int)len);
-        
-        // Display MAC addresses
-        printf("Source MAC: %02x:%02x:%02x:%02x:%02x:%02x\n",
-               fhead->h_source[0], fhead->h_source[1], fhead->h_source[2],
-               fhead->h_source[3], fhead->h_source[4], fhead->h_source[5]);
-        
-        printf("Destination MAC: %02x:%02x:%02x:%02x:%02x:%02x\n",
-               fhead->h_dest[0], fhead->h_dest[1], fhead->h_dest[2],
-               fhead->h_dest[3], fhead->h_dest[4], fhead->h_dest[5]);
-        
-        // Display packet type (from sockaddr_ll structure)
-        printf("Packet type (sll_pkttype): %d\n", sender.sll_pkttype);
-        
-        // Display EtherType
-        printf("EtherType: 0x%04x\n", ntohs(fhead->h_proto));
-        
-        // Display data (if any exists beyond Ethernet header)
-        if (len > ETH_HLEN) {
-            printf("Data: %s\n", fdata);
-        }
-        
-        // Display raw frame data in hexadecimal
-        printf("Raw frame data:\n");
-        for (int i = 0; i < len; i++) {
-            printf("%02x ", (unsigned char) frame[i]);
-            if ((i + 1) % 16 == 0)
-                printf("\n");
-        }
-        if (len % 16 != 0)
-            printf("\n");
-        
+        if (len < ETH_HLEN)
+            continue;
+        const struct ethhdr *eh = (const struct ethhdr *)frame;
+        printf("%zd bytes from %s to %s: ", len, mac_text(eh->h_source, src),
+               mac_text(eh->h_dest, dst));
+        print_text(frame + ETH_HLEN, (size_t)len - ETH_HLEN);
         printf("\n");
-        
-        free(frame);
+        fflush(stdout);
+        received++;
     }
-    
-    close(sfd);
-    return EXIT_SUCCESS;
+    close(fd);
+    return 0;
 }
