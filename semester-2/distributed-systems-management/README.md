@@ -29,7 +29,7 @@ Linked topics have a folder with notes or code.
 
 **Builds on**
 
-- [PSIEC 12 SDN and OpenFlow](../../semester-1/network-programming/) → 01 SNMP and network management: SDN controllers as a form of network management
+- [PSIEC 12 SDN and OpenFlow](../../semester-1/network-programming/12-sdn-and-openflow/) → 01 SNMP and network management: SDN controllers as a form of network management
 - [KSCH 06 Remote hardware management](../cloud-systems-engineering/) → 01 SNMP and network management: out-of-band hardware management alongside SNMP
 - [PSIEC 04 libpcap and libnet](../../semester-1/network-programming/04-libpcap-and-libnet/) → 02 Flow monitoring: per-packet capture; NetFlow and sFlow summarise traffic into flows
 - [KSCH 01 Virtualization](../cloud-systems-engineering/) → 03 Public cloud basics: hypervisors under the virtual machines of a public cloud
