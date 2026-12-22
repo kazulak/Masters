@@ -1,0 +1,6 @@
+# The versions 01-qiskit-basics.ipynb was last run with, top to bottom (Python 3.13).
+qiskit==2.2.2
+matplotlib==3.11.2
+numpy==2.5.5
+seaborn==0.13.2
+ipywidgets==8.1.9
