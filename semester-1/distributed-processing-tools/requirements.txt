@@ -1,4 +1,4 @@
 pyzmq==27.3.0
 pika==1.5.1
-protobuf==4.21.12  # matches protoc 3.21 in Debian trixie
+protobuf==5.29.6  # loads the code Debian trixie's protoc 3.21 generates; 4.21 had known vulnerabilities
 pytest==9.2.0
