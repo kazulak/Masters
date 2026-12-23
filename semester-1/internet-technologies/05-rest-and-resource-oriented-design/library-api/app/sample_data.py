@@ -1,13 +1,13 @@
 import uuid
 from datetime import datetime
 
-# Importy relatywne
+# Relative imports
 from .data import authors, books
 from .utils import generate_etag
 
 def initialize_sample_data():
-    """Inicjalizuje przykładowe dane dla testów"""
-    if authors or books: # Zapobiega ponownej inicjalizacji
+    """Loads sample data for trying the API."""
+    if authors or books: # Only once
         return
 
     sample_authors = [
@@ -28,7 +28,7 @@ def initialize_sample_data():
         }
     ]
     
-    # Tworzenie autorów
+    # Authors
     author_ids = []
     for author_data in sample_authors:
         author_id = str(uuid.uuid4())
@@ -44,7 +44,7 @@ def initialize_sample_data():
         authors[author_id] = author
         author_ids.append(author_id)
     
-    # Tworzenie przykładowych książek
+    # Sample books
     sample_books = [
         {"title": "My Random Book", "author_idx": 0, "copies": 5000, "isbn": "111-2223334445", "publication_year": 2000},
         {"title": "The Hobbit", "author_idx": 0, "copies": 5, "isbn": "978-0547928227", "publication_year": 1937},

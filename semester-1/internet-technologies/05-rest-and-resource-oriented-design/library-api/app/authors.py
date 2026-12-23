@@ -1,10 +1,10 @@
 import uuid
 from datetime import datetime
-from copy import deepcopy  # Dla bezpiecznych snapshotów
+from copy import deepcopy  # For safe snapshots
 from flask import Blueprint, request, jsonify, url_for
 
-# Importy relatywne z naszego pakietu 'app'
-from .data import authors, books  # Books dla kaskadowego usuwania
+# Relative imports from the 'app' package
+from .data import authors, books  # books, for the cascading delete
 from .utils import (
     create_error_response,
     validate_author_data,
@@ -15,23 +15,21 @@ from .utils import (
     idempotent_patch
 )
 
-# 1. Tworzymy instancję Blueprint.
-# 'authors_api' to nazwa blueprintu, __name__ pomaga Flaskowi zlokalizować zasoby.
-# url_prefix automatycznie dodaje '/api/v1/authors' do wszystkich tras w tym pliku.
+# The blueprint: 'authors_api' is its name, __name__ helps Flask find resources, and
+# url_prefix adds '/api/v1/authors' to every route in this file.
 authors_bp = Blueprint('authors_api', __name__, url_prefix='/api/v1/authors')
 
-# 2. Przenosimy trasę dla kolekcji autorów.
-# Zwróć uwagę, że dekorator to teraz @authors_bp.route, a ścieżka to ''
-# ponieważ prefix jest już zdefiniowany w blueprincie.
+# The author collection. The decorator is @authors_bp.route and the path is '',
+# because the blueprint already defines the prefix.
 @authors_bp.route('', methods=['GET', 'POST'])
 def authors_collection():
     """
-    GET /authors - Zwraca listę wszystkich autorów
-    POST /authors - Dodaje nowego autora
+    GET /authors - lists all authors
+    POST /authors - adds an author
     """
     
     if request.method == 'GET':
-        # Pobieranie parametrów stronicowania dla spójności z innymi endpointami
+        # Paging parameters, as in the other endpoints
         try:
             page = int(request.args.get('page', 1))
             limit = int(request.args.get('limit', 10))
@@ -39,7 +37,7 @@ def authors_collection():
             return create_error_response("Invalid pagination parameters", 400,
                                        "Parameters 'page' and 'limit' must be positive integers")
 
-        # Walidacja parametrów
+        # Validate the parameters
         if page < 1:
             return create_error_response("Invalid page parameter", 400,
                                        "Parameter 'page' must be greater than 0")
@@ -48,13 +46,13 @@ def authors_collection():
             return create_error_response("Invalid limit parameter", 400,
                                        "Parameter 'limit' must be between 1 and 100")
 
-        # Użycie tej samej logiki paginacji co dla książek
+        # The same paging as for books
         result = paginate_data(authors, page, limit)
         response = jsonify(result)
         
-        # Budowanie nagłówka Link dla paginacji, tak jak w /books
+        # The Link header for paging, as in /books
         links = []
-        # Ważna zmiana: url_for używa teraz 'nazwa_blueprintu.nazwa_funkcji'
+        # url_for takes 'blueprint_name.function_name'
         base_url = url_for('authors_api.authors_collection', _external=True)
         pagination_info = response.get_json()['pagination']
 
@@ -72,13 +70,13 @@ def authors_collection():
         return response, 200
     
     elif request.method == 'POST':
-        # Wywołaj idempotentną funkcję – dekorator obsłuży klucz i cache
+        # Call the idempotent function: the decorator handles the key and the cache
         return create_author()
 
-# Nowa funkcja dla POST – idempotentna
-@idempotent  # Twój dekorator z utils.py – wymaga Idempotency-Key
+# POST, idempotent
+@idempotent  # from utils.py: requires Idempotency-Key
 def create_author():
-    """Tworzy nowego autora (idempotentne via Idempotency-Key)."""
+    """Creates an author (idempotent through Idempotency-Key)."""
     try:
         data = request.get_json()
     except Exception:
@@ -101,18 +99,18 @@ def create_author():
         author['birth_year'] = data['birth_year']
     author['etag'] = generate_etag(author)
     
-    # Faza 1: Snapshot niepotrzebny (nowy zasób), ale try-except dla atomowości zapisu
+    # Phase 1: no snapshot needed (a new resource), but try/except keeps the write atomic
     try:
-        # Faza 2: Wykonanie – zapis
+        # Phase 2: store it
         authors[author_id] = author
         
-        # Commit: Sukces
+        # Commit: success
         response = jsonify(author)
         response.headers['Location'] = url_for('authors_api.author_resource', author_id=author_id, _external=True)
         return response, 201
         
     except Exception as e:
-        # Faza 3: Rollback – nie zapisano, stan niezmieniony
+        # Phase 3: roll back; nothing was stored, the state is unchanged
         return create_error_response(
             "Transaction failed",
             500,
@@ -122,10 +120,10 @@ def create_author():
 @authors_bp.route('/<author_id>', methods=['GET', 'PUT', 'PATCH', 'DELETE'])
 def author_resource(author_id):
     """
-    GET /authors/{id} - Zwraca informacje o autorze
-    PUT /authors/{id} - Aktualizuje autora (pełna aktualizacja)
-    PATCH /authors/{id} - Aktualizuje autora (częściowa aktualizacja)
-    DELETE /authors/{id} - Usuwa autora
+    GET /authors/{id} - returns an author
+    PUT /authors/{id} - replaces an author
+    PATCH /authors/{id} - updates part of an author
+    DELETE /authors/{id} - deletes an author
     """
     if author_id not in authors:
         return create_error_response("Author not found", 404, 
@@ -149,7 +147,7 @@ def author_resource(author_id):
 
 @etag_precondition_check(resource_collection=authors, required=True)
 def update_author_put(author_id):
-    """Obsługuje logikę dla PUT /authors/{id} z wymaganym ETag – atomowo."""
+    """PUT /authors/{id}: requires an ETag; atomic."""
     try:
         data = request.get_json()
     except Exception:
@@ -159,10 +157,10 @@ def update_author_put(author_id):
     if not is_valid:
         return create_error_response("Validation error", 400, error_msg)
 
-    current_author = deepcopy(authors[author_id])  # Faza 1: Snapshot bieżącego zasobu
+    current_author = deepcopy(authors[author_id])  # Phase 1: snapshot the current resource
 
     try:
-        # Faza 2: Wykonanie aktualizacji
+        # Phase 2: apply the update
         updated_author = {
             "id": author_id,
             "name": data['name'].strip(),
@@ -177,13 +175,13 @@ def update_author_put(author_id):
         updated_author['etag'] = generate_etag(updated_author)
         authors[author_id] = updated_author
 
-        # Commit: Sukces
+        # Commit: success
         response = jsonify(updated_author)
         response.headers['ETag'] = f'"{updated_author["etag"]}"'
         return response, 200
         
     except Exception as e:
-        # Faza 3: Rollback zasobu
+        # Phase 3: roll back the resource
         authors[author_id] = current_author
         return create_error_response(
             "Transaction failed",
@@ -192,9 +190,9 @@ def update_author_put(author_id):
         )
 
 @etag_precondition_check(resource_collection=authors, required=False)
-@idempotent_patch # Wymaganie Idempotency-key
+@idempotent_patch # requires Idempotency-Key
 def update_author_patch(author_id):
-    """Obsługuje logikę dla PATCH /authors/{id} z opcjonalnym ETag – atomowo."""
+    """PATCH /authors/{id}: optional ETag; atomic."""
     try:
         data = request.get_json()
     except Exception:
@@ -203,10 +201,10 @@ def update_author_patch(author_id):
     if not data or not isinstance(data, dict):
         return create_error_response("Request body must be a non-empty JSON object", 400)
 
-    current_author = deepcopy(authors[author_id])  # Faza 1: Snapshot bieżącego zasobu
+    current_author = deepcopy(authors[author_id])  # Phase 1: snapshot the current resource
 
     try:
-        # Faza 2: Walidacja i wykonanie
+        # Phase 2: validate and apply
         validation_errors = []
 
         updatable_fields = {
@@ -226,9 +224,9 @@ def update_author_patch(author_id):
                     validation_errors.append(f"Invalid value for field '{field}'")
 
         if validation_errors:
-            raise ValueError(", ".join(validation_errors))  # Rzuć, by wejść w except
+            raise ValueError(", ".join(validation_errors))  # Raise, to reach the except block
 
-        # Dodatkowa walidacja: name nie może być puste
+        # name must not be empty
         if 'name' not in current_author or not current_author.get('name'):
             raise ValueError("Field 'name' cannot be removed or empty")
 
@@ -236,16 +234,16 @@ def update_author_patch(author_id):
         current_author['etag'] = generate_etag(current_author)
         authors[author_id] = current_author
 
-        # Commit: Sukces
+        # Commit: success
         response = jsonify(current_author)
         response.headers['ETag'] = f'"{current_author["etag"]}"'
         return response, 200
         
     except ValueError as ve:
-        # Obsługa błędów walidacji (bez rollbacku, bo stan niezmieniony)
+        # Validation errors: no rollback needed, the state is unchanged
         return create_error_response("Validation error", 400, str(ve))
     except Exception as e:
-        # Faza 3: Rollback dla innych błędów
+        # Phase 3: roll back on any other error
         authors[author_id] = current_author
         return create_error_response(
             "Transaction failed",
@@ -255,17 +253,17 @@ def update_author_patch(author_id):
 
 @etag_precondition_check(resource_collection=authors, required=False)
 def delete_author(author_id):
-    """Obsługuje logikę dla DELETE /authors/{id} z opcjonalnym ETag – atomowo z kaskadowym usuwaniem książek."""
+    """DELETE /authors/{id}: optional ETag; atomic, deleting the author's books too."""
     if author_id not in authors:
         return create_error_response("Author not found", 404, f"Author {author_id} does not exist")
     
-    # Faza 1: Znajdź i snapshot dotknięte zasoby
-    current_author = deepcopy(authors[author_id])  # Snapshot autora
+    # Phase 1: find and snapshot the affected resources
+    current_author = deepcopy(authors[author_id])  # The author's snapshot
     
-    # Znajdź książki tego autora
+    # The author's books
     books_to_delete = {book_id: deepcopy(book) for book_id, book in books.items() if book['author_id'] == author_id}
     if not books_to_delete:
-        # Jeśli brak książek, po prostu usuń autora
+        # No books: just delete the author
         try:
             del authors[author_id]
             return '', 204
@@ -278,19 +276,19 @@ def delete_author(author_id):
             )
     
     try:
-        # Faza 2: Wykonanie atomowe
-        # Usuń książki
+        # Phase 2: apply atomically
+        # Delete the books
         for book_id in books_to_delete:
             del books[book_id]
         
-        # Usuń autora
+        # Delete the author
         del authors[author_id]
         
-        # Commit: Sukces (DELETE zwraca 204, bez body)
+        # Commit: success (DELETE returns 204, no body)
         return '', 204
         
     except Exception as e:
-        # Faza 3: Rollback – przywróć autora i książki
+        # Phase 3: roll back; restore the author and the books
         authors[author_id] = current_author
         for book_id, snapshot in books_to_delete.items():
             books[book_id] = snapshot

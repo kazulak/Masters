@@ -25,7 +25,7 @@ def create_app():
     # Register global hooks and error handlers
     @app.after_request
     def add_self_link_header(response):
-        """Dodaje nagłówek Link: rel="self" do każdej udanej odpowiedzi JSON."""
+        """Adds a Link: rel="self" header to every successful JSON response."""
         if response.status_code >= 200 and response.status_code < 300 and \
            response.mimetype == 'application/json':
             self_link = f'<{request.url}>; rel="self"'
