@@ -1,6 +1,6 @@
 # Linearizability
 
-> Part of [Safety-Oriented Programming](../) · lock-free stack and queue in Java, their linearization points, and what correctness means for a concurrent object
+> Part of [Safety-Oriented Programming](../) · lock-free stack and queue in Java, their linearization points, and a checker that decides whether a recorded history is linearizable
 
 ## Why it matters
 
@@ -11,6 +11,20 @@ effect instantly, at some moment between its call and its return. That is linear
 a lock with compare-and-set (CAS). The labs' non-blocking structures are the standard examples.
 
 ## Core ideas
+
+- **History.** An execution as seen from outside: each operation's invocation and response,
+  with times. Operation A *precedes* B if A responded before B was invoked; otherwise they are
+  concurrent. A history is **linearizable** if the operations can be put in one sequence that
+  (1) respects every precedes relation and (2) is a legal run of the sequential specification.
+  Concurrent operations may be ordered either way; that freedom is the whole definition.
+
+  Two alternative timings of the same two results:
+
+  ```
+  T0  |--enq(1)--|
+  T1                  |--deq() -> empty--|     not linearizable: enq(1) precedes deq
+  T1         |--deq() -> empty--|              linearizable: deq may go first
+  ```
 
 - **Linearization point.** For each operation, name one atomic step at which it takes effect.
   If every operation has such a point inside its call-return interval and the results agree with
@@ -26,6 +40,24 @@ a lock with compare-and-set (CAS). The labs' non-blocking structures are the sta
   so no thread ever waits for a stalled one.
 - **Broken variant.** `RacyStack` replaces the CAS with a read and a write. `volatile` makes each
   access atomic but not the pair; two pushes read the same head and one is lost.
+- **Locality.** A history is linearizable iff its restriction to each object is linearizable.
+  So you can verify a queue and a stack separately and compose them freely. Sequential
+  consistency lacks this property.
+- **Composition is not free.** Locality is about separate objects. Two linearizable operations
+  on the *same* object called one after another are not one atomic operation: `BrokenQueue`
+  implements `dequeue` as `peek` followed by `poll` on a correct queue, and two threads return
+  the same element.
+- **Progress.** *Blocking*: a stalled thread (preempted holding a lock) can stop all others.
+  *Lock-free*: some thread always completes in a finite number of steps; one thread can starve
+  if it keeps losing CAS races. *Wait-free*: every thread completes in a bounded number of its
+  own steps. Treiber and Michael–Scott are lock-free, not wait-free. Linearizability is a
+  safety property; these are liveness properties, and the two are independent.
+- **Checking.** Wing and Gong's algorithm searches for a linearization: pick any remaining
+  operation that no other remaining operation precedes, apply it to the sequential
+  specification, compare the result with the recorded one, recurse, backtrack on mismatch.
+  The search is exponential in the worst case (the problem is NP-complete), so it caches
+  (linearized set, state) pairs already explored (Lowe's refinement) and is used on short
+  histories. Testing this way finds bugs; it cannot prove their absence.
 
 ### ABA
 
@@ -53,12 +85,18 @@ remedy is then `AtomicStampedReference`, Java's tagged pointer.
 | `RacyStack.java` | broken stack: read-then-write instead of CAS |
 | `StressTest.java` | 4 threads, 200 000 put/take pairs each: no value lost or duplicated, FIFO per producer for queues |
 | `Throughput.java` | ops per microsecond, lock-based vs lock-free, 1 to N threads |
+| `History.java` | per-thread recording of operations with invocation and response times |
+| `SequentialSpec.java` | sequential specification of a FIFO queue |
+| `LinearizabilityChecker.java` | Wing and Gong backtracking search with a cache of explored states |
+| `BrokenQueue.java` | correct queue, broken `dequeue`: `peek` then `poll` |
+| `CheckerTest.java` | known-answer histories, 2000 recorded histories per queue, one counterexample from `BrokenQueue` |
 
 Requires a JDK (17 or newer). From this folder:
 
 ```bash
 javac -d build *.java
 java -ea -cp build StressTest
+java -ea -cp build CheckerTest
 java -cp build Throughput
 ```
 
@@ -80,6 +118,22 @@ threads back off and spin or park. What lock-freedom buys is **progress**: a thr
 in the middle of an operation cannot stop the others, whereas a thread descheduled while holding
 the lock stops everyone.
 
+`CheckerTest` prints the first non-linearizable history it records from `BrokenQueue`. One run:
+
+```
+BrokenQueue: a non-linearizable history (times in microseconds):
+  T2  [     0.0,    583.9]  enq(20)
+  T0  [    18.1,    487.6]  enq(0)
+  T1  [    27.4,    654.3]  enq(10)
+  T0  [   492.1,    893.8]  deq() -> 0
+  T2  [   585.5,    818.4]  deq() -> 0
+  T1  [   655.1,   1228.0]  deq() -> 0
+```
+
+Three dequeues return 0, enqueued once. No order of these six operations is a legal queue run,
+whatever their times. The timestamps matter in subtler counterexamples such as the
+`enq(1) returns, then deq() -> empty` case in the test.
+
 The numbers are not a rigorous benchmark: one measured run per point, no statistics, no control
 of JIT tiers, garbage collection, CPU frequency scaling or thread placement, and a workload
 (every thread on the same instance, no work between operations) that maximises contention. For
@@ -93,7 +147,11 @@ real measurements use JMH with forks, warm-up iterations and several workloads.
    Why is that order necessary in C, and why would the opposite order be harmless in Java?
 3. Replace `head.compareAndSet(h, node)` in `TreiberStack.push` with `head.set(node)` and run
    `StressTest`. Which check fails, and why?
-4. Make `TreiberStack` reuse popped nodes from a free list. Construct the interleaving in which
+4. A history contains `T0: enq(1)`, `T0: enq(2)`, and a `T1: deq() -> 2` that overlaps both.
+   Is it linearizable? Check your answer by adding it to `CheckerTest`.
+5. Write a `SequentialSpec` for a stack and check recorded histories of `TreiberStack` and
+   `RacyStack`.
+6. Make `TreiberStack` reuse popped nodes from a free list. Construct the interleaving in which
    ABA corrupts the stack, then fix it with `AtomicStampedReference`.
 
 <!-- connections:start -->
@@ -108,6 +166,8 @@ real measurements use JMH with forks, warm-up iterations and several workloads.
 ## Further reading
 
 - M. Herlihy, J. Wing, *Linearizability: A Correctness Condition for Concurrent Objects*, ACM TOPLAS, 1990
+- J. M. Wing, C. Gong, *Testing and Verifying Concurrent Objects*, JPDC, 1993
+- G. Lowe, *Testing for Linearizability*, Concurrency and Computation: Practice and Experience, 2017
 - R. K. Treiber, *Systems Programming: Coping With Parallelism*, IBM Research Report RJ 5118, 1986
 - M. M. Michael, M. L. Scott, *Simple, Fast, and Practical Non-Blocking and Blocking Concurrent Queue Algorithms*, PODC 1996, and *Nonblocking Algorithms and Preemption-Safe Locking on Multiprogrammed Shared Memory Multiprocessors*, JPDC 1998
 - M. M. Michael, *Hazard Pointers: Safe Memory Reclamation for Lock-Free Objects*, IEEE TPDS, 2004
