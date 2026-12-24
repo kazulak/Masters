@@ -34,7 +34,7 @@ Linked topics have a folder with notes or code.
 - [PSIEC 04 libpcap and libnet](../../semester-1/network-programming/04-libpcap-and-libnet/) → 02 Flow monitoring: per-packet capture; NetFlow and sFlow summarise traffic into flows
 - [KSCH 01 Virtualization](../cloud-systems-engineering/) → 03 Public cloud basics: hypervisors under the virtual machines of a public cloud
 - [ZSK 02 Software packaging](../../semester-1/systems-administration/) → 04 Configuration management: packages and repositories, installed by configuration management
-- [MBP 10 Actors and message passing](../../semester-1/secure-programming/) → 05 Autoscaling and self-healing: let-it-crash supervision, the idea behind restart policies
+- [MBP 10 Actors and message passing](../../semester-1/secure-programming/10-actors-and-message-passing/) → 05 Autoscaling and self-healing: let-it-crash supervision, the idea behind restart policies
 - [SWN 07 Failure detectors](../dependable-systems/) → 05 Autoscaling and self-healing: failure detection becomes health checks and self-healing
 - [KSCH 02 Containers](../cloud-systems-engineering/) → 08 Container orchestration: containers, then orchestrating them across a cluster
 - [SRDS 05 Cluster resource managers](../large-scale-distributed-systems/) → 08 Container orchestration: YARN and Mesos allocation; Kubernetes scheduling
