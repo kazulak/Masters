@@ -10,7 +10,7 @@ Writing concurrent and distributed programs that are correct by construction, an
 
 | # | Topic | Key ideas |
 |---|---|---|
-| 01 | Low-level synchronization | atomicity, conditional synchronization and barriers on modern hardware |
+| 01 | [Low-level synchronization](01-low-level-synchronization/) | atomicity, conditional synchronization and barriers on modern hardware |
 | 02 | [Monitors and read-write locks](02-monitors-and-read-write-locks/) | monitor invariants, wait/notify, fairness, starvation, double-checked locking |
 | 03 | [Dynamic data-race detection](03-dynamic-race-detection/) | the Eraser lockset algorithm and its refinements |
 | 04 | [Static analysis and model checking](04-static-analysis-and-model-checking/) | high-level data races, false positives and negatives, Java PathFinder |
