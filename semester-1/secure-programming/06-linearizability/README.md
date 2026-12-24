@@ -1,6 +1,6 @@
 # Linearizability
 
-> Part of [Safety-Oriented Programming](../) · lock-free stack and queue in Java, their linearization points, and a checker that decides whether a recorded history is linearizable
+> Part of [Safety-Oriented Programming](../) · lock-free stack, queue and list-based set in Java, their linearization points, and a checker that decides whether a recorded history is linearizable
 
 ## Why it matters
 
@@ -38,6 +38,15 @@ a lock with compare-and-set (CAS). The labs' non-blocking structures are the sta
   CASes: link the node after the last one (the linearization point), then swing `tail`. Between
   the two, `tail` lags; any thread that notices finishes the other thread's work (**helping**),
   so no thread ever waits for a stalled one.
+- **Harris list-based set.** A sorted linked list; `add` CASes the new node in after its
+  predecessor. A naive `remove` unlinks the victim with one CAS on the predecessor, but a
+  concurrent `add` may at that moment CAS a new node onto the victim's `next`, and the new node
+  disappears with the victim (`NaiveListSet`). Harris splits removal in two: first **mark** the
+  victim's own `next` pointer (logical deletion, the linearization point), then unlink it
+  (physical deletion), done by the remover or by any traversal that meets the marked node. A
+  marked pointer fails every CAS, so nothing can be inserted after a dying node. Java's
+  `AtomicMarkableReference` packs the reference and the mark into one CAS-able value.
+  `contains` only reads, never retries, and is wait-free.
 - **Broken variant.** `RacyStack` replaces the CAS with a read and a write. `volatile` makes each
   access atomic but not the pair; two pushes read the same head and one is lost.
 - **Locality.** A history is linearizable iff its restriction to each object is linearizable.
@@ -86,9 +95,12 @@ remedy is then `AtomicStampedReference`, Java's tagged pointer.
 | `StressTest.java` | 4 threads, 200 000 put/take pairs each: no value lost or duplicated, FIFO per producer for queues |
 | `Throughput.java` | ops per microsecond, lock-based vs lock-free, 1 to N threads |
 | `History.java` | per-thread recording of operations with invocation and response times |
-| `SequentialSpec.java` | sequential specification of a FIFO queue |
+| `SequentialSpec.java` | sequential specifications of a FIFO queue and of a set |
 | `LinearizabilityChecker.java` | Wing and Gong backtracking search with a cache of explored states |
 | `BrokenQueue.java` | correct queue, broken `dequeue`: `peek` then `poll` |
+| `HarrisListSet.java` | lock-free sorted set with logical deletion via `AtomicMarkableReference` |
+| `NaiveListSet.java` | broken set: unlink with one CAS, no mark, loses concurrent inserts |
+| `ListSetTest.java` | single-writer-per-key stress test with known answers, and 1000 checked histories of `HarrisListSet` |
 | `CheckerTest.java` | known-answer histories, 2000 recorded histories per queue, one counterexample from `BrokenQueue` |
 
 Requires a JDK (17 or newer). From this folder:
@@ -97,6 +109,7 @@ Requires a JDK (17 or newer). From this folder:
 javac -d build *.java
 java -ea -cp build StressTest
 java -ea -cp build CheckerTest
+java -ea -cp build ListSetTest
 java -cp build Throughput
 ```
 
@@ -151,7 +164,9 @@ real measurements use JMH with forks, warm-up iterations and several workloads.
    Is it linearizable? Check your answer by adding it to `CheckerTest`.
 5. Write a `SequentialSpec` for a stack and check recorded histories of `TreiberStack` and
    `RacyStack`.
-6. Make `TreiberStack` reuse popped nodes from a free list. Construct the interleaving in which
+6. In `NaiveListSet`, write the interleaving of `remove(10)` and `add(15)` on the list
+   5 -> 10 -> 20 that loses 15. Which CAS in `HarrisListSet` fails in the same interleaving?
+7. Make `TreiberStack` reuse popped nodes from a free list. Construct the interleaving in which
    ABA corrupts the stack, then fix it with `AtomicStampedReference`.
 
 <!-- connections:start -->
@@ -170,5 +185,7 @@ real measurements use JMH with forks, warm-up iterations and several workloads.
 - G. Lowe, *Testing for Linearizability*, Concurrency and Computation: Practice and Experience, 2017
 - R. K. Treiber, *Systems Programming: Coping With Parallelism*, IBM Research Report RJ 5118, 1986
 - M. M. Michael, M. L. Scott, *Simple, Fast, and Practical Non-Blocking and Blocking Concurrent Queue Algorithms*, PODC 1996, and *Nonblocking Algorithms and Preemption-Safe Locking on Multiprogrammed Shared Memory Multiprocessors*, JPDC 1998
+- T. L. Harris, *A Pragmatic Implementation of Non-Blocking Linked-Lists*, DISC 2001
+- M. M. Michael, *High Performance Dynamic Lock-Free Hash Tables and List-Based Sets*, SPAA 2002
 - M. M. Michael, *Hazard Pointers: Safe Memory Reclamation for Lock-Free Objects*, IEEE TPDS, 2004
-- M. Herlihy, N. Shavit, *The Art of Multiprocessor Programming*, chapters 3, 10 and 11
+- M. Herlihy, N. Shavit, *The Art of Multiprocessor Programming*, chapters 3, 9, 10 and 11
