@@ -43,6 +43,69 @@ def philosophers(n=3, ordered=False):
     return check(threads, {"meals": 0}, final=lambda v: v["meals"] == n)
 
 
+# Peterson's mutual exclusion for two threads. Every shared read or write is its own step.
+
+def peterson(s, me, broken=False):
+    other = 1 - me
+    if broken:  # announcing turn before raising the flag lets both threads in
+        s["turn"] = other
+        yield
+        s["flag"][me] = True
+        yield
+    else:
+        s["flag"][me] = True
+        yield
+        s["turn"] = other
+        yield
+    while s["flag"][other]:  # wait while the other wants in and it is its turn
+        yield
+        if s["turn"] != other:
+            break
+        yield
+    s["in_cs"] += 1
+    yield
+    assert s["in_cs"] == 1, "both threads in the critical section"
+    s["in_cs"] -= 1
+    yield
+    s["flag"][me] = False
+
+
+def mutual_exclusion(broken=False):
+    threads = [partial(peterson, me=i, broken=broken) for i in (0, 1)]
+    return check(threads, {"flag": [False, False], "turn": 0, "in_cs": 0})
+
+
+# High-level data race (Artho, Havelund, Biere): every access to x and y holds lock m, so a
+# lockset detector such as Eraser reports nothing, yet the pair is not updated atomically.
+
+def move_split(s, v):
+    yield lock("m")
+    s["x"] = v
+    s.unlock("m")
+    yield
+    yield lock("m")
+    s["y"] = v
+    s.unlock("m")
+
+
+def move_atomic(s, v):
+    yield lock("m")
+    s["x"] = v
+    s["y"] = v
+    s.unlock("m")
+
+
+def read_point(s):
+    yield lock("m")
+    x, y = s["x"], s["y"]
+    s.unlock("m")
+    assert x == y, f"reader saw the half-moved point ({x}, {y})"
+
+
+def point(move):
+    return check([partial(move, v=1), read_point], {"x": 0, "y": 0})
+
+
 # A plain runtime error: the divisor can be zero in one interleaving only.
 
 def set_divisor(s):
@@ -69,6 +132,10 @@ if __name__ == "__main__":
         ("counter, locked", counter(locked_increment)),
         ("philosophers, left then right", philosophers()),
         ("philosophers, ordered forks", philosophers(ordered=True)),
+        ("Peterson, broken", mutual_exclusion(broken=True)),
+        ("Peterson", mutual_exclusion()),
+        ("point, two critical sections", point(move_split)),
+        ("point, one critical section", point(move_atomic)),
         ("division", check([set_divisor, divide], {"d": 1, "q": 0})),
     ]:
         print(f"== {title}\n{result}\n")

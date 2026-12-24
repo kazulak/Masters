@@ -1,6 +1,6 @@
 from checker import Run, check, lock
-from examples import (counter, divide, growth, locked_increment, philosophers, set_divisor,
-                      unsafe_increment)
+from examples import (counter, divide, growth, locked_increment, move_atomic, move_split,
+                      mutual_exclusion, philosophers, point, set_divisor, unsafe_increment)
 
 
 def test_lost_update_is_found():
@@ -26,6 +26,21 @@ def test_philosophers_deadlock_and_ordered_forks_do_not():
     assert result.verdict == "deadlock"
     assert result.message.count("waits for fork") == 3
     assert philosophers(n=3, ordered=True).verdict == "verified"
+
+
+def test_peterson():
+    # The spin loop makes the state graph cyclic: without the visited set this would not end.
+    assert mutual_exclusion().verdict == "verified"
+    broken = mutual_exclusion(broken=True)
+    assert broken.verdict == "assertion violation"
+    assert "both threads" in broken.message
+
+
+def test_high_level_data_race():
+    result = point(move_split)
+    assert result.verdict == "assertion violation"
+    assert "(1, 0)" in result.message
+    assert point(move_atomic).verdict == "verified"
 
 
 def test_runtime_error_is_reported():
