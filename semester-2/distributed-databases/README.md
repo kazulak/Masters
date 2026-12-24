@@ -33,7 +33,7 @@ Linked topics have a folder with notes or code.
 - [MBP 05 Transactional memory](../../semester-1/secure-programming/05-transactional-memory/) → 05 Distributed concurrency control: serializable transactions, first over memory, then across sites
 - [AROZ 04 Client-centric consistency](../../semester-1/distributed-algorithms/) → 08 Multi-master replication and conflicts: client-centric guarantees under multi-master replication
 - [AROZ 05 CAP and PACELC](../../semester-1/distributed-algorithms/) → 08 Multi-master replication and conflicts: the CAP theorem, applied to asynchronous replication
-- [AROZ 06 Physical and logical clocks](../../semester-1/distributed-algorithms/) → 08 Multi-master replication and conflicts: vector clocks detect concurrent updates
+- [AROZ 06 Physical and logical clocks](../../semester-1/distributed-algorithms/06-physical-and-logical-clocks/) → 08 Multi-master replication and conflicts: vector clocks detect concurrent updates
 
 **Feeds into**
 

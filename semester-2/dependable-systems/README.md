@@ -32,7 +32,7 @@ Linked topics have a folder with notes or code.
 
 - [NPR 04 Remote procedure call](../../semester-1/distributed-processing-tools/04-remote-procedure-call/) → 01 Dependability concepts: RPC failure semantics (at-most-once, at-least-once) as failure models
 - [AROZ 03 Data-centric consistency (DSM)](../../semester-1/distributed-algorithms/) → 02 Checkpointing and rollback recovery: restoring the state of distributed shared memory
-- [AROZ 06 Physical and logical clocks](../../semester-1/distributed-algorithms/) → 02 Checkpointing and rollback recovery: logical time and consistent global states give recovery lines
+- [AROZ 06 Physical and logical clocks](../../semester-1/distributed-algorithms/06-physical-and-logical-clocks/) → 02 Checkpointing and rollback recovery: logical time and consistent global states give recovery lines
 - [ZSK 03 Backup and recovery](../../semester-1/systems-administration/) → 02 Checkpointing and rollback recovery: backup and restore in practice; rollback recovery is the theory
 - [AROZ 01 System models and architectures](../../semester-1/distributed-algorithms/) → 04 Consensus: synchrony assumptions decide whether consensus is solvable (FLP)
 - [RBD 06 Atomic commit: 2PC and 3PC](../distributed-databases/) → 04 Consensus: 2PC blocks when the coordinator fails; non-blocking commit is an agreement problem
