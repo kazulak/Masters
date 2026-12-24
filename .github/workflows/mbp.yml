@@ -58,3 +58,17 @@ jobs:
       - name: 05 transactional memory
         working-directory: semester-1/secure-programming/05-transactional-memory
         run: javac -d java/build java/*.java && java -cp java/build StmTests
+
+  haskell:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: haskell-actions/setup@v2
+        with:
+          ghc-version: "9.10"
+      - name: 05 transactional memory in Haskell
+        working-directory: semester-1/secure-programming/05-transactional-memory
+        run: |
+          mkdir -p haskell/build
+          ghc -O2 -threaded -outputdir haskell/build -o haskell/build/stm-demo haskell/Main.hs
+          haskell/build/stm-demo +RTS -N4
