@@ -180,6 +180,12 @@ jobs:
           make test CC=gcc
           make clean
           make test CC=clang
+      - name: 06 ABA in a C11 Treiber stack (gcc, clang, ThreadSanitizer)
+        working-directory: semester-1/secure-programming/06-linearizability/c
+        run: |
+          make test CC=gcc
+          make clean
+          make test tsan CC=clang
 
   python-free-threaded:
     runs-on: ubuntu-24.04
