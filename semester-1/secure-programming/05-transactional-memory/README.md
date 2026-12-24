@@ -89,6 +89,7 @@ broken one loses it (in practice in the first round, even pinned to one core).
 | `java/BoundedBuffer.java` | bounded buffer from two conditional critical regions |
 | `java/StmTests.java` | transfers keep the total, auditor snapshots, CCR buffer, composed move, broken commit detected |
 | `java/Bench.java` | throughput of transfers: STM against one coarse lock |
+| `haskell/Main.hs` | the same transfers and buffer with GHC's `Control.Concurrent.STM`, plus `orElse` |
 
 Java 21 or later, no build tool. From this folder:
 
@@ -131,6 +132,35 @@ integers and keeps hash maps per transaction). With 4 hot accounts its aborts gr
 commits and throughput falls. With 1024 accounts aborts stay rare and its throughput grows with
 threads, while the single lock gets slower as threads contend for it.
 
+### The same in Haskell: what language support adds
+
+`haskell/Main.hs` repeats the transfers, the bounded buffer and the composed move with GHC's STM.
+The algorithms are the same; the difference is what the compiler enforces:
+
+- A `TVar` can only be read or written in the `STM` monad, and `atomically :: STM a -> IO a` is the
+  only way to run one. Touching shared state outside a transaction is a type error, not a
+  convention (in Java, `TVar.get` checks at run time).
+- `IO` cannot appear inside `STM`, so a transaction can always be re-executed safely after an
+  abort. The Java version can only ask the programmer not to print or write files in `atomic`.
+- `retry` sleeps on exactly the `TVar`s the transaction read, without the wake-everyone shortcut.
+- `orElse` composes alternatives: ``take' a `orElse` take' b`` takes from whichever buffer has an
+  item, and blocks only if both are empty. `takeEither` is one line and needs no change to `take'`.
+
+GHC 9.x; the `stm` package ships with GHC. From this folder:
+
+```bash
+mkdir -p haskell/build
+ghc -O2 -threaded -outputdir haskell/build -o haskell/build/stm-demo haskell/Main.hs
+haskell/build/stm-demo +RTS -N4
+```
+
+```text
+PASS transfers keep the total: total=4000
+PASS CCR bounded buffer: consumed sum=37507500, expected=37507500
+PASS composed move and orElse: a kept 1, b delivered 1 then 2
+ALL PASSED
+```
+
 ## Check yourself
 
 1. Why must commit acquire the written orecs *before* validating the read set? Swap steps 1 and 2
@@ -139,7 +169,9 @@ threads, while the single lock gets slower as threads contend for it.
 3. Set `OREC_COUNT` to 1 and rerun the tests. Is the result still correct? What happens to the
    number of aborts, and why?
 4. In `BoundedBuffer.take`, why is it safe for the guard and the body to read `count` separately?
-5. Write a transaction that loops `while (x.get() != y.get())` where every committed state has
+5. In `Main.hs`, try to call `putStrLn` inside `transfer`. What does the compiler say, and which
+   Java bug does that rule out?
+6. Write a transaction that loops `while (x.get() != y.get())` where every committed state has
    `x == y`. Why can it hang here, and what would fix it?
 
 <!-- connections:start -->
