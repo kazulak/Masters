@@ -6,10 +6,12 @@ on:
     paths:
       - "semester-2/distributed-databases/**"
       - ".github/workflows/rbd.yml"
+      - "tools/fetch-pinned.sh"
   pull_request:
     paths:
       - "semester-2/distributed-databases/**"
       - ".github/workflows/rbd.yml"
+      - "tools/fetch-pinned.sh"
 
 permissions:
   contents: read
@@ -43,11 +45,14 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      # TLC from the official TLA+ release, checked against the SHA-256 GitHub publishes for the asset.
+      # TLC from the official TLA+ release, checked against a pinned SHA-256 (see tools/fetch-pinned.sh).
       - name: TLA+ tools 1.8.0
-        run: |
-          curl -fsSL -o "$RUNNER_TEMP/tla2tools.jar" https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
-          echo "9b36e67cd0e1200c7c9cb7cb33ee3b23ace9df55d15e90a9a939f04a5a771ea1  $RUNNER_TEMP/tla2tools.jar" | sha256sum -c - \
-            || { echo "::error::The download no longer matches its pinned SHA-256: upstream re-published the file. Check the release, then update the pin."; exit 1; }
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          sh tools/fetch-pinned.sh
+          https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
+          9b36e67cd0e1200c7c9cb7cb33ee3b23ace9df55d15e90a9a939f04a5a771ea1
+          "$RUNNER_TEMP/tla2tools.jar"
       - name: RBD 06 models give the expected verdicts
         run: TLA2TOOLS="$RUNNER_TEMP/tla2tools.jar" sh semester-2/distributed-databases/06-atomic-commit/tla/check.sh

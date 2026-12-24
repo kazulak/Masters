@@ -6,10 +6,12 @@ on:
     paths:
       - "semester-1/secure-programming/**"
       - ".github/workflows/mbp.yml"
+      - "tools/fetch-pinned.sh"
   pull_request:
     paths:
       - "semester-1/secure-programming/**"
       - ".github/workflows/mbp.yml"
+      - "tools/fetch-pinned.sh"
 
 permissions:
   contents: read
@@ -227,10 +229,13 @@ jobs:
       # OpenCilk publishes no checksums; this is the SHA-256 of the file as downloaded on 2026-12-24.
       - name: OpenCilk 3.0
         if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          curl -fsSL -o "$RUNNER_TEMP/opencilk.tar.gz" https://github.com/OpenCilk/opencilk-project/releases/download/opencilk/v3.0/opencilk-3.0.0-x86_64-linux-gnu-ubuntu-24.04.tar.gz
-          echo "38e16208a0d086f72858c2024474a0a69c519830d3d3268a80e1ef50d6116838  $RUNNER_TEMP/opencilk.tar.gz" | sha256sum -c - \
-            || { echo "::error::The download no longer matches its pinned SHA-256: upstream re-published the file. Check the release, then update the pin."; exit 1; }
+          sh tools/fetch-pinned.sh \
+            https://github.com/OpenCilk/opencilk-project/releases/download/opencilk/v3.0/opencilk-3.0.0-x86_64-linux-gnu-ubuntu-24.04.tar.gz \
+            38e16208a0d086f72858c2024474a0a69c519830d3d3268a80e1ef50d6116838 \
+            "$RUNNER_TEMP/opencilk.tar.gz"
           mkdir -p ~/opencilk
           tar xzf "$RUNNER_TEMP/opencilk.tar.gz" -C ~/opencilk --strip-components=1
           rm "$RUNNER_TEMP/opencilk.tar.gz"
