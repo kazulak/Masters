@@ -166,6 +166,12 @@ jobs:
           make test tsan tsan-broken CC=gcc
           make clean
           make test tsan tsan-broken CC=clang
+      - name: 03 races under ThreadSanitizer (gcc, clang)
+        working-directory: semester-1/secure-programming/03-dynamic-race-detection/c
+        run: |
+          make test CC=gcc
+          make clean
+          make test CC=clang
 
   python-free-threaded:
     runs-on: ubuntu-24.04
