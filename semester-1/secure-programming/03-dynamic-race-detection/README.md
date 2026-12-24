@@ -86,6 +86,9 @@ The paper's tool lets the programmer annotate known-benign cases instead of chan
 | `eraser.py` | the lockset detector; `states=` and `rw_locks=` switch the refinements on and off |
 | `happens_before.py` | a minimal vector-clock detector, to compare verdicts on the same trace |
 | `test_eraser.py` | hand-written traces for each case above, run under both detectors |
+| `tracer.py` | `TracedLock`, `TracedRWLock` and `Shared`: drop-in wrappers that record a trace from `threading` code |
+| `demo.py` | six small threaded programs, each checked by basic lockset, full Eraser and happens-before |
+| `test_tracer.py` | real threads run concurrently 20 times: the Eraser verdict is the same in every run |
 
 A trace is a list of `(thread, op, target)` tuples, with `op` one of `lock`, `rlock` (read mode),
 `unlock`, `read`, `write`, and `fork`/`join` (used only by happens-before).
@@ -94,6 +97,21 @@ A trace is a list of `(thread, op, target)` tuples, with `op` one of `lock`, `rl
 python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python -m pytest
+python demo.py
+```
+
+`demo.py` runs the threads one after another, so happens-before, which sees the order, finds nothing
+in any scenario, while Eraser, which checks the discipline, still reports the forgotten lock and the
+write under a read lock:
+
+```
+scenario                        basic lockset   Eraser          happens-before
+disciplined                     -               -               -
+forgotten lock                  counter         counter         -
+init, then read-only            config          -               -
+rw lock, writer in write mode   -               -               -
+rw lock, writer in read mode    -               table           -
+ownership via queue             job             job             -
 ```
 
 ## Check yourself
