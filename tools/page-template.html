@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core ideas · Distributed and cloud systems</title>
+<meta name="description" content="Thirteen ideas that recur across a master's programme in distributed and cloud systems, each with the classic mistake, runnable code and the primary source.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Same palette and type as the map, set for long reading. */
+:root{color-scheme:dark;--bg:#0b1433;--panel:#111c44;--rule:#26346b;--ink:#eef1fb;--mute:#a3aed6;--accent:#00a888}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Red Hat Text",system-ui,sans-serif}
+.layout{display:grid;grid-template-columns:minmax(0,240px) minmax(0,72ch);gap:clamp(20px,4vw,56px);justify-content:center;padding:clamp(20px,3vw,40px) max(4vw,16px) 64px}
+.toc{position:sticky;top:16px;align-self:start;font-size:14px;line-height:1.4}
+.toc p{margin:0 0 8px;color:var(--mute);font-weight:600}
+.toc ol{margin:0;padding:0;list-style:none}
+.toc li{margin:0 0 6px;color:var(--mute)}
+.toc a{color:var(--mute);text-decoration:none}
+.toc a:hover{color:var(--ink);text-decoration:underline}
+h1{font:800 clamp(32px,5vw,48px)/1.05 "Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 16px}
+h2{font:800 clamp(22px,3vw,28px)/1.2 "Red Hat Display",system-ui,sans-serif;letter-spacing:-.01em;margin:48px 0 10px;padding-top:20px;border-top:1px solid var(--rule)}
+p{margin:0 0 14px}
+ul{margin:0 0 14px;padding-left:1.2em}
+li{margin:0 0 8px}
+li::marker{color:var(--accent)}
+strong{font-weight:600}
+a{color:var(--ink);text-decoration-color:var(--accent);text-underline-offset:3px}
+code{font-size:.9em;background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:0 4px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.toc{position:static}}
+__NAV_CSS__
+</style>
+</head>
+<body>
+__NAV__
+<div class="layout">
+<nav class="toc" aria-label="Ideas"><p>The ideas</p><ol>__TOC__</ol></nav>
+<main>
+__BODY__
+</main>
+</div>
+</body>
+</html>

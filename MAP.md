@@ -748,4 +748,5 @@ The generated blocks, here and in the course and topic READMEs, come from [tools
 python -I tools/connections.py                  # rewrite the generated blocks
 python -I tools/connections.py --check          # report stale blocks and invalid links
 python -I tools/connections.py --html map.html  # interactive version of this map
+python -I tools/site.py _site                   # the website: map and core ideas (needs tools/requirements-site.txt)
 ```

@@ -7,6 +7,7 @@ Each technical course has a folder whose README lists its topics, based on the s
 A topic gets a numbered folder (`NN-<topic>/`) with a README and any code that goes with it.
 
 How the courses connect: [MAP.md](MAP.md). The ideas that matter most across courses: [CORE-IDEAS.md](CORE-IDEAS.md).
+Both as a website, with the interactive map: [kazulak.github.io/Masters](https://kazulak.github.io/Masters/).
 
 The thesis is in a separate repository: [masters-thesis](https://github.com/kazulak/masters-thesis).
 
@@ -73,7 +74,7 @@ Finding concurrency bugs: [MBP 03](semester-1/secure-programming/03-dynamic-race
 ```text
 MAP.md                 how the courses connect
 CORE-IDEAS.md          the ideas that recur across courses
-tools/                 edges.tsv (the links), connections.py (renders them), linkcheck.py
+tools/                 edges.tsv (the links), connections.py (renders them), site.py (the website), linkcheck.py
 semester-N/<course>/
 ├── README.md          course overview, topics, connections, resources
 └── NN-<topic>/
