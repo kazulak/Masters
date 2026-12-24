@@ -98,7 +98,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      # A fixed Rust release: each new stable can add clippy lints, which -D warnings turns into failures.
+      - uses: dtolnay/rust-toolchain@1.101.0
         with:
           components: clippy, rustfmt
       - name: 07 memory models in Rust
@@ -146,7 +147,7 @@ jobs:
       - uses: ocaml/setup-ocaml@v3
         with:
           ocaml-compiler: "5.3"
-      - run: opam install -y dune
+      - run: opam install -y dune.3.25.0
       - name: 11 safety through types in OCaml
         working-directory: semester-1/secure-programming/11-safety-through-types-ocaml
         run: |
@@ -228,7 +229,8 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           curl -fsSL -o "$RUNNER_TEMP/opencilk.tar.gz" https://github.com/OpenCilk/opencilk-project/releases/download/opencilk/v3.0/opencilk-3.0.0-x86_64-linux-gnu-ubuntu-24.04.tar.gz
-          echo "38e16208a0d086f72858c2024474a0a69c519830d3d3268a80e1ef50d6116838  $RUNNER_TEMP/opencilk.tar.gz" | sha256sum -c -
+          echo "38e16208a0d086f72858c2024474a0a69c519830d3d3268a80e1ef50d6116838  $RUNNER_TEMP/opencilk.tar.gz" | sha256sum -c - \
+            || { echo "::error::The download no longer matches its pinned SHA-256: upstream re-published the file. Check the release, then update the pin."; exit 1; }
           mkdir -p ~/opencilk
           tar xzf "$RUNNER_TEMP/opencilk.tar.gz" -C ~/opencilk --strip-components=1
           rm "$RUNNER_TEMP/opencilk.tar.gz"

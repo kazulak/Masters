@@ -1,2 +1,4 @@
 packages: .
 tests: True
+-- Resolve dependencies against Hackage as it was on this date, so new releases cannot change the build.
+index-state: 2026-12-24T21:00:00Z
