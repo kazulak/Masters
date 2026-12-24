@@ -35,7 +35,7 @@ Linked topics have a folder with notes or code.
 - [AROZ 06 Physical and logical clocks](../../semester-1/distributed-algorithms/06-physical-and-logical-clocks/) → 02 Checkpointing and rollback recovery: logical time and consistent global states give recovery lines
 - [ZSK 03 Backup and recovery](../../semester-1/systems-administration/) → 02 Checkpointing and rollback recovery: backup and restore in practice; rollback recovery is the theory
 - [AROZ 01 System models and architectures](../../semester-1/distributed-algorithms/) → [04 Consensus](04-consensus/): synchrony assumptions decide whether consensus is solvable (FLP)
-- [RBD 06 Atomic commit: 2PC and 3PC](../distributed-databases/) → [04 Consensus](04-consensus/): 2PC blocks when the coordinator fails; non-blocking commit is an agreement problem
+- [RBD 06 Atomic commit: 2PC and 3PC](../distributed-databases/06-atomic-commit/) → [04 Consensus](04-consensus/): 2PC blocks when the coordinator fails; non-blocking commit is an agreement problem
 - [AROZ 02 Broadcast and group communication](../../semester-1/distributed-algorithms/) → 06 Replication and group communication: reliable and total-order broadcast underpin group communication
 - [AROZ 08 Leader election](../../semester-1/distributed-algorithms/) → 06 Replication and group communication: an elected leader acts as the primary in passive replication
 - [RBD 07 Replication](../distributed-databases/) → 06 Replication and group communication: replicating data, then replicating processes
