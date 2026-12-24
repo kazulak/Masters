@@ -88,6 +88,11 @@ jobs:
           mkdir -p haskell/build
           ghc -O2 -threaded -outputdir haskell/build -o haskell/build/stm-demo haskell/Main.hs
           haskell/build/stm-demo +RTS -N4
+      - name: 09 CRDT laws with QuickCheck
+        working-directory: semester-1/secure-programming/09-crdts-and-eventual-consistency/haskell
+        run: |
+          cabal update
+          cabal test --test-show-details=direct
 
   rust:
     runs-on: ubuntu-24.04

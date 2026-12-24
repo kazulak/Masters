@@ -1,0 +1,28 @@
+cabal-version:      3.0
+name:               crdt-laws
+version:            0.1.0.0
+synopsis:           State-based CRDTs whose merge laws are QuickCheck properties
+build-type:         Simple
+tested-with:        GHC ==9.10.3
+
+common warnings
+  ghc-options:      -Wall
+  default-language: GHC2021
+
+library
+  import:           warnings
+  hs-source-dirs:   src
+  exposed-modules:  CRDT
+                    Naive
+  build-depends:    base >=4.20 && <4.21,
+                    containers >=0.6 && <0.8
+
+test-suite laws
+  import:           warnings
+  type:             exitcode-stdio-1.0
+  hs-source-dirs:   test
+  main-is:          Laws.hs
+  build-depends:    base,
+                    containers,
+                    crdt-laws,
+                    QuickCheck >=2.16 && <2.20
