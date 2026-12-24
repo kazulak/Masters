@@ -46,3 +46,15 @@ jobs:
             (cd "$dir" && "$RUNNER_TEMP/venv/bin/python" -m pytest -q)
             rm -r "$RUNNER_TEMP/venv"
           done
+
+  java:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: 05 transactional memory
+        working-directory: semester-1/secure-programming/05-transactional-memory
+        run: javac -d java/build java/*.java && java -cp java/build StmTests

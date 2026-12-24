@@ -70,7 +70,7 @@ make            # gprbuild; needs GNAT
 
 ## Connections
 
-- Shared with [MBP 05 Transactional memory](../../secure-programming/): Ada protected objects with barriers are conditional critical regions
+- Shared with [MBP 05 Transactional memory](../../secure-programming/05-transactional-memory/): Ada protected objects with barriers are conditional critical regions
 
 <!-- connections:end -->
 

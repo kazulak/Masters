@@ -30,7 +30,7 @@ Linked topics have a folder with notes or code.
 **Builds on**
 
 - [AROZ 10 Distributed deadlock detection](../../semester-1/distributed-algorithms/) → 05 Distributed concurrency control: deadlock detection models applied to distributed transactions
-- [MBP 05 Transactional memory](../../semester-1/secure-programming/) → 05 Distributed concurrency control: serializable transactions, first over memory, then across sites
+- [MBP 05 Transactional memory](../../semester-1/secure-programming/05-transactional-memory/) → 05 Distributed concurrency control: serializable transactions, first over memory, then across sites
 - [AROZ 04 Client-centric consistency](../../semester-1/distributed-algorithms/) → 08 Multi-master replication and conflicts: client-centric guarantees under multi-master replication
 - [AROZ 05 CAP and PACELC](../../semester-1/distributed-algorithms/) → 08 Multi-master replication and conflicts: the CAP theorem, applied to asynchronous replication
 - [AROZ 06 Physical and logical clocks](../../semester-1/distributed-algorithms/) → 08 Multi-master replication and conflicts: vector clocks detect concurrent updates
