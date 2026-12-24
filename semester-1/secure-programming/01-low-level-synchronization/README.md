@@ -81,6 +81,59 @@ threads may wait arbitrarily long). Ticket and MCS hand over on every release,
 a cache miss each time, and a FIFO lock stalls when its next owner is preempted. MCS pays off where
 the shared line is the bottleneck: many cores, several sockets, real work inside the lock.
 
+### Python 3.14: with and without the GIL
+
+| Path | What it is |
+|---|---|
+| `python/counter.py` | the same counter: `c.value += 1`, the same steps with a function call between load and store, and both under `threading.Lock`; prints which build runs (`sys._is_gil_enabled()`) |
+| `python/speedup.py` | a CPU-bound loop on 1 thread and split over 4 |
+| `python/test_counter.py` | deterministic tests: the locked counter is exact; `+=` compiles to a separate load and store; a forced interleaving loses an update, and the lock prevents it |
+
+```bash
+cd python
+pip install -r requirements.txt     # pytest
+python -m pytest -q                 # passes on both builds
+python counter.py                   # standard build
+python3.14t counter.py              # free-threaded build (PEP 703; supported since PEP 779)
+python speedup.py; python3.14t speedup.py
+```
+
+On the standard build a thread holds the global interpreter lock (GIL) while it runs bytecode.
+Another thread asks for it after the switch interval (5 ms), and the holder gives it up only where
+the interpreter checks for such requests, at function entry and loop back-edges, never between
+two arbitrary instructions. `c.value += 1` is `LOAD_ATTR`, `BINARY_OP`, `STORE_ATTR` with no check
+in between, so in practice no update is lost. It is still not atomic: put a call between the load
+and the store (`with_call`, or a property, or an `__iadd__` written in Python) and the switch lands
+inside the gap, and the thread later stores a value that is a whole switch interval old. The free-threaded build has
+no GIL; objects lock internally so the interpreter stays consistent, but a statement made of
+several steps is not one step, and `+=` loses updates readily. `threading.Lock` fixes all variants
+on both builds. The tests stay deterministic: the lost update is forced with events, and the locked
+counter runs with a 10 µs switch interval, so that removing the lock fails the test on the GIL
+build too.
+
+One run each on one machine (Windows 11, 16 logical cores; `python counter.py` and
+`python speedup.py` with python.org 3.14.0, and with the free-threaded 3.14.11 from the
+`python-freethreaded` package that python.org publishes on NuGet), 4 threads x 200000:
+
+| Build | `plain` lost | `with_call` lost | `locked` lost | CPU loop, 1 thread / 4 threads |
+|---|---|---|---|---|
+| GIL | 0 | 94587 | 0 | 0.58 s / 0.58 s (1.0x) |
+| free-threaded | 482395 | 492314 | 0 | 0.95 s / 0.26 s (3.7x) |
+
+The single-threaded loop is slower on the free-threaded build: what replaces the GIL (per-object
+locks, a different reference counting scheme) costs something on every operation.
+
+### What each layer hides
+
+In C the atomics, the memory orders and the place where waiters spin are all yours, and a mistake
+in any of them is a silent bug that only a tool such as TSan reliably finds. A monitor in Java or
+C# ([02 Monitors and read-write locks](../02-monitors-and-read-write-locks/)) hides all three:
+`synchronized` or `lock` gives mutual exclusion with acquire/release semantics and a waiting queue
+in the runtime, so what is left to get right is the invariant and the wake-up condition. Python
+with the GIL hides even the need for a lock most of the time, which is the trap: the code that
+seemed correct starts losing updates on the free-threaded build, or after a refactoring adds a
+call in the middle. In every language the lost update is the same load-add-store interleaving.
+
 ## Check yourself
 
 1. The barrier test alternates between two rows of slots. Use one row only and find the
@@ -93,6 +146,10 @@ the shared line is the bottleneck: many cores, several sockets, real work inside
    acquisitions each one got, for TAS and for ticket. Which lock is fair, and what does it cost?
 5. Add exponential backoff to `ttas_acquire` (spin a random number of `cpu_relax` up to a limit
    that doubles after each failed exchange). How does the 8-thread column change?
+6. Why does `plain` in `python/counter.py` lose nothing on the GIL build while `with_call` does?
+   Turn `value` into a `property` and predict the result before running it.
+7. The free-threaded build keeps a `dict` or `list` consistent under concurrent use. Why does that
+   not make `c.value += 1` safe?
 
 ## Further reading
 
@@ -103,4 +160,6 @@ the shared line is the bottleneck: many cores, several sockets, real work inside
 - M. Herlihy, N. Shavit, *The Art of Multiprocessor Programming*, chapters 7 (spin locks) and 17
   (barriers)
 - H.-J. Boehm, S. V. Adve, *Foundations of the C++ Concurrency Memory Model*, PLDI 2008
+- [PEP 703: Making the Global Interpreter Lock Optional in CPython](https://peps.python.org/pep-0703/)
+  and [PEP 779: Criteria for supported status for free-threaded Python](https://peps.python.org/pep-0779/)
 - [cppreference: `memory_order`](https://en.cppreference.com/w/c/atomic/memory_order)

@@ -166,3 +166,18 @@ jobs:
           make test tsan tsan-broken CC=gcc
           make clean
           make test tsan tsan-broken CC=clang
+
+  python-free-threaded:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      # The same tests on the free-threaded build (PEP 703), where the GIL no longer hides lost updates.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14t"
+      - name: 01 counters without the GIL
+        working-directory: semester-1/secure-programming/01-low-level-synchronization/python
+        run: |
+          python -c "import sys; assert not sys._is_gil_enabled(), 'GIL is enabled'"
+          python -m pip install -q -r requirements.txt
+          python -m pytest -q
