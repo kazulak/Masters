@@ -110,6 +110,12 @@ jobs:
           RUSTFLAGS="--cfg loom" cargo clippy --locked --all-targets -- -D warnings
           cargo test --locked
           RUSTFLAGS="--cfg loom" cargo test --locked --release
+      - name: 06 Treiber stack with epoch-based reclamation
+        working-directory: semester-1/secure-programming/06-linearizability/rust
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --release --all-targets -- -D warnings
+          cargo test --locked --release
 
   go:
     runs-on: ubuntu-24.04

@@ -210,6 +210,36 @@ reports no race in either variant: every shared access is atomic, and ABA is a l
 a data race. If TSan aborts with "unexpected memory mapping", the kernel's
 `vm.mmap_rnd_bits` is above 28: lower it, or run `setarch $(uname -m) -R make tsan`.
 
+### Freeing nodes safely: a Rust Treiber stack with epochs
+
+`rust/src/lib.rs` is a Treiber stack that does free popped nodes, using `crossbeam-epoch`. Each
+operation pins the thread (a `Guard`); a pop that unlinks a node hands it to `defer_destroy`,
+and the library frees it only after every thread pinned at that moment has unpinned. A thread
+that read `head` can therefore always read `head.next`, and the node's memory cannot return in a
+new push while that thread might still compare against it, so ABA cannot happen either.
+
+The implementation has two `unsafe` blocks: dereferencing the loaded `head`, and moving the value
+out of the unlinked node and retiring it. The borrow checker proves less than it seems here: it
+ties every loaded pointer to the guard's lifetime, so no reference escapes the pinned region,
+but it does not know that only the thread whose CAS succeeded may read the value and retire the
+node, nor whether the memory orderings are right. Those arguments are in the `SAFETY` comments.
+The safe API outside (`push`, `pop`, `Drop`) is what the library's guarantee buys.
+
+Tests: a sequential run against a `Vec`, 4 threads pushing 400,000 distinct values and popping
+concurrently (each value must come out exactly once), and a check that every value still inside
+is dropped exactly once with the stack. From `rust/`:
+
+```bash
+cargo test --release
+```
+
+**Three languages, one problem.** In Java the garbage collector is the reclamation scheme: a
+node is not freed or reused while any thread holds a reference, so CAS on references has no ABA
+(unless you pool nodes yourself). In C you own the problem: tags (or indices with counters) for
+ABA, and hazard pointers or epochs if nodes are ever freed. In Rust the unsafe part is the same
+as in C, but it sits inside a library (`crossbeam-epoch`) that provides the guarantee, and the
+type system keeps users of the stack on the safe side of it.
+
 ## Check yourself
 
 1. In `TreiberStack.pop`, why is the linearization point of an empty pop the read of `head`
