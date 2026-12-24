@@ -6,7 +6,7 @@ Notes and code for the MSc in Computer Science (*magister inżynier*), specialis
 Each technical course has a folder whose README lists its topics, based on the syllabus.
 A topic gets a numbered folder (`NN-<topic>/`) with a README and any code that goes with it.
 
-How the courses connect: [MAP.md](MAP.md).
+How the courses connect: [MAP.md](MAP.md). The ideas that matter most across courses: [CORE-IDEAS.md](CORE-IDEAS.md).
 
 The thesis is in a separate repository: [masters-thesis](https://github.com/kazulak/masters-thesis).
 
@@ -72,6 +72,7 @@ Finding concurrency bugs: [MBP 03](semester-1/secure-programming/03-dynamic-race
 
 ```text
 MAP.md                 how the courses connect
+CORE-IDEAS.md          the ideas that recur across courses
 tools/                 edges.tsv (the links), connections.py (renders them), linkcheck.py
 semester-N/<course>/
 ├── README.md          course overview, topics, connections, resources

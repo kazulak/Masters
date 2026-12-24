@@ -42,36 +42,10 @@ tool or paper appears on two cards. Examples are Cassandra in RBD and SRDS, DRBD
 In the links below, an arrow means the target uses an idea from the source. It does not mean the source must come first:
 the courses of one semester run at the same time. ↔ marks one idea taught from two sides.
 
-## Recurring ideas
+## Core ideas
 
-A few ideas come back in several courses, each time at a larger scale. Following one of them is a quick way to see
-why the courses belong to one programme.
-
-- **Happens-before.** Lamport's relation and vector clocks ([AROZ 06](semester-1/distributed-algorithms/06-physical-and-logical-clocks/)) order
-  memory accesses in race detectors: ThreadSanitizer keeps a vector clock per thread ([MBP 03](semester-1/secure-programming/03-dynamic-race-detection/)).
-  The Java memory model defines what a read may see by the same relation ([MBP 07](semester-1/secure-programming/07-memory-models/)).
-  Vector clocks then detect concurrent updates in replicated stores ([RBD 08](semester-2/distributed-databases/), [SRDS 02](semester-2/large-scale-distributed-systems/)), and a trace
-  follows one request through services by its causal history ([PSR 05](semester-3/distributed-systems-design/)).
-- **Mutual exclusion at every scale.** A spinlock on one machine ([MBP 01](semester-1/secure-programming/01-low-level-synchronization/)), a monitor
-  ([NPR 01](semester-1/distributed-processing-tools/01-posix-threads-and-monitors/), [MBP 02](semester-1/secure-programming/02-monitors-and-read-write-locks/)), a monitor across
-  processes ([NPR 07](semester-1/distributed-processing-tools/07-distributed-monitor/)), message-passing algorithms
-  ([AROZ 07](semester-1/distributed-algorithms/07-distributed-mutual-exclusion/)), distributed locking of data ([RBD 05](semester-2/distributed-databases/)). Tickets recur:
-  the ticket lock and Lamport's bakery in shared memory, Ricart-Agrawala's timestamps over messages.
-- **Agreement at every scale.** Compare-and-swap is consensus among threads ([MBP 06](semester-1/secure-programming/06-linearizability/)),
-  Paxos is consensus among processes that may crash ([SWN 04](semester-2/dependable-systems/04-consensus/)), and atomic commit is agreement on one
-  bit where every participant has a veto ([RBD 06](semester-2/distributed-databases/06-atomic-commit/)). etcd runs Raft under Kubernetes
-  ([ZSR 08](semester-2/distributed-systems-management/)). Byzantine agreement ([SWN 05](semester-2/dependable-systems/)) is the problem a blockchain solves with open membership ([SRDS 10](semester-2/large-scale-distributed-systems/)).
-- **A log you can replay.** Checkpoints and message logs recover a crashed process ([SWN 02, SWN 03](semester-2/dependable-systems/)),
-  Kafka-style logs keep a stream of events durable and replayable ([SRDS 06](semester-2/large-scale-distributed-systems/)), and Spark replays lineage instead of
-  logging the data ([SRDS 04](semester-2/large-scale-distributed-systems/)).
-- **Giving up order to stay fast or available.** Hardware relaxes sequential consistency ([MBP 07](semester-1/secure-programming/07-memory-models/)),
-  replicas relax it under partitions ([AROZ 03, AROZ 05](semester-1/distributed-algorithms/)), and CRDTs make the weaker result converge by
-  construction ([MBP 09](semester-1/secure-programming/09-crdts-and-eventual-consistency/), [SRDS 02](semester-2/large-scale-distributed-systems/)).
-- **One run, or every run.** A race detector checks the run it sees ([MBP 03](semester-1/secure-programming/03-dynamic-race-detection/)), a model
-  checker explores every interleaving of a bounded model ([MBP 04](semester-1/secure-programming/04-static-analysis-and-model-checking/)), and the
-  same idea checks protocols: TLC on Paxos and 2PC ([SWN 04](semester-2/dependable-systems/04-consensus/), [RBD 06](semester-2/distributed-databases/06-atomic-commit/)).
-  Property-based tests sit in between: many random runs, shrunk to the smallest failing one
-  ([MBP 09](semester-1/secure-programming/09-crdts-and-eventual-consistency/)).
+The ideas that recur across courses, each time at a larger scale, are explained in [CORE-IDEAS.md](CORE-IDEAS.md),
+with the classic mistake, code to run and the primary source for each.
 
 ## Hubs
 
