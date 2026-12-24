@@ -42,11 +42,42 @@ tool or paper appears on two cards. Examples are Cassandra in RBD and SRDS, DRBD
 In the links below, an arrow means the target uses an idea from the source. It does not mean the source must come first:
 the courses of one semester run at the same time. ↔ marks one idea taught from two sides.
 
+## Recurring ideas
+
+A few ideas come back in several courses, each time at a larger scale. Following one of them is a quick way to see
+why the courses belong to one programme.
+
+- **Happens-before.** Lamport's relation and vector clocks ([AROZ 06](semester-1/distributed-algorithms/06-physical-and-logical-clocks/)) order
+  memory accesses in race detectors: ThreadSanitizer keeps a vector clock per thread ([MBP 03](semester-1/secure-programming/03-dynamic-race-detection/)).
+  The Java memory model defines what a read may see by the same relation ([MBP 07](semester-1/secure-programming/07-memory-models/)).
+  Vector clocks then detect concurrent updates in replicated stores ([RBD 08](semester-2/distributed-databases/), [SRDS 02](semester-2/large-scale-distributed-systems/)), and a trace
+  follows one request through services by its causal history ([PSR 05](semester-3/distributed-systems-design/)).
+- **Mutual exclusion at every scale.** A spinlock on one machine ([MBP 01](semester-1/secure-programming/01-low-level-synchronization/)), a monitor
+  ([NPR 01](semester-1/distributed-processing-tools/01-posix-threads-and-monitors/), [MBP 02](semester-1/secure-programming/02-monitors-and-read-write-locks/)), a monitor across
+  processes ([NPR 07](semester-1/distributed-processing-tools/07-distributed-monitor/)), message-passing algorithms
+  ([AROZ 07](semester-1/distributed-algorithms/07-distributed-mutual-exclusion/)), distributed locking of data ([RBD 05](semester-2/distributed-databases/)). Tickets recur:
+  the ticket lock and Lamport's bakery in shared memory, Ricart-Agrawala's timestamps over messages.
+- **Agreement at every scale.** Compare-and-swap is consensus among threads ([MBP 06](semester-1/secure-programming/06-linearizability/)),
+  Paxos is consensus among processes that may crash ([SWN 04](semester-2/dependable-systems/04-consensus/)), and atomic commit is agreement on one
+  bit where every participant has a veto ([RBD 06](semester-2/distributed-databases/06-atomic-commit/)). etcd runs Raft under Kubernetes
+  ([ZSR 08](semester-2/distributed-systems-management/)). Byzantine agreement ([SWN 05](semester-2/dependable-systems/)) is the problem a blockchain solves with open membership ([SRDS 10](semester-2/large-scale-distributed-systems/)).
+- **A log you can replay.** Checkpoints and message logs recover a crashed process ([SWN 02, SWN 03](semester-2/dependable-systems/)),
+  Kafka-style logs keep a stream of events durable and replayable ([SRDS 06](semester-2/large-scale-distributed-systems/)), and Spark replays lineage instead of
+  logging the data ([SRDS 04](semester-2/large-scale-distributed-systems/)).
+- **Giving up order to stay fast or available.** Hardware relaxes sequential consistency ([MBP 07](semester-1/secure-programming/07-memory-models/)),
+  replicas relax it under partitions ([AROZ 03, AROZ 05](semester-1/distributed-algorithms/)), and CRDTs make the weaker result converge by
+  construction ([MBP 09](semester-1/secure-programming/09-crdts-and-eventual-consistency/), [SRDS 02](semester-2/large-scale-distributed-systems/)).
+- **One run, or every run.** A race detector checks the run it sees ([MBP 03](semester-1/secure-programming/03-dynamic-race-detection/)), a model
+  checker explores every interleaving of a bounded model ([MBP 04](semester-1/secure-programming/04-static-analysis-and-model-checking/)), and the
+  same idea checks protocols: TLC on Paxos and 2PC ([SWN 04](semester-2/dependable-systems/04-consensus/), [RBD 06](semester-2/distributed-databases/06-atomic-commit/)).
+  Property-based tests sit in between: many random runs, shrunk to the smallest failing one
+  ([MBP 09](semester-1/secure-programming/09-crdts-and-eventual-consistency/)).
+
 ## Hubs
 
-- AROZ feeds the most: 21 topic links into six courses. It draws on a single link from another course, IP multicast from PSIEC 10.
+- AROZ feeds the most: 22 topic links into six courses. It draws on a single link from another course, IP multicast from PSIEC 10.
 - PSR draws on the most: 18 topic links from nine courses.
-- ZSK and PSIEC draw on no other course in the programme. Between them they feed 19 links.
+- ZSK and PSIEC draw on no other course in the programme. Between them they feed 22 links.
 - Two chains have three or more links at every step. Infrastructure runs ZSK → KSCH → ZSR → PSR, and security runs PSIEC → BSR → ZBIT.
 
 <!-- map:hubs:start -->
@@ -54,20 +85,20 @@ the courses of one semester run at the same time. ↔ marks one idea taught from
 
 | Course | Sem. | Feeds into | Builds on | Shared | Courses fed | Courses drawn on |
 |---|---|---|---|---|---|---|
-| [AROZ Distributed Algorithms](semester-1/distributed-algorithms/) | 1 | 21 | 1 | 1 | 6 | 1 |
-| [BSR Distributed Systems Security](semester-1/distributed-systems-security/) | 1 | 6 | 9 | 2 | 1 | 4 |
-| [MBP Safety-Oriented Programming](semester-1/secure-programming/) | 1 | 5 | 3 | 3 | 4 | 1 |
-| [NPR Distributed Processing Tools](semester-1/distributed-processing-tools/) | 1 | 6 | 2 | 4 | 4 | 1 |
-| [PSIEC Network Programming](semester-1/network-programming/) | 1 | 10 | 0 | 1 | 4 | 0 |
-| [TI Internet Technologies for Distributed Processing](semester-1/internet-technologies/) | 1 | 4 | 4 | 1 | 2 | 2 |
-| [ZSK System Administration](semester-1/systems-administration/) | 1 | 9 | 0 | 0 | 6 | 0 |
-| [KSCH Construction of Cloud Computing Systems](semester-2/cloud-systems-engineering/) | 2 | 4 | 5 | 2 | 2 | 2 |
-| [RBD Distributed Databases](semester-2/distributed-databases/) | 2 | 5 | 5 | 1 | 3 | 2 |
-| [SRDS Large Scale Distributed Systems](semester-2/large-scale-distributed-systems/) | 2 | 3 | 12 | 1 | 3 | 6 |
-| [SWN High-Reliability Systems](semester-2/dependable-systems/) | 2 | 7 | 11 | 2 | 3 | 4 |
+| [AROZ Distributed Algorithms](semester-1/distributed-algorithms/) | 1 | 22 | 1 | 2 | 6 | 1 |
+| [BSR Distributed Systems Security](semester-1/distributed-systems-security/) | 1 | 7 | 10 | 2 | 1 | 4 |
+| [MBP Safety-Oriented Programming](semester-1/secure-programming/) | 1 | 5 | 4 | 6 | 4 | 1 |
+| [NPR Distributed Processing Tools](semester-1/distributed-processing-tools/) | 1 | 7 | 2 | 6 | 4 | 1 |
+| [PSIEC Network Programming](semester-1/network-programming/) | 1 | 12 | 0 | 2 | 6 | 0 |
+| [TI Internet Technologies for Distributed Processing](semester-1/internet-technologies/) | 1 | 4 | 5 | 2 | 2 | 2 |
+| [ZSK System Administration](semester-1/systems-administration/) | 1 | 10 | 0 | 0 | 6 | 0 |
+| [KSCH Construction of Cloud Computing Systems](semester-2/cloud-systems-engineering/) | 2 | 4 | 6 | 3 | 2 | 3 |
+| [RBD Distributed Databases](semester-2/distributed-databases/) | 2 | 5 | 5 | 2 | 3 | 2 |
+| [SRDS Large Scale Distributed Systems](semester-2/large-scale-distributed-systems/) | 2 | 3 | 13 | 1 | 3 | 6 |
+| [SWN High-Reliability Systems](semester-2/dependable-systems/) | 2 | 8 | 12 | 2 | 3 | 5 |
 | [ZSR Distributed Systems Management](semester-2/distributed-systems-management/) | 2 | 6 | 10 | 1 | 1 | 6 |
 | [PSR Distributed Systems Design](semester-3/distributed-systems-design/) | 3 | 0 | 18 | 1 | 0 | 9 |
-| [ZBIT IT Systems Security Management](semester-3/it-security-management/) | 3 | 0 | 6 | 2 | 0 | 1 |
+| [ZBIT IT Systems Security Management](semester-3/it-security-management/) | 3 | 0 | 7 | 2 | 0 | 1 |
 
 Counts are topic links; the last two columns count distinct courses.
 
@@ -97,7 +128,7 @@ flowchart TB
   ZSR("ZSR<br/>Distributed Systems Management")
   PSR(["PSR<br/>Distributed Systems Design"])
   ZBIT(["ZBIT<br/>IT Systems Security Management"])
-  AROZ ==>|3| MBP
+  AROZ ==>|5| MBP
   AROZ ==>|3| NPR
   AROZ ==>|4| RBD
   AROZ ==>|4| SRDS
@@ -105,28 +136,33 @@ flowchart TB
   AROZ -->|1| PSR
   BSR <-->|1| KSCH
   BSR <-->|1| ZSR
-  BSR ==>|6| ZBIT
+  BSR ==>|7| ZBIT
   MBP -->|1| BSR
-  MBP <==>|3| NPR
+  MBP <==>|4| NPR
+  MBP <-->|1| TI
   MBP -->|1| RBD
   MBP -->|2| SRDS
   MBP -->|1| ZSR
-  NPR -->|2| TI
+  NPR <-->|1| PSIEC
+  NPR ==>|3| TI
   NPR -->|1| SRDS
   NPR -->|1| SWN
   NPR -->|2| PSR
   PSIEC -->|1| AROZ
   PSIEC ==>|5| BSR
   PSIEC ==>|3| TI
+  PSIEC -->|1| KSCH
+  PSIEC -->|1| SWN
   PSIEC -->|2| ZSR
   TI -->|2| BSR
   TI -->|2| PSR
-  ZSK -->|1| BSR
+  ZSK -->|2| BSR
   ZSK ==>|4| KSCH
   ZSK -->|1| SRDS
   ZSK -->|1| SWN
   ZSK -->|1| ZSR
   ZSK -->|1| PSR
+  KSCH <-->|1| RBD
   KSCH <-->|1| SWN
   KSCH ==>|3| ZSR
   KSCH -->|1| PSR
@@ -136,7 +172,7 @@ flowchart TB
   SRDS -->|1| KSCH
   SRDS -->|1| ZSR
   SRDS -->|1| PSR
-  SWN -->|2| SRDS
+  SWN ==>|3| SRDS
   SWN -->|2| ZSR
   SWN ==>|3| PSR
   SWN <-->|1| ZBIT
@@ -179,6 +215,7 @@ flowchart LR
   end
   subgraph RBD["RBD · Distributed Databases"]
     RBD_02["02 Fragmentation"]
+    RBD_03["03 Data allocation"]
     RBD_04["04 Distributed query processing"]
     RBD_05["05 Distributed concurrency control"]
     RBD_08["08 Multi-master replication and conflicts"]
@@ -190,6 +227,9 @@ flowchart LR
     SRDS_04["04 Spark and RDDs"]
     SRDS_06["06 Distributed file systems and queues"]
     SRDS_07["07 Peer-to-peer systems and DHTs"]
+  end
+  subgraph SWN["SWN · High-Reliability Systems"]
+    SWN_03["03 Message logging"]
   end
   subgraph PSR["PSR · Distributed Systems Design"]
     PSR_04["04 Geo-distributed applications"]
@@ -211,6 +251,8 @@ flowchart LR
   RBD_08 --> PSR_04
   SRDS_07 --> KSCH_05
   ZSK_05 --> SRDS_06
+  RBD_03 <--> KSCH_05
+  SWN_03 --> SRDS_06
 ```
 
 | From | | To | What |
@@ -232,6 +274,8 @@ flowchart LR
 | [RBD 08 Multi-master replication and conflicts](semester-2/distributed-databases/) | → | [PSR 04 Geo-distributed applications](semester-3/distributed-systems-design/) | multi-master replication is what multi-region writes need |
 | [SRDS 07 Peer-to-peer systems and DHTs](semester-2/large-scale-distributed-systems/) | → | [KSCH 05 Scale-out storage](semester-2/cloud-systems-engineering/) | placement by hashing with no central directory, as in Ceph's CRUSH |
 | [ZSK 05 Distributed file systems](semester-1/systems-administration/) | → | [SRDS 06 Distributed file systems and queues](semester-2/large-scale-distributed-systems/) | GFS, the design that HDFS-style storage follows |
+| [RBD 03 Data allocation](semester-2/distributed-databases/) | ↔ | [KSCH 05 Scale-out storage](semester-2/cloud-systems-engineering/) | placing data on sites: an allocation heuristic in distributed databases, a placement function (CRUSH) in Ceph |
+| [SWN 03 Message logging](semester-2/dependable-systems/) | → | [SRDS 06 Distributed file systems and queues](semester-2/large-scale-distributed-systems/) | a durable log of messages, replayed to rebuild state, is the idea behind Kafka-style logs |
 
 <!-- map:thread:data:end -->
 
@@ -258,6 +302,9 @@ flowchart LR
   end
   subgraph NPR["NPR · Distributed Processing Tools"]
     NPR_04["04 Remote procedure call"]
+  end
+  subgraph PSIEC["PSIEC · Network Programming"]
+    PSIEC_07["07 SCTP"]
   end
   subgraph ZSK["ZSK · System Administration"]
     ZSK_03["03 Backup and recovery"]
@@ -315,6 +362,7 @@ flowchart LR
   SWN_10 --> PSR_02
   SWN_02 --> PSR_03
   ZSK_03 --> PSR_03
+  PSIEC_07 --> SWN_07
 ```
 
 | From | | To | What |
@@ -341,6 +389,7 @@ flowchart LR
 | [SWN 10 High-availability clusters](semester-2/dependable-systems/) | → | [PSR 02 High availability](semester-3/distributed-systems-design/) | HA clusters on premises; the same goals in a public cloud |
 | [SWN 02 Checkpointing and rollback recovery](semester-2/dependable-systems/) | → | [PSR 03 Disaster recovery](semester-3/distributed-systems-design/) | recovery lines and output commit; RPO and RTO in disaster recovery |
 | [ZSK 03 Backup and recovery](semester-1/systems-administration/) | → | [PSR 03 Disaster recovery](semester-3/distributed-systems-design/) | backup schemes, the basis of the backup-and-restore DR level |
+| [PSIEC 07 SCTP](semester-1/network-programming/07-sctp/) | → | [SWN 07 Failure detectors](semester-2/dependable-systems/) | SCTP heartbeats and RTO form a timeout-based failure detector, accurate only while delays stay bounded |
 
 <!-- map:thread:agreement:end -->
 
@@ -356,19 +405,24 @@ flowchart LR
   subgraph AROZ["AROZ · Distributed Algorithms"]
     AROZ_02["02 Broadcast and group communication"]
     AROZ_03["03 Data-centric consistency (DSM)"]
+    AROZ_06["06 Physical and logical clocks"]
     AROZ_07["07 Distributed mutual exclusion"]
   end
   subgraph MBP["MBP · Safety-Oriented Programming"]
+    MBP_01["01 Low-level synchronization"]
     MBP_02["02 Monitors and read-write locks"]
+    MBP_03["03 Dynamic data-race detection"]
     MBP_05["05 Transactional memory"]
     MBP_07["07 Memory models"]
     MBP_08["08 Fork-join parallelism"]
+    MBP_10["10 Actors and message passing"]
   end
   subgraph NPR["NPR · Distributed Processing Tools"]
     NPR_01["01 POSIX threads and monitors"]
     NPR_02["02 Java concurrency"]
     NPR_03["03 Data serialization"]
     NPR_04["04 Remote procedure call"]
+    NPR_05["05 Distributed objects"]
     NPR_07["07 Project: a distributed monitor"]
     NPR_08["08 Message-oriented middleware"]
     NPR_09["09 Tuple spaces"]
@@ -380,6 +434,7 @@ flowchart LR
     PSIEC_11["11 Application protocols with libcurl"]
   end
   subgraph TI["TI · Internet Technologies for Distributed Processing"]
+    TI_01["01 HTML5 web APIs"]
     TI_03["03 WebSocket"]
     TI_04["04 SOA, SOAP and WSDL"]
     TI_05["05 REST and resource-oriented design"]
@@ -413,6 +468,11 @@ flowchart LR
   TI_05 --> PSR_01
   NPR_08 --> PSR_06
   SRDS_06 --> PSR_06
+  NPR_01 <--> MBP_01
+  AROZ_07 <--> MBP_01
+  AROZ_06 --> MBP_03
+  TI_01 <--> MBP_10
+  NPR_05 --> TI_04
 ```
 
 | From | | To | What |
@@ -436,6 +496,11 @@ flowchart LR
 | [TI 05 REST and resource-oriented design](semester-1/internet-technologies/05-rest-and-resource-oriented-design/) | → | [PSR 01 Cloud architecture and microservices](semester-3/distributed-systems-design/) | resource-oriented REST APIs for microservices |
 | [NPR 08 Message-oriented middleware](semester-1/distributed-processing-tools/08-message-oriented-middleware/) | → | [PSR 06 Serverless architectures](semester-3/distributed-systems-design/) | queues and publish-subscribe drive event-driven functions |
 | [SRDS 06 Distributed file systems and queues](semester-2/large-scale-distributed-systems/) | → | [PSR 06 Serverless architectures](semester-3/distributed-systems-design/) | distributed queues for fan-out and fan-in |
+| [NPR 01 POSIX threads and monitors](semester-1/distributed-processing-tools/01-posix-threads-and-monitors/) | ↔ | [MBP 01 Low-level synchronization](semester-1/secure-programming/01-low-level-synchronization/) | pthread mutexes and barriers, and the atomic instructions and spinning underneath them |
+| [AROZ 07 Distributed mutual exclusion](semester-1/distributed-algorithms/07-distributed-mutual-exclusion/) | ↔ | [MBP 01 Low-level synchronization](semester-1/secure-programming/01-low-level-synchronization/) | mutual exclusion with tickets: Lamport's bakery and the ticket lock in shared memory, Ricart-Agrawala's timestamps over messages |
+| [AROZ 06 Physical and logical clocks](semester-1/distributed-algorithms/06-physical-and-logical-clocks/) | → | [MBP 03 Dynamic data-race detection](semester-1/secure-programming/03-dynamic-race-detection/) | Lamport's happens-before and vector clocks, reused to order memory accesses in race detectors such as ThreadSanitizer |
+| [TI 01 HTML5 web APIs](semester-1/internet-technologies/) | ↔ | [MBP 10 Actors and message passing](semester-1/secure-programming/10-actors-and-message-passing/) | Web Workers share nothing and communicate only by messages, as actors do |
+| [NPR 05 Distributed objects](semester-1/distributed-processing-tools/05-distributed-objects/) | → | [TI 04 SOA, SOAP and WSDL](semester-1/internet-technologies/) | remote objects (Java RMI), then services called over HTTP with SOAP |
 
 <!-- map:thread:concurrency:end -->
 
@@ -456,6 +521,9 @@ flowchart LR
     BSR_05["05 VPNs: IPsec and OpenVPN"]
     BSR_06["06 Firewalls, IDS and IPS"]
     BSR_07["07 DDoS protection"]
+  end
+  subgraph NPR["NPR · Distributed Processing Tools"]
+    NPR_06["06 ZeroMQ messaging patterns"]
   end
   subgraph PSIEC["PSIEC · Network Programming"]
     PSIEC_01["01 Sockets refresher"]
@@ -478,6 +546,7 @@ flowchart LR
   PSIEC_06 --> BSR_07
   PSIEC_04 --> ZSR_02
   PSIEC_12 --> ZSR_01
+  NPR_06 <--> PSIEC_10
 ```
 
 | From | | To | What |
@@ -490,6 +559,7 @@ flowchart LR
 | [PSIEC 06 Raw IP sockets](semester-1/network-programming/06-raw-ip-sockets/) | → | [BSR 07 DDoS protection](semester-1/distributed-systems-security/) | hand-crafted raw packets, the material of floods and spoofing |
 | [PSIEC 04 libpcap and libnet](semester-1/network-programming/04-libpcap-and-libnet/) | → | [ZSR 02 Flow monitoring](semester-2/distributed-systems-management/) | per-packet capture; NetFlow and sFlow summarise traffic into flows |
 | [PSIEC 12 SDN and OpenFlow](semester-1/network-programming/12-sdn-and-openflow/) | → | [ZSR 01 SNMP and network management](semester-2/distributed-systems-management/) | SDN controllers as a form of network management |
+| [NPR 06 ZeroMQ messaging patterns](semester-1/distributed-processing-tools/06-zeromq/) | ↔ | [PSIEC 10 Broadcast and multicast](semester-1/network-programming/10-broadcast-and-multicast/) | publish-subscribe, in ZeroMQ at the application layer and with IP multicast at the network layer |
 
 <!-- map:thread:network:end -->
 
@@ -504,6 +574,9 @@ One Linux machine, then a cluster, then a public cloud.
 flowchart LR
   subgraph AROZ["AROZ · Distributed Algorithms"]
     AROZ_09["09 Resource management and load balancing"]
+  end
+  subgraph PSIEC["PSIEC · Network Programming"]
+    PSIEC_02["02 Interface configuration"]
   end
   subgraph ZSK["ZSK · System Administration"]
     ZSK_01["01 Local file systems"]
@@ -555,6 +628,7 @@ flowchart LR
   ZSR_08 --> PSR_01
   ZSR_09 --> PSR_01
   ZSR_05 --> PSR_02
+  PSIEC_02 --> KSCH_02
 ```
 
 | From | | To | What |
@@ -576,6 +650,7 @@ flowchart LR
 | [ZSR 08 Container orchestration](semester-2/distributed-systems-management/) | → | [PSR 01 Cloud architecture and microservices](semester-3/distributed-systems-design/) | Kubernetes as the platform microservices run on |
 | [ZSR 09 Service mesh](semester-2/distributed-systems-management/) | → | [PSR 01 Cloud architecture and microservices](semester-3/distributed-systems-design/) | service mesh: managing traffic between microservices |
 | [ZSR 05 Autoscaling and self-healing](semester-2/distributed-systems-management/) | → | [PSR 02 High availability](semester-3/distributed-systems-design/) | autoscaling and self-healing as high-availability mechanisms |
+| [PSIEC 02 Interface configuration](semester-1/network-programming/02-interface-configuration/) | → | [KSCH 02 Containers](semester-2/cloud-systems-engineering/) | interfaces configured with ioctl and netlink; container runtimes create them (veth pairs) in each network namespace |
 
 <!-- map:thread:infra:end -->
 
@@ -607,6 +682,7 @@ flowchart LR
   end
   subgraph ZSK["ZSK · System Administration"]
     ZSK_04["04 LDAP directories"]
+    ZSK_06["06 Samba and Windows integration"]
   end
   subgraph KSCH["KSCH · Construction of Cloud Computing Systems"]
     KSCH_02["02 Containers"]
@@ -622,6 +698,7 @@ flowchart LR
   end
   subgraph ZBIT["ZBIT · IT Systems Security Management"]
     ZBIT_01["01 Standards and evaluation criteria"]
+    ZBIT_02["02 Threats and vulnerabilities"]
     ZBIT_03["03 Risk management"]
     ZBIT_04["04 Security policy"]
     ZBIT_05["05 Security audit"]
@@ -642,6 +719,8 @@ flowchart LR
   SWN_01 <--> ZBIT_03
   BSR_10 <--> ZSR_07
   ZBIT_05 <--> PSR_07
+  ZSK_06 --> BSR_04
+  BSR_09 --> ZBIT_02
 ```
 
 | From | | To | What |
@@ -660,6 +739,8 @@ flowchart LR
 | [SWN 01 Dependability concepts](semester-2/dependable-systems/) | ↔ | [ZBIT 03 Risk management](semester-3/it-security-management/) | one taxonomy: availability, integrity and confidentiality as dependability attributes |
 | [BSR 10 Security monitoring](semester-1/distributed-systems-security/) | ↔ | [ZSR 07 Log monitoring](semester-2/distributed-systems-management/) | central logs, for security monitoring and for operations |
 | [ZBIT 05 Security audit](semester-3/it-security-management/) | ↔ | [PSR 07 CI/CD and infrastructure as code](semester-3/distributed-systems-design/) | auditing changes to infrastructure |
+| [ZSK 06 Samba and Windows integration](semester-1/systems-administration/) | → | [BSR 04 Distributed authentication](semester-1/distributed-systems-security/) | a Samba domain controller is Kerberos and LDAP presented as Active Directory |
+| [BSR 09 Vulnerability assessment](semester-1/distributed-systems-security/) | → | [ZBIT 02 Threats and vulnerabilities](semester-3/it-security-management/) | weaknesses found by a vulnerability assessment feed the threat and vulnerability analysis of risk management |
 
 <!-- map:thread:security:end -->
 
@@ -678,8 +759,9 @@ Topics that appear on no card but connect two course topics.
 | eBPF | [PSIEC 03 Packet sockets](semester-1/network-programming/03-packet-sockets/) ↔ [BSR 06 Firewalls, IDS and IPS](semester-1/distributed-systems-security/), [ZSR 06 Monitoring and time series](semester-2/distributed-systems-management/) | the BPF filters on packet sockets grew into an in-kernel runtime for filtering and observability |
 | QUIC and HTTP/3 | [PSIEC 07 SCTP](semester-1/network-programming/07-sctp/) ↔ [TI 05 REST and resource-oriented design](semester-1/internet-technologies/05-rest-and-resource-oriented-design/) | several streams without head-of-line blocking, the problem SCTP addressed, now over UDP under HTTP |
 | Stream processing | [SRDS 06 Distributed file systems and queues](semester-2/large-scale-distributed-systems/), [SRDS 09 Big data architectures](semester-2/large-scale-distributed-systems/) ↔ [PSR 06 Serverless architectures](semester-3/distributed-systems-design/) | event time, windows and watermarks on top of distributed logs |
-| TLA+ | [MBP 04 Static analysis and model checking](semester-1/secure-programming/04-static-analysis-and-model-checking/) ↔ [AROZ 07 Distributed mutual exclusion](semester-1/distributed-algorithms/07-distributed-mutual-exclusion/), [SWN 04 Consensus](semester-2/dependable-systems/04-consensus/) | model checking applied to protocol specifications instead of code |
+| TLA+ | [MBP 04 Static analysis and model checking](semester-1/secure-programming/04-static-analysis-and-model-checking/) ↔ [AROZ 07 Distributed mutual exclusion](semester-1/distributed-algorithms/07-distributed-mutual-exclusion/), [SWN 04 Consensus](semester-2/dependable-systems/04-consensus/), [RBD 06 Atomic commit: 2PC and 3PC](semester-2/distributed-databases/06-atomic-commit/) | model checking applied to protocol specifications instead of code; SWN 04 and RBD 06 check Paxos and 2PC with TLC |
 | mTLS and zero trust | [BSR 04 Distributed authentication](semester-1/distributed-systems-security/) ↔ [ZSR 09 Service mesh](semester-2/distributed-systems-management/) | service identity and mutual authentication, enforced by the mesh |
+| Consensus number | [MBP 06 Linearizability](semester-1/secure-programming/06-linearizability/) ↔ [SWN 04 Consensus](semester-2/dependable-systems/04-consensus/) | Herlihy's wait-free hierarchy: compare-and-swap solves consensus for any number of threads, read-write registers cannot, the shared-memory side of FLP |
 
 <!-- map:adjacent:end -->
 

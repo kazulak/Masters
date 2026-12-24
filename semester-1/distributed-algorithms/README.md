@@ -47,6 +47,7 @@ Linked topics have a folder with notes or code.
 - 05 CAP and PACELC → [RBD 08 Multi-master replication and conflicts](../../semester-2/distributed-databases/): the CAP theorem, applied to asynchronous replication
 - 05 CAP and PACELC → [SRDS 03 Cassandra in practice](../../semester-2/large-scale-distributed-systems/): PACELC explains Cassandra's tunable consistency
 - 05 CAP and PACELC → [PSR 04 Geo-distributed applications](../../semester-3/distributed-systems-design/): the latency-consistency trade-off behind multi-region designs
+- [06 Physical and logical clocks](06-physical-and-logical-clocks/) → [MBP 03 Dynamic data-race detection](../secure-programming/03-dynamic-race-detection/): Lamport's happens-before and vector clocks, reused to order memory accesses in race detectors such as ThreadSanitizer
 - [06 Physical and logical clocks](06-physical-and-logical-clocks/) → [RBD 08 Multi-master replication and conflicts](../../semester-2/distributed-databases/): vector clocks detect concurrent updates
 - [06 Physical and logical clocks](06-physical-and-logical-clocks/) → [SRDS 02 NoSQL internals](../../semester-2/large-scale-distributed-systems/): vector clocks as Dynamo's data versioning
 - [06 Physical and logical clocks](06-physical-and-logical-clocks/) → [SWN 02 Checkpointing and rollback recovery](../../semester-2/dependable-systems/): logical time and consistent global states give recovery lines
@@ -59,6 +60,7 @@ Linked topics have a folder with notes or code.
 **Shared with**
 
 - 02 Broadcast and group communication ↔ [NPR 08 Message-oriented middleware](../distributed-processing-tools/08-message-oriented-middleware/): publish-subscribe, as a communication model and as middleware
+- [07 Distributed mutual exclusion](07-distributed-mutual-exclusion/) ↔ [MBP 01 Low-level synchronization](../secure-programming/01-low-level-synchronization/): mutual exclusion with tickets: Lamport's bakery and the ticket lock in shared memory, Ricart-Agrawala's timestamps over messages
 
 <!-- connections:end -->
 

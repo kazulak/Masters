@@ -28,6 +28,7 @@ Linked topics have a folder with notes or code.
 
 - [PSIEC 01 Sockets refresher](../network-programming/01-sockets-refresher/) → [03 WebSocket](03-websocket/): framing messages on a TCP byte stream, as WebSocket frames do
 - [NPR 03 Data serialization](../distributed-processing-tools/03-data-serialization/) → 04 SOA, SOAP and WSDL: describing data and interfaces: XDR and protobuf, then XML Schema and WSDL
+- [NPR 05 Distributed objects](../distributed-processing-tools/05-distributed-objects/) → 04 SOA, SOAP and WSDL: remote objects (Java RMI), then services called over HTTP with SOAP
 - [NPR 04 Remote procedure call](../distributed-processing-tools/04-remote-procedure-call/) → [05 REST and resource-oriented design](05-rest-and-resource-oriented-design/): idempotent, stateless RPC services; the same concerns in REST
 - [PSIEC 09 Concurrent server architectures](../network-programming/) → 06 Asynchronous servers in Python: select, poll and epoll sit under asyncio and Tornado event loops
 
@@ -40,6 +41,7 @@ Linked topics have a folder with notes or code.
 
 **Shared with**
 
+- 01 HTML5 web APIs ↔ [MBP 10 Actors and message passing](../secure-programming/10-actors-and-message-passing/): Web Workers share nothing and communicate only by messages, as actors do
 - [05 REST and resource-oriented design](05-rest-and-resource-oriented-design/) ↔ [PSIEC 11 Application protocols with libcurl](../network-programming/11-application-protocols-with-libcurl/): HTTP from a C client library and HTTP as an architectural style
 
 <!-- connections:end -->

@@ -35,6 +35,7 @@ Linked topics have a folder with notes or code.
 - 04 LDAP directories → [BSR 04 Distributed authentication](../distributed-systems-security/): LDAP and Active Directory, the directory behind Kerberos authentication
 - 05 Distributed file systems → [KSCH 05 Scale-out storage](../../semester-2/cloud-systems-engineering/): NFS and AFS semantics; Ceph and GlusterFS at cluster scale
 - 05 Distributed file systems → [SRDS 06 Distributed file systems and queues](../../semester-2/large-scale-distributed-systems/): GFS, the design that HDFS-style storage follows
+- 06 Samba and Windows integration → [BSR 04 Distributed authentication](../distributed-systems-security/): a Samba domain controller is Kerberos and LDAP presented as Active Directory
 
 <!-- connections:end -->
 

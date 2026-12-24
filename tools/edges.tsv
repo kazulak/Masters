@@ -24,6 +24,8 @@ RBD.09	SRDS.03	<->	data	topics	Cassandra, from the database side and from the sy
 RBD.08	PSR.04	->	data	topics	multi-master replication is what multi-region writes need
 SRDS.07	KSCH.05	->	data	topics	placement by hashing with no central directory, as in Ceph's CRUSH
 ZSK.05	SRDS.06	->	data	topics	GFS, the design that HDFS-style storage follows
+RBD.03	KSCH.05	<->	data	topics	placing data on sites: an allocation heuristic in distributed databases, a placement function (CRUSH) in Ceph
+SWN.03	SRDS.06	->	data	topics	a durable log of messages, replayed to rebuild state, is the idea behind Kafka-style logs
 
 # agreement: fault tolerance and recovery
 AROZ.01	SWN.04	->	agreement	topics	synchrony assumptions decide whether consensus is solvable (FLP)
@@ -48,6 +50,7 @@ SWN.06	PSR.02	->	agreement	topics	active and passive replication behind highly a
 SWN.10	PSR.02	->	agreement	topics	HA clusters on premises; the same goals in a public cloud
 SWN.02	PSR.03	->	agreement	topics	recovery lines and output commit; RPO and RTO in disaster recovery
 ZSK.03	PSR.03	->	agreement	topics	backup schemes, the basis of the backup-and-restore DR level
+PSIEC.07	SWN.07	->	agreement	topics	SCTP heartbeats and RTO form a timeout-based failure detector, accurate only while delays stay bounded
 
 # concurrency: programming models and communication
 NPR.01	MBP.02	<->	concurrency	topics	monitors, in C with POSIX threads and in C# and Java
@@ -69,6 +72,11 @@ TI.04	PSR.01	->	concurrency	topics	service-oriented architecture, the predecesso
 TI.05	PSR.01	->	concurrency	topics	resource-oriented REST APIs for microservices
 NPR.08	PSR.06	->	concurrency	topics	queues and publish-subscribe drive event-driven functions
 SRDS.06	PSR.06	->	concurrency	topics	distributed queues for fan-out and fan-in
+NPR.01	MBP.01	<->	concurrency	topics	pthread mutexes and barriers, and the atomic instructions and spinning underneath them
+AROZ.07	MBP.01	<->	concurrency	topics	mutual exclusion with tickets: Lamport's bakery and the ticket lock in shared memory, Ricart-Agrawala's timestamps over messages
+AROZ.06	MBP.03	->	concurrency	topics	Lamport's happens-before and vector clocks, reused to order memory accesses in race detectors such as ThreadSanitizer
+TI.01	MBP.10	<->	concurrency	topics	Web Workers share nothing and communicate only by messages, as actors do
+NPR.05	TI.04	->	concurrency	topics	remote objects (Java RMI), then services called over HTTP with SOAP
 
 # network: sockets under security and management
 PSIEC.10	AROZ.02	->	network	topics	IP multicast is the unreliable layer reliable broadcast builds on
@@ -79,6 +87,7 @@ PSIEC.05	BSR.05	->	network	topics	routing tables and PF_KEY key-management socke
 PSIEC.06	BSR.07	->	network	topics	hand-crafted raw packets, the material of floods and spoofing
 PSIEC.04	ZSR.02	->	network	topics	per-packet capture; NetFlow and sFlow summarise traffic into flows
 PSIEC.12	ZSR.01	->	network	topics	SDN controllers as a form of network management
+NPR.06	PSIEC.10	<->	network	topics	publish-subscribe, in ZeroMQ at the application layer and with IP multicast at the network layer
 
 # infra: one machine, a cluster, a public cloud
 ZSK.01	KSCH.02	->	infra	topics	union file systems and copy-on-write become container image layers
@@ -98,6 +107,7 @@ ZSR.07	PSR.05	->	infra	topics	centralised logs, one part of observability
 ZSR.08	PSR.01	->	infra	topics	Kubernetes as the platform microservices run on
 ZSR.09	PSR.01	->	infra	topics	service mesh: managing traffic between microservices
 ZSR.05	PSR.02	->	infra	topics	autoscaling and self-healing as high-availability mechanisms
+PSIEC.02	KSCH.02	->	infra	topics	interfaces configured with ioctl and netlink; container runtimes create them (veth pairs) in each network namespace
 
 # security: mechanisms, then management
 ZSK.04	BSR.04	->	security	topics	LDAP and Active Directory, the directory behind Kerberos authentication
@@ -114,3 +124,5 @@ BSR.10	ZBIT.07	->	security	card	security monitoring feeds incident response in a
 SWN.01	ZBIT.03	<->	security	topics	one taxonomy: availability, integrity and confidentiality as dependability attributes
 BSR.10	ZSR.07	<->	security	topics	central logs, for security monitoring and for operations
 ZBIT.05	PSR.07	<->	security	topics	auditing changes to infrastructure
+ZSK.06	BSR.04	->	security	topics	a Samba domain controller is Kerberos and LDAP presented as Active Directory
+BSR.09	ZBIT.02	->	security	topics	weaknesses found by a vulnerability assessment feed the threat and vulnerability analysis of risk management

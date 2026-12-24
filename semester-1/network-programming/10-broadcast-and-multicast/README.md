@@ -57,6 +57,7 @@ make test
 ## Connections
 
 - Feeds into [AROZ 02 Broadcast and group communication](../../distributed-algorithms/): IP multicast is the unreliable layer reliable broadcast builds on
+- Shared with [NPR 06 ZeroMQ messaging patterns](../../distributed-processing-tools/06-zeromq/): publish-subscribe, in ZeroMQ at the application layer and with IP multicast at the network layer
 
 <!-- connections:end -->
 

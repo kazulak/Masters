@@ -93,6 +93,7 @@ times, neither has priority, both reply, and both enter: the monitor counts a sa
 
 - Feeds into [NPR 07 Project: a distributed monitor](../../distributed-processing-tools/07-distributed-monitor/): distributed mutual exclusion, implemented in the distributed monitor
 - Feeds into [SWN 09 Token loss detection](../../../semester-2/dependable-systems/): token-based mutual exclusion, and detecting a lost token
+- Shared with [MBP 01 Low-level synchronization](../../secure-programming/01-low-level-synchronization/): mutual exclusion with tickets: Lamport's bakery and the ticket lock in shared memory, Ricart-Agrawala's timestamps over messages
 
 <!-- connections:end -->
 

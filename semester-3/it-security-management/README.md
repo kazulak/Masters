@@ -28,6 +28,7 @@ Linked topics have a folder with notes or code.
 **Builds on**
 
 - [BSR 01 Access-control models](../../semester-1/distributed-systems-security/) → 01 Standards and evaluation criteria: DAC and MAC, the models TCSEC classes are defined by
+- [BSR 09 Vulnerability assessment](../../semester-1/distributed-systems-security/) → 02 Threats and vulnerabilities: weaknesses found by a vulnerability assessment feed the threat and vulnerability analysis of risk management
 - [BSR 05 VPNs: IPsec and OpenVPN](../../semester-1/distributed-systems-security/) → 03 Risk management: VPNs among the controls that risk management selects
 - [BSR 06 Firewalls, IDS and IPS](../../semester-1/distributed-systems-security/) → 03 Risk management: firewalls and IDS among the controls that risk management selects
 - [BSR 01 Access-control models](../../semester-1/distributed-systems-security/) → 04 Security policy: access-control models written down as policy rules

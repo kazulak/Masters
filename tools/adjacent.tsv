@@ -8,5 +8,6 @@ Distributed tracing	AROZ.06	PSR.05	following one request across services by its 
 eBPF	PSIEC.03	BSR.06,ZSR.06	the BPF filters on packet sockets grew into an in-kernel runtime for filtering and observability
 QUIC and HTTP/3	PSIEC.07	TI.05	several streams without head-of-line blocking, the problem SCTP addressed, now over UDP under HTTP
 Stream processing	SRDS.06,SRDS.09	PSR.06	event time, windows and watermarks on top of distributed logs
-TLA+	MBP.04	AROZ.07,SWN.04	model checking applied to protocol specifications instead of code
+TLA+	MBP.04	AROZ.07,SWN.04,RBD.06	model checking applied to protocol specifications instead of code; SWN 04 and RBD 06 check Paxos and 2PC with TLC
 mTLS and zero trust	BSR.04	ZSR.09	service identity and mutual authentication, enforced by the mesh
+Consensus number	MBP.06	SWN.04	Herlihy's wait-free hierarchy: compare-and-swap solves consensus for any number of threads, read-write registers cannot, the shared-memory side of FLP

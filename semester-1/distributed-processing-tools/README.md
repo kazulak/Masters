@@ -48,13 +48,16 @@ Everything builds and runs in the course image: `make image`, then `make test`, 
 - [04 Remote procedure call](04-remote-procedure-call/) → [TI 05 REST and resource-oriented design](../internet-technologies/05-rest-and-resource-oriented-design/): idempotent, stateless RPC services; the same concerns in REST
 - [04 Remote procedure call](04-remote-procedure-call/) → [SWN 01 Dependability concepts](../../semester-2/dependable-systems/): RPC failure semantics (at-most-once, at-least-once) as failure models
 - [04 Remote procedure call](04-remote-procedure-call/) → [PSR 01 Cloud architecture and microservices](../../semester-3/distributed-systems-design/): RPC and gRPC as calls between microservices
+- [05 Distributed objects](05-distributed-objects/) → [TI 04 SOA, SOAP and WSDL](../internet-technologies/): remote objects (Java RMI), then services called over HTTP with SOAP
 - [08 Message-oriented middleware](08-message-oriented-middleware/) → [SRDS 06 Distributed file systems and queues](../../semester-2/large-scale-distributed-systems/): message queues; distributed logs and queueing systems at scale
 - [08 Message-oriented middleware](08-message-oriented-middleware/) → [PSR 06 Serverless architectures](../../semester-3/distributed-systems-design/): queues and publish-subscribe drive event-driven functions
 
 **Shared with**
 
+- [01 POSIX threads and monitors](01-posix-threads-and-monitors/) ↔ [MBP 01 Low-level synchronization](../secure-programming/01-low-level-synchronization/): pthread mutexes and barriers, and the atomic instructions and spinning underneath them
 - [01 POSIX threads and monitors](01-posix-threads-and-monitors/) ↔ [MBP 02 Monitors and read-write locks](../secure-programming/02-monitors-and-read-write-locks/): monitors, in C with POSIX threads and in C# and Java
 - [02 Java concurrency](02-java-concurrency/) ↔ [MBP 07 Memory models](../secure-programming/07-memory-models/): java.util.concurrent rests on the Java memory model's happens-before
+- [06 ZeroMQ messaging patterns](06-zeromq/) ↔ [PSIEC 10 Broadcast and multicast](../network-programming/10-broadcast-and-multicast/): publish-subscribe, in ZeroMQ at the application layer and with IP multicast at the network layer
 - [08 Message-oriented middleware](08-message-oriented-middleware/) ↔ [AROZ 02 Broadcast and group communication](../distributed-algorithms/): publish-subscribe, as a communication model and as middleware
 - [10 Concurrency in Ada](10-ada-concurrency/) ↔ [MBP 05 Transactional memory](../secure-programming/05-transactional-memory/): Ada protected objects with barriers are conditional critical regions
 

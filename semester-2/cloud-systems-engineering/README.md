@@ -26,6 +26,7 @@ Linked topics have a folder with notes or code.
 
 **Builds on**
 
+- [PSIEC 02 Interface configuration](../../semester-1/network-programming/02-interface-configuration/) → 02 Containers: interfaces configured with ioctl and netlink; container runtimes create them (veth pairs) in each network namespace
 - [ZSK 01 Local file systems](../../semester-1/systems-administration/) → 02 Containers: union file systems and copy-on-write become container image layers
 - [ZSK 02 Software packaging](../../semester-1/systems-administration/) → 02 Containers: packages and dependencies; container images ship software differently
 - [ZSK 01 Local file systems](../../semester-1/systems-administration/) → 04 Storage networks: volume managers, snapshots and thin provisioning, scaled to SAN
@@ -43,6 +44,7 @@ Linked topics have a folder with notes or code.
 
 - 02 Containers ↔ [BSR 02 Sandboxing and system hardening](../../semester-1/distributed-systems-security/): namespaces and cgroups: isolation for security and for resource sharing
 - 04 Storage networks ↔ [SWN 10 High-availability clusters](../dependable-systems/): DRBD block replication, in HA clusters and in storage
+- 05 Scale-out storage ↔ [RBD 03 Data allocation](../distributed-databases/): placing data on sites: an allocation heuristic in distributed databases, a placement function (CRUSH) in Ceph
 
 <!-- connections:end -->
 

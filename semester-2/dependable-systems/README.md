@@ -40,12 +40,14 @@ Linked topics have a folder with notes or code.
 - [AROZ 08 Leader election](../../semester-1/distributed-algorithms/) → 06 Replication and group communication: an elected leader acts as the primary in passive replication
 - [RBD 07 Replication](../distributed-databases/) → 06 Replication and group communication: replicating data, then replicating processes
 - [AROZ 01 System models and architectures](../../semester-1/distributed-algorithms/) → 07 Failure detectors: failure models, made operational as failure detectors
+- [PSIEC 07 SCTP](../../semester-1/network-programming/07-sctp/) → 07 Failure detectors: SCTP heartbeats and RTO form a timeout-based failure detector, accurate only while delays stay bounded
 - [AROZ 07 Distributed mutual exclusion](../../semester-1/distributed-algorithms/07-distributed-mutual-exclusion/) → 09 Token loss detection: token-based mutual exclusion, and detecting a lost token
 
 **Feeds into**
 
 - 02 Checkpointing and rollback recovery → [SRDS 04 Spark and RDDs](../large-scale-distributed-systems/): checkpointing, compared with Spark's recomputation from lineage
 - 02 Checkpointing and rollback recovery → [PSR 03 Disaster recovery](../../semester-3/distributed-systems-design/): recovery lines and output commit; RPO and RTO in disaster recovery
+- 03 Message logging → [SRDS 06 Distributed file systems and queues](../large-scale-distributed-systems/): a durable log of messages, replayed to rebuild state, is the idea behind Kafka-style logs
 - 05 Byzantine agreement → [SRDS 10 Blockchain](../large-scale-distributed-systems/): Byzantine agreement, the problem a public blockchain has to solve
 - 06 Replication and group communication → [PSR 02 High availability](../../semester-3/distributed-systems-design/): active and passive replication behind highly available services
 - 07 Failure detectors → [ZSR 05 Autoscaling and self-healing](../distributed-systems-management/): failure detection becomes health checks and self-healing
