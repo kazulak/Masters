@@ -102,6 +102,14 @@ jobs:
           cargo fmt --check
           cargo clippy --release --all-targets -- -D warnings
           cargo test --release
+      - name: 04 every interleaving with loom
+        working-directory: semester-1/secure-programming/04-static-analysis-and-model-checking/rust-loom
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          RUSTFLAGS="--cfg loom" cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+          RUSTFLAGS="--cfg loom" cargo test --locked --release
 
   go:
     runs-on: ubuntu-24.04
