@@ -1,6 +1,6 @@
 # Static analysis and model checking
 
-> Part of [Safety-Oriented Programming](../) · a small explicit-state model checker that finds lost updates and deadlocks by trying every interleaving
+> Part of [Safety-Oriented Programming](../) · a small explicit-state model checker that finds lost updates, deadlocks and a high-level data race by trying every interleaving
 
 ## Why it matters
 
@@ -24,6 +24,18 @@ expensive so quickly.
   paths into one of states, and makes cyclic programs (spin loops) finite.
 - **Properties.** Assertions (local invariants), deadlock (some thread unfinished, none can move), runtime
   errors, and a condition on the final state.
+- **High-level data races** (Artho, Havelund, Biere). Eraser-style lockset checking asks "is every access to
+  `x` protected by a common lock?". Code that updates `x` and `y` in two separate critical sections passes
+  that check, yet another thread can observe the pair half-updated. The bug is in the *atomicity* of the
+  view `{x, y}`, not in any single access. The model checker finds it because it checks the invariant
+  `x == y`, not lock discipline.
+
+```mermaid
+flowchart LR
+    S0["x=0 y=0"] -->|"writer: lock, x=1, unlock"| S1["x=1 y=0"]
+    S1 -->|"writer: lock, y=1, unlock"| S2["x=1 y=1"]
+    S1 -->|"reader: lock, read, unlock"| BAD["reader sees (1, 0)"]
+```
 
 ### The state explosion
 
@@ -51,13 +63,16 @@ or a synchronization operation.
 - Partial-order reduction, heap symmetry reduction and state hashing that scale to millions of states.
 - Nondeterministic data choices (`Verify.getInt`), symbolic execution (Symbolic PathFinder) and listeners
   such as a race detector.
+- Both JPF and this toy explore sequentially consistent interleavings only: reorderings allowed by the Java
+  memory model (topic 07) are not modelled, so Peterson's algorithm "verifies" here but needs `volatile` in
+  Java.
 
 ## Hands-on
 
 | Path | What it is |
 |---|---|
 | `checker.py` | the model checker: `Shared` memory with locks, `check()` (DFS with a visited set), `explain()` (prints a counterexample) |
-| `examples.py` | lost update, dining philosophers and a division by zero, each broken and fixed |
+| `examples.py` | lost update, dining philosophers, Peterson's algorithm, the coordinate pair and a division by zero, each broken and fixed |
 | `test_examples.py` | one test per verdict |
 
 A thread is a generator: the code between two `yield`s is one atomic step, and `yield lock("m")` waits for
@@ -85,14 +100,21 @@ assertion violation after 7 states: final condition does not hold
 
 ## Check yourself
 
-1. Remove the `yield` between the two steps of `unsafe_increment`. The checker now verifies the counter.
+1. Run Eraser's lockset algorithm by hand on `move_split` and `read_point`. Why does it stay silent, and
+   what would a detector need to know to warn about the pair?
+2. Remove the `yield` between the two steps of `unsafe_increment`. The checker now verifies the counter.
    Which assumption about the real program did you just make?
-2. Replace `visited` with a set that is never filled. Which kind of program would stop terminating, and why?
-3. Why does "verified" for three philosophers not prove the ordered protocol correct for a thousand?
+3. Replace `visited` with a set that is never filled. Which example stops terminating, and why?
+4. Move the `yield` in `read_point` so that `x` and `y` are read in two critical sections. Does `move_atomic`
+   still verify?
+5. Why does "verified" for three philosophers not prove the ordered protocol correct for a thousand?
 
 ## Further reading
 
+- C. Artho, K. Havelund, A. Biere, *High-level Data Races*, Software Testing, Verification and Reliability,
+  2003
 - W. Visser, K. Havelund, G. Brat, S. Park, F. Lerda, *Model Checking Programs*, Automated Software
   Engineering, 2003 (Java PathFinder)
 - S. Savage et al., *Eraser: A Dynamic Data Race Detector for Multithreaded Programs*, ACM TOCS, 1997
+- G. L. Peterson, *Myths About the Mutual Exclusion Problem*, Information Processing Letters, 1981
 - E. M. Clarke, O. Grumberg, D. Peled, *Model Checking*, MIT Press, 1999
