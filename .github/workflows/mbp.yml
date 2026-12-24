@@ -207,3 +207,25 @@ jobs:
           python -c "import sys; assert not sys._is_gil_enabled(), 'GIL is enabled'"
           python -m pip install -q -r requirements.txt
           python -m pytest -q
+
+  opencilk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      # The release is 1.4 GB, so the unpacked toolchain is cached between runs.
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: ~/opencilk
+          key: opencilk-3.0.0-ubuntu-24.04
+      # OpenCilk publishes no checksums; this is the SHA-256 of the file as downloaded on 2026-12-24.
+      - name: OpenCilk 3.0
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/opencilk.tar.gz" https://github.com/OpenCilk/opencilk-project/releases/download/opencilk/v3.0/opencilk-3.0.0-x86_64-linux-gnu-ubuntu-24.04.tar.gz
+          echo "38e16208a0d086f72858c2024474a0a69c519830d3d3268a80e1ef50d6116838  $RUNNER_TEMP/opencilk.tar.gz" | sha256sum -c -
+          mkdir -p ~/opencilk
+          tar xzf "$RUNNER_TEMP/opencilk.tar.gz" -C ~/opencilk --strip-components=1
+          rm "$RUNNER_TEMP/opencilk.tar.gz"
+      - name: 08 fib and reductions, Cilksan verdicts
+        run: make -C semester-1/secure-programming/08-fork-join-parallelism/cilk CC="$HOME/opencilk/bin/clang" test
