@@ -101,7 +101,7 @@ duelling proposers: 20 rounds, ballots up to 22, chosen=nothing
 ## Connections
 
 - Builds on [AROZ 01 System models and architectures](../../../semester-1/distributed-algorithms/): synchrony assumptions decide whether consensus is solvable (FLP)
-- Builds on [RBD 06 Atomic commit: 2PC and 3PC](../../distributed-databases/): 2PC blocks when the coordinator fails; non-blocking commit is an agreement problem
+- Builds on [RBD 06 Atomic commit: 2PC and 3PC](../../distributed-databases/06-atomic-commit/): 2PC blocks when the coordinator fails; non-blocking commit is an agreement problem
 
 <!-- connections:end -->
 
