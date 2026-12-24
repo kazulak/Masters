@@ -68,6 +68,9 @@ jobs:
       - name: 07 memory models
         working-directory: semester-1/secure-programming/07-memory-models
         run: javac -d build java/*.java && java -cp build Check
+      - name: 08 fork-join parallelism
+        working-directory: semester-1/secure-programming/08-fork-join-parallelism
+        run: javac -d build java/*.java && java -cp build Check
 
   haskell:
     runs-on: ubuntu-24.04
