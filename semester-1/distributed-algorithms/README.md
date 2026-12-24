@@ -42,7 +42,7 @@ Linked topics have a folder with notes or code.
 - 03 Data-centric consistency (DSM) → [MBP 07 Memory models](../secure-programming/07-memory-models/): sequential consistency is the model that memory models relax
 - 03 Data-centric consistency (DSM) → [NPR 09 Tuple spaces](../distributed-processing-tools/09-tuple-spaces/): shared memory between processes, addressed by content in tuple spaces
 - 03 Data-centric consistency (DSM) → [SWN 02 Checkpointing and rollback recovery](../../semester-2/dependable-systems/): restoring the state of distributed shared memory
-- 04 Client-centric consistency → [MBP 09 CRDTs and eventual consistency](../secure-programming/): eventual consistency, made conflict-free by construction
+- 04 Client-centric consistency → [MBP 09 CRDTs and eventual consistency](../secure-programming/09-crdts-and-eventual-consistency/): eventual consistency, made conflict-free by construction
 - 04 Client-centric consistency → [RBD 08 Multi-master replication and conflicts](../../semester-2/distributed-databases/): client-centric guarantees under multi-master replication
 - 05 CAP and PACELC → [RBD 08 Multi-master replication and conflicts](../../semester-2/distributed-databases/): the CAP theorem, applied to asynchronous replication
 - 05 CAP and PACELC → [SRDS 03 Cassandra in practice](../../semester-2/large-scale-distributed-systems/): PACELC explains Cassandra's tunable consistency
