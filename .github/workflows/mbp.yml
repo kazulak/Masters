@@ -58,6 +58,13 @@ jobs:
       - name: 05 transactional memory
         working-directory: semester-1/secure-programming/05-transactional-memory
         run: javac -d java/build java/*.java && java -cp java/build StmTests
+      - name: 06 linearizability
+        working-directory: semester-1/secure-programming/06-linearizability
+        run: |
+          javac -d build *.java
+          for t in StressTest CheckerTest ListSetTest; do
+            if [ -f "$t.java" ]; then java -ea -cp build "$t"; fi
+          done
 
   haskell:
     runs-on: ubuntu-24.04
