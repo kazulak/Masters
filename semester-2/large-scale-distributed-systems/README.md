@@ -36,7 +36,7 @@ Linked topics have a folder with notes or code.
 - [AROZ 05 CAP and PACELC](../../semester-1/distributed-algorithms/) → 03 Cassandra in practice: PACELC explains Cassandra's tunable consistency
 - [MBP 08 Fork-join parallelism](../../semester-1/secure-programming/08-fork-join-parallelism/) → 04 Spark and RDDs: computation DAGs, work and span; Spark schedules a DAG of stages
 - [RBD 04 Distributed query processing](../distributed-databases/) → 04 Spark and RDDs: minimising data shipped between sites, the cost Spark's shuffles also pay
-- [SWN 02 Checkpointing and rollback recovery](../dependable-systems/) → 04 Spark and RDDs: checkpointing, compared with Spark's recomputation from lineage
+- [SWN 02 Checkpointing and rollback recovery](../dependable-systems/02-checkpointing-and-rollback-recovery/) → 04 Spark and RDDs: checkpointing, compared with Spark's recomputation from lineage
 - [AROZ 09 Resource management and load balancing](../../semester-1/distributed-algorithms/) → 05 Cluster resource managers: load balancing and process scheduling, as cluster resource managers do it
 - [NPR 08 Message-oriented middleware](../../semester-1/distributed-processing-tools/08-message-oriented-middleware/) → 06 Distributed file systems and queues: message queues; distributed logs and queueing systems at scale
 - [ZSK 05 Distributed file systems](../../semester-1/systems-administration/) → 06 Distributed file systems and queues: GFS, the design that HDFS-style storage follows

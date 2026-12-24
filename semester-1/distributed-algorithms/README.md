@@ -41,7 +41,7 @@ Linked topics have a folder with notes or code.
 - 03 Data-centric consistency (DSM) → [MBP 06 Linearizability](../secure-programming/06-linearizability/): atomic consistency, stated for objects, is linearizability
 - 03 Data-centric consistency (DSM) → [MBP 07 Memory models](../secure-programming/07-memory-models/): sequential consistency is the model that memory models relax
 - 03 Data-centric consistency (DSM) → [NPR 09 Tuple spaces](../distributed-processing-tools/09-tuple-spaces/): shared memory between processes, addressed by content in tuple spaces
-- 03 Data-centric consistency (DSM) → [SWN 02 Checkpointing and rollback recovery](../../semester-2/dependable-systems/): restoring the state of distributed shared memory
+- 03 Data-centric consistency (DSM) → [SWN 02 Checkpointing and rollback recovery](../../semester-2/dependable-systems/02-checkpointing-and-rollback-recovery/): restoring the state of distributed shared memory
 - 04 Client-centric consistency → [MBP 09 CRDTs and eventual consistency](../secure-programming/09-crdts-and-eventual-consistency/): eventual consistency, made conflict-free by construction
 - 04 Client-centric consistency → [RBD 08 Multi-master replication and conflicts](../../semester-2/distributed-databases/): client-centric guarantees under multi-master replication
 - 05 CAP and PACELC → [RBD 08 Multi-master replication and conflicts](../../semester-2/distributed-databases/): the CAP theorem, applied to asynchronous replication
@@ -50,7 +50,7 @@ Linked topics have a folder with notes or code.
 - [06 Physical and logical clocks](06-physical-and-logical-clocks/) → [MBP 03 Dynamic data-race detection](../secure-programming/03-dynamic-race-detection/): Lamport's happens-before and vector clocks, reused to order memory accesses in race detectors such as ThreadSanitizer
 - [06 Physical and logical clocks](06-physical-and-logical-clocks/) → [RBD 08 Multi-master replication and conflicts](../../semester-2/distributed-databases/): vector clocks detect concurrent updates
 - [06 Physical and logical clocks](06-physical-and-logical-clocks/) → [SRDS 02 NoSQL internals](../../semester-2/large-scale-distributed-systems/): vector clocks as Dynamo's data versioning
-- [06 Physical and logical clocks](06-physical-and-logical-clocks/) → [SWN 02 Checkpointing and rollback recovery](../../semester-2/dependable-systems/): logical time and consistent global states give recovery lines
+- [06 Physical and logical clocks](06-physical-and-logical-clocks/) → [SWN 02 Checkpointing and rollback recovery](../../semester-2/dependable-systems/02-checkpointing-and-rollback-recovery/): logical time and consistent global states give recovery lines
 - [07 Distributed mutual exclusion](07-distributed-mutual-exclusion/) → [NPR 07 Project: a distributed monitor](../distributed-processing-tools/07-distributed-monitor/): distributed mutual exclusion, implemented in the distributed monitor
 - [07 Distributed mutual exclusion](07-distributed-mutual-exclusion/) → [SWN 09 Token loss detection](../../semester-2/dependable-systems/): token-based mutual exclusion, and detecting a lost token
 - 08 Leader election → [SWN 06 Replication and group communication](../../semester-2/dependable-systems/): an elected leader acts as the primary in passive replication

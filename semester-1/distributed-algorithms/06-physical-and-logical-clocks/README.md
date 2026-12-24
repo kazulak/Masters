@@ -76,7 +76,7 @@ makes receives ignore the message timestamp; the clock-condition check catches i
 - Feeds into [MBP 03 Dynamic data-race detection](../../secure-programming/03-dynamic-race-detection/): Lamport's happens-before and vector clocks, reused to order memory accesses in race detectors such as ThreadSanitizer
 - Feeds into [RBD 08 Multi-master replication and conflicts](../../../semester-2/distributed-databases/): vector clocks detect concurrent updates
 - Feeds into [SRDS 02 NoSQL internals](../../../semester-2/large-scale-distributed-systems/): vector clocks as Dynamo's data versioning
-- Feeds into [SWN 02 Checkpointing and rollback recovery](../../../semester-2/dependable-systems/): logical time and consistent global states give recovery lines
+- Feeds into [SWN 02 Checkpointing and rollback recovery](../../../semester-2/dependable-systems/02-checkpointing-and-rollback-recovery/): logical time and consistent global states give recovery lines
 
 <!-- connections:end -->
 

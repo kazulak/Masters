@@ -37,7 +37,7 @@ Linked topics have a folder with notes or code.
 - [SWN 10 High-availability clusters](../../semester-2/dependable-systems/) → 02 High availability: HA clusters on premises; the same goals in a public cloud
 - [ZSR 05 Autoscaling and self-healing](../../semester-2/distributed-systems-management/) → 02 High availability: autoscaling and self-healing as high-availability mechanisms
 - [ZSK 03 Backup and recovery](../../semester-1/systems-administration/) → 03 Disaster recovery: backup schemes, the basis of the backup-and-restore DR level
-- [SWN 02 Checkpointing and rollback recovery](../../semester-2/dependable-systems/) → 03 Disaster recovery: recovery lines and output commit; RPO and RTO in disaster recovery
+- [SWN 02 Checkpointing and rollback recovery](../../semester-2/dependable-systems/02-checkpointing-and-rollback-recovery/) → 03 Disaster recovery: recovery lines and output commit; RPO and RTO in disaster recovery
 - [AROZ 05 CAP and PACELC](../../semester-1/distributed-algorithms/) → 04 Geo-distributed applications: the latency-consistency trade-off behind multi-region designs
 - [RBD 08 Multi-master replication and conflicts](../../semester-2/distributed-databases/) → 04 Geo-distributed applications: multi-master replication is what multi-region writes need
 - [ZSR 06 Monitoring and time series](../../semester-2/distributed-systems-management/) → 05 Observability: metrics and time-series monitoring, one part of observability
