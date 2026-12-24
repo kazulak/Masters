@@ -335,7 +335,7 @@ flowchart LR
 | [SWN 05 Byzantine agreement](semester-2/dependable-systems/) | → | [SRDS 10 Blockchain](semester-2/large-scale-distributed-systems/) | Byzantine agreement, the problem a public blockchain has to solve |
 | [SWN 07 Failure detectors](semester-2/dependable-systems/) | → | [ZSR 05 Autoscaling and self-healing](semester-2/distributed-systems-management/) | failure detection becomes health checks and self-healing |
 | [SWN 08 Self-stabilization](semester-2/dependable-systems/) | → | [ZSR 08 Container orchestration](semester-2/distributed-systems-management/) | converging to a legal state from any state, like Kubernetes reconciliation loops |
-| [MBP 10 Actors and message passing](semester-1/secure-programming/) | → | [ZSR 05 Autoscaling and self-healing](semester-2/distributed-systems-management/) | let-it-crash supervision, the idea behind restart policies |
+| [MBP 10 Actors and message passing](semester-1/secure-programming/10-actors-and-message-passing/) | → | [ZSR 05 Autoscaling and self-healing](semester-2/distributed-systems-management/) | let-it-crash supervision, the idea behind restart policies |
 | [SWN 10 High-availability clusters](semester-2/dependable-systems/) | ↔ | [KSCH 04 Storage networks](semester-2/cloud-systems-engineering/) | DRBD block replication, in HA clusters and in storage |
 | [SWN 06 Replication and group communication](semester-2/dependable-systems/) | → | [PSR 02 High availability](semester-3/distributed-systems-design/) | active and passive replication behind highly available services |
 | [SWN 10 High-availability clusters](semester-2/dependable-systems/) | → | [PSR 02 High availability](semester-3/distributed-systems-design/) | HA clusters on premises; the same goals in a public cloud |

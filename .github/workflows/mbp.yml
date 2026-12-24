@@ -131,3 +131,16 @@ jobs:
           opam exec -- dune build
           opam exec -- dune test
           opam exec -- dune exec demo/main.exe
+
+  erlang:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: "28"
+      - name: 10 account process and supervisor
+        working-directory: semester-1/secure-programming/10-actors-and-message-passing/account
+        run: |
+          erlc -o "$RUNNER_TEMP" *.erl
+          erl -noshell -pa "$RUNNER_TEMP" -eval 'case eunit:test(account_tests, [verbose]) of ok -> halt(0); _ -> halt(1) end.'
