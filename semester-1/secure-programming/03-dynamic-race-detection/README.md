@@ -114,6 +114,65 @@ rw lock, writer in read mode    -               table           -
 ownership via queue             job             job             -
 ```
 
+### The same races in C under ThreadSanitizer
+
+The Python detectors read a trace someone recorded. `c/` has the scenarios as C11/pthreads programs
+run under ThreadSanitizer (TSan), the detector built into gcc and clang (`-fsanitize=thread`). The
+compiler instruments every memory access and every pthread call, so TSan watches the real program,
+on real threads, at the cost of a 5x-15x slowdown and 5x-10x memory (LLVM docs). It runs only on
+64-bit targets (Linux, macOS, FreeBSD, NetBSD), not with MinGW on Windows.
+
+TSan v1 (Serebryany and Iskhodzhanov, 2009) was a Valgrind tool with a *hybrid* mode: it combined an
+Eraser-style lockset with happens-before. TSan v2, the one in today's compilers, is a pure
+happens-before detector. It keeps a vector clock per thread and per lock. Each 8 bytes of program
+memory have shadow memory with up to 4 cells: the thread, its clock, and whether the access was a write.
+An access races with a stored cell if the two conflict and the stored one does not happen before
+it. Two accesses can be seconds apart and still race, so the programs need no sleeps and no luck.
+Since only 4 cells are kept, an old access can be evicted and its race missed.
+
+| Program | What it does | Basic lockset | Eraser | Happens-before | TSan |
+|---|---|---|---|---|---|
+| `forgotten_lock` | T1 increments under `m`, T2 without | counter | counter / - | counter | race |
+| `disciplined` | both increment under `m` | - | - | - | clean |
+| `two_locks` | T1 holds `mu1`, T2 holds `mu2` (Figure 1) | v | - | v | race |
+| `rwlock write` | the writer holds the write lock | - | - | - | clean |
+| `rwlock read` | the writer holds only a read lock | - | table / - | - | race |
+| `queue_handoff` | job handed over through a locked queue | job | job | - | clean |
+| `hidden_race` | Figure 2: `y` unlocked, threads ordered by `mu` | y | y | - / y | clean / race |
+
+The first three verdict columns come from `python c/traces.py`, which runs the detectors in `../`
+on traces of the C programs with the threads in both orders. "a / b" means T1 first / T2 first. The TSan
+column comes from `make test`; `hidden_race` takes the order as an argument (`t1-first`, `t2-first`).
+
+- **TSan agrees with happens-before, not with Eraser.** It stays silent on the queue hand-off,
+  which Eraser reports, and it misses `hidden_race` when T1 runs first. That is Figure 2: T1's unlock
+  of `mu` orders its `y++` before T2's, so in that run there is nothing to report. To make the order
+  repeatable, the program uses a relaxed atomic flag. A relaxed atomic creates no happens-before
+  edge, so TSan sees only the synchronization through `mu`. The lockset reports `y` in both orders.
+- **Eraser's state machine has its own blind spot.** Each thread touches the variable once, so the
+  first thread's accesses happen while the variable is Exclusive. `C(v)` then starts from the
+  second thread's locks: `{mu2}` in `two_locks`, `{m}` when the careful thread comes second in
+  `forgotten_lock`. In a loop, the first thread would come back and empty `C(v)`.
+- **Read-write locks.** `happens_before.py` treats a read-mode lock like a full lock, so the
+  reader's unlock orders it before the writer, and the race is hidden. TSan models the lock
+  properly: a read unlock is not ordered before another read lock, so it reports the race in
+  every run.
+
+```bash
+cd c
+make test          # gcc or clang; make test CC=clang
+python traces.py   # the Python columns of the table
+```
+
+`make test` prints one `ok` line per program. `expect.sh` sets `TSAN_OPTIONS=exitcode=66` and
+checks both the warning text and the exit code.
+On kernels with `vm.mmap_rnd_bits=32` (Ubuntu 24.04, WSL2 6.6), ASLR can place libraries where TSan
+expects its shadow memory. gcc 14 then fails with `FATAL: ThreadSanitizer: unexpected memory mapping`
+in 10 of 20 runs here. clang 18+ re-executes itself with ASLR off. `expect.sh` runs every program
+under `setarch -R` (ASLR off) when the system allows it. Docker's default seccomp profile does not
+allow it: run the container with `--security-opt seccomp=unconfined`, or lower the host setting
+with `sudo sysctl vm.mmap_rnd_bits=28`, the common workaround on CI runners.
+
 ## Check yourself
 
 1. Why can Eraser report a race from a run in which the two accesses were a second apart, while a
@@ -128,6 +187,8 @@ ownership via queue             job             job             -
    updates. Is that a bug in Eraser? What property, stronger than race freedom, is missing?
 6. Propose a change that removes the queue hand-off report, for example an annotation that resets
    `job` to Exclusive. What false negative could it introduce?
+7. In `c/rwlock.c`, which rule of `happens_before.py` hides the race that TSan reports? Change it
+   so that a read unlock is not ordered before a later read lock.
 
 ## Further reading
 
@@ -136,3 +197,5 @@ ownership via queue             job             job             -
 - L. Lamport, *Time, Clocks, and the Ordering of Events in a Distributed System*, CACM, 1978
 - K. Serebryany, T. Iskhodzhanov, *ThreadSanitizer: data race detection in practice*, WBIA, 2009
 - C. Flanagan, S. N. Freund, *FastTrack: Efficient and Precise Dynamic Race Detection*, PLDI, 2009
+- LLVM, *ThreadSanitizer* (Clang documentation), https://clang.llvm.org/docs/ThreadSanitizer.html, and
+  the algorithm description in https://github.com/google/sanitizers/wiki/ThreadSanitizerAlgorithm
