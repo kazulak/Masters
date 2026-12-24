@@ -31,6 +31,7 @@ Linked topics have a folder with notes or code.
 
 **Builds on**
 
+- [AROZ 06 Physical and logical clocks](../distributed-algorithms/06-physical-and-logical-clocks/) → [03 Dynamic data-race detection](03-dynamic-race-detection/): Lamport's happens-before and vector clocks, reused to order memory accesses in race detectors such as ThreadSanitizer
 - [AROZ 03 Data-centric consistency (DSM)](../distributed-algorithms/) → [06 Linearizability](06-linearizability/): atomic consistency, stated for objects, is linearizability
 - [AROZ 03 Data-centric consistency (DSM)](../distributed-algorithms/) → [07 Memory models](07-memory-models/): sequential consistency is the model that memory models relax
 - [AROZ 04 Client-centric consistency](../distributed-algorithms/) → [09 CRDTs and eventual consistency](09-crdts-and-eventual-consistency/): eventual consistency, made conflict-free by construction
@@ -45,9 +46,12 @@ Linked topics have a folder with notes or code.
 
 **Shared with**
 
+- [01 Low-level synchronization](01-low-level-synchronization/) ↔ [AROZ 07 Distributed mutual exclusion](../distributed-algorithms/07-distributed-mutual-exclusion/): mutual exclusion with tickets: Lamport's bakery and the ticket lock in shared memory, Ricart-Agrawala's timestamps over messages
+- [01 Low-level synchronization](01-low-level-synchronization/) ↔ [NPR 01 POSIX threads and monitors](../distributed-processing-tools/01-posix-threads-and-monitors/): pthread mutexes and barriers, and the atomic instructions and spinning underneath them
 - [02 Monitors and read-write locks](02-monitors-and-read-write-locks/) ↔ [NPR 01 POSIX threads and monitors](../distributed-processing-tools/01-posix-threads-and-monitors/): monitors, in C with POSIX threads and in C# and Java
 - [05 Transactional memory](05-transactional-memory/) ↔ [NPR 10 Concurrency in Ada](../distributed-processing-tools/10-ada-concurrency/): Ada protected objects with barriers are conditional critical regions
 - [07 Memory models](07-memory-models/) ↔ [NPR 02 Java concurrency](../distributed-processing-tools/02-java-concurrency/): java.util.concurrent rests on the Java memory model's happens-before
+- [10 Actors and message passing](10-actors-and-message-passing/) ↔ [TI 01 HTML5 web APIs](../internet-technologies/): Web Workers share nothing and communicate only by messages, as actors do
 
 <!-- connections:end -->
 

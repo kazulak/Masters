@@ -173,6 +173,7 @@ schedulers much less.
 ## Connections
 
 - Feeds into [ZSR 05 Autoscaling and self-healing](../../../semester-2/distributed-systems-management/): let-it-crash supervision, the idea behind restart policies
+- Shared with [TI 01 HTML5 web APIs](../../internet-technologies/): Web Workers share nothing and communicate only by messages, as actors do
 
 <!-- connections:end -->
 

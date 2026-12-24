@@ -45,6 +45,7 @@ Linked topics have a folder with notes or code.
 
 **Shared with**
 
+- 03 Data allocation ↔ [KSCH 05 Scale-out storage](../cloud-systems-engineering/): placing data on sites: an allocation heuristic in distributed databases, a placement function (CRUSH) in Ceph
 - 09 Distributed NoSQL ↔ [SRDS 03 Cassandra in practice](../large-scale-distributed-systems/): Cassandra, from the database side and from the systems side
 
 <!-- connections:end -->

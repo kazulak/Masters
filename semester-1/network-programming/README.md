@@ -39,17 +39,20 @@ and leaves the host's interfaces alone. SCTP (topic 07) needs the `sctp` kernel 
 
 - [01 Sockets refresher](01-sockets-refresher/) → [BSR 03 DNSSEC](../distributed-systems-security/): name resolution, and what DNSSEC adds to it
 - [01 Sockets refresher](01-sockets-refresher/) → [TI 03 WebSocket](../internet-technologies/03-websocket/): framing messages on a TCP byte stream, as WebSocket frames do
+- [02 Interface configuration](02-interface-configuration/) → [KSCH 02 Containers](../../semester-2/cloud-systems-engineering/): interfaces configured with ioctl and netlink; container runtimes create them (veth pairs) in each network namespace
 - [03 Packet sockets](03-packet-sockets/) → [BSR 06 Firewalls, IDS and IPS](../distributed-systems-security/): reading raw frames, the way an IDS sees traffic
 - [04 libpcap and libnet](04-libpcap-and-libnet/) → [BSR 06 Firewalls, IDS and IPS](../distributed-systems-security/): packet capture with libpcap, as IDS such as Snort and Suricata do it
 - [04 libpcap and libnet](04-libpcap-and-libnet/) → [ZSR 02 Flow monitoring](../../semester-2/distributed-systems-management/): per-packet capture; NetFlow and sFlow summarise traffic into flows
 - [05 Routing tables and netlink](05-routing-tables-and-netlink/) → [BSR 05 VPNs: IPsec and OpenVPN](../distributed-systems-security/): routing tables and PF_KEY key-management sockets, which IPsec uses
 - [06 Raw IP sockets](06-raw-ip-sockets/) → [BSR 07 DDoS protection](../distributed-systems-security/): hand-crafted raw packets, the material of floods and spoofing
+- [07 SCTP](07-sctp/) → [SWN 07 Failure detectors](../../semester-2/dependable-systems/): SCTP heartbeats and RTO form a timeout-based failure detector, accurate only while delays stay bounded
 - 09 Concurrent server architectures → [TI 06 Asynchronous servers in Python](../internet-technologies/): select, poll and epoll sit under asyncio and Tornado event loops
 - [10 Broadcast and multicast](10-broadcast-and-multicast/) → [AROZ 02 Broadcast and group communication](../distributed-algorithms/): IP multicast is the unreliable layer reliable broadcast builds on
 - [12 SDN and OpenFlow](12-sdn-and-openflow/) → [ZSR 01 SNMP and network management](../../semester-2/distributed-systems-management/): SDN controllers as a form of network management
 
 **Shared with**
 
+- [10 Broadcast and multicast](10-broadcast-and-multicast/) ↔ [NPR 06 ZeroMQ messaging patterns](../distributed-processing-tools/06-zeromq/): publish-subscribe, in ZeroMQ at the application layer and with IP multicast at the network layer
 - [11 Application protocols with libcurl](11-application-protocols-with-libcurl/) ↔ [TI 05 REST and resource-oriented design](../internet-technologies/05-rest-and-resource-oriented-design/): HTTP from a C client library and HTTP as an architectural style
 
 <!-- connections:end -->

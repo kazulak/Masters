@@ -66,6 +66,7 @@ more address randomisation, and the script says it skips them.
 
 ## Connections
 
+- Shared with [MBP 01 Low-level synchronization](../../secure-programming/01-low-level-synchronization/): pthread mutexes and barriers, and the atomic instructions and spinning underneath them
 - Shared with [MBP 02 Monitors and read-write locks](../../secure-programming/02-monitors-and-read-write-locks/): monitors, in C with POSIX threads and in C# and Java
 
 <!-- connections:end -->

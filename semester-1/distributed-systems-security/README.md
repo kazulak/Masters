@@ -32,6 +32,7 @@ Linked topics have a folder with notes or code.
 
 - [PSIEC 01 Sockets refresher](../network-programming/01-sockets-refresher/) → 03 DNSSEC: name resolution, and what DNSSEC adds to it
 - [ZSK 04 LDAP directories](../systems-administration/) → 04 Distributed authentication: LDAP and Active Directory, the directory behind Kerberos authentication
+- [ZSK 06 Samba and Windows integration](../systems-administration/) → 04 Distributed authentication: a Samba domain controller is Kerberos and LDAP presented as Active Directory
 - [PSIEC 05 Routing tables and netlink](../network-programming/05-routing-tables-and-netlink/) → 05 VPNs: IPsec and OpenVPN: routing tables and PF_KEY key-management sockets, which IPsec uses
 - [PSIEC 03 Packet sockets](../network-programming/03-packet-sockets/) → 06 Firewalls, IDS and IPS: reading raw frames, the way an IDS sees traffic
 - [PSIEC 04 libpcap and libnet](../network-programming/04-libpcap-and-libnet/) → 06 Firewalls, IDS and IPS: packet capture with libpcap, as IDS such as Snort and Suricata do it
@@ -46,6 +47,7 @@ Linked topics have a folder with notes or code.
 - 01 Access-control models → [ZBIT 04 Security policy](../../semester-3/it-security-management/): access-control models written down as policy rules
 - 05 VPNs: IPsec and OpenVPN → [ZBIT 03 Risk management](../../semester-3/it-security-management/): VPNs among the controls that risk management selects
 - 06 Firewalls, IDS and IPS → [ZBIT 03 Risk management](../../semester-3/it-security-management/): firewalls and IDS among the controls that risk management selects
+- 09 Vulnerability assessment → [ZBIT 02 Threats and vulnerabilities](../../semester-3/it-security-management/): weaknesses found by a vulnerability assessment feed the threat and vulnerability analysis of risk management
 - 09 Vulnerability assessment → [ZBIT 06 Penetration testing](../../semester-3/it-security-management/): vulnerability-assessment tools inside a penetration-testing method
 - 10 Security monitoring → [ZBIT 07 Designing an ISMS](../../semester-3/it-security-management/): security monitoring feeds incident response in an ISMS
 
