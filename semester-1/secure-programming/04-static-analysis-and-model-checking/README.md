@@ -98,6 +98,42 @@ assertion violation after 7 states: final condition does not hold
                            -> x=1
 ```
 
+### Real Rust code under loom
+
+`rust-loom/` contains four of the same bugs as ordinary Rust code, checked by
+[loom](https://docs.rs/loom), a model checker for concurrent Rust based on CDSChecker. With
+`RUSTFLAGS="--cfg loom"` the code's `AtomicUsize`, `Mutex` and `Arc` become loom's versions (a `#[cfg(loom)]`
+switch in `src/lib.rs`), and `loom::model` runs each test once per execution until it has covered all of
+them, within a bound.
+
+| Case | Broken (loom finds it) | Fixed (loom passes) |
+|---|---|---|
+| lost update | `load` then `store` on an `AtomicUsize` | `fetch_add` |
+| high-level data race | `x` and `y` are two atomics, each access is atomic | one `Mutex<(x, y)>` |
+| message passing | data, then a flag, both `Relaxed`: the reader can see the flag and the old data | flag stored with `Release`, loaded with `Acquire` |
+| deadlock | two transfers lock two accounts in opposite orders | lower index first |
+
+The broken tests are `#[should_panic]` with the expected message (an assertion, or loom's `deadlock`), so
+the suite passes only while loom keeps finding each bug.
+
+What loom adds to `checker.py`: it checks real, compiled code with no hand-placed `yield`s; it models the
+C11/Rust memory model, so a load may return an older value the orderings allow. The message-passing bug does
+not exist under sequential consistency, which is all `checker.py` (and JPF) explore. It also reports
+deadlocks and leaked `Arc`s. What it does not do: only operations on loom's types are scheduling
+points (a `std` atomic, I/O or a system call is invisible to it); it explores within a preemption bound
+(here 3, or `LOOM_MAX_PREEMPTIONS`), so "passes" means no bug within that bound; and it treats `SeqCst`
+accesses as `AcqRel`, which can give false alarms. Loom prunes equivalent executions, but their number
+still grows exponentially with threads and operations, so models must stay as small as these.
+
+```bash
+cd rust-loom
+RUSTFLAGS="--cfg loom" cargo test --release -- --nocapture   # under loom; prints executions explored
+cargo test                                                     # the fixed versions with real threads
+```
+
+The fixed cases each needed 4 to 6 executions with a bound of 3 (one run in `rust:1.92`; the counts are
+deterministic).
+
 ## Check yourself
 
 1. Run Eraser's lockset algorithm by hand on `move_split` and `read_point`. Why does it stay silent, and
@@ -118,3 +154,6 @@ assertion violation after 7 states: final condition does not hold
 - S. Savage et al., *Eraser: A Dynamic Data Race Detector for Multithreaded Programs*, ACM TOCS, 1997
 - G. L. Peterson, *Myths About the Mutual Exclusion Problem*, Information Processing Letters, 1981
 - E. M. Clarke, O. Grumberg, D. Peled, *Model Checking*, MIT Press, 1999
+- B. Norris, B. Demsky, *CDSChecker: Checking Concurrent Data Structures Written with C/C++ Atomics*,
+  OOPSLA 2013 (the algorithm behind loom)
+- [loom documentation](https://docs.rs/loom/0.7.3/loom/)
