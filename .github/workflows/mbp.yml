@@ -54,7 +54,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "25"
       - name: 05 transactional memory
         working-directory: semester-1/secure-programming/05-transactional-memory
         run: javac -d java/build java/*.java && java -cp java/build StmTests
@@ -71,6 +71,9 @@ jobs:
       - name: 08 fork-join parallelism
         working-directory: semester-1/secure-programming/08-fork-join-parallelism
         run: javac -d build java/*.java && java -cp build Check
+      - name: 10 process ring on Java threads
+        working-directory: semester-1/secure-programming/10-actors-and-message-passing/ring/java
+        run: java Ring.java 100 1000
 
   haskell:
     runs-on: ubuntu-24.04
@@ -144,3 +147,8 @@ jobs:
         run: |
           erlc -o "$RUNNER_TEMP" *.erl
           erl -noshell -pa "$RUNNER_TEMP" -eval 'case eunit:test(account_tests, [verbose]) of ok -> halt(0); _ -> halt(1) end.'
+      - name: 10 process ring in Erlang
+        working-directory: semester-1/secure-programming/10-actors-and-message-passing/ring
+        run: |
+          erlc -o "$RUNNER_TEMP" ring.erl
+          erl -noshell -pa "$RUNNER_TEMP" -eval 'ring:main([2, 100, 1000]), halt().'
