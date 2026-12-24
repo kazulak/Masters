@@ -14,7 +14,7 @@ Writing concurrent and distributed programs that are correct by construction, an
 | 02 | [Monitors and read-write locks](02-monitors-and-read-write-locks/) | monitor invariants, wait/notify, fairness, starvation, double-checked locking |
 | 03 | [Dynamic data-race detection](03-dynamic-race-detection/) | the Eraser lockset algorithm and its refinements |
 | 04 | [Static analysis and model checking](04-static-analysis-and-model-checking/) | high-level data races, false positives and negatives, Java PathFinder |
-| 05 | Transactional memory | conditional critical regions, ownership records, atomic commit of a transaction |
+| 05 | [Transactional memory](05-transactional-memory/) | conditional critical regions, ownership records, atomic commit of a transaction |
 | 06 | Linearizability | histories, linearization points, locality, blocking vs non-blocking |
 | 07 | Memory models | the Java memory model, happens-before, why sequential consistency is not what you get |
 | 08 | [Fork-join parallelism](08-fork-join-parallelism/) | Cilk, computation DAGs, work and span, greedy scheduling |
@@ -37,7 +37,7 @@ Linked topics have a folder with notes or code.
 
 **Feeds into**
 
-- 05 Transactional memory → [RBD 05 Distributed concurrency control](../../semester-2/distributed-databases/): serializable transactions, first over memory, then across sites
+- [05 Transactional memory](05-transactional-memory/) → [RBD 05 Distributed concurrency control](../../semester-2/distributed-databases/): serializable transactions, first over memory, then across sites
 - [08 Fork-join parallelism](08-fork-join-parallelism/) → [SRDS 04 Spark and RDDs](../../semester-2/large-scale-distributed-systems/): computation DAGs, work and span; Spark schedules a DAG of stages
 - 09 CRDTs and eventual consistency → [SRDS 02 NoSQL internals](../../semester-2/large-scale-distributed-systems/): CRDTs as an alternative to merging divergent versions in the application
 - 10 Actors and message passing → [ZSR 05 Autoscaling and self-healing](../../semester-2/distributed-systems-management/): let-it-crash supervision, the idea behind restart policies
@@ -46,7 +46,7 @@ Linked topics have a folder with notes or code.
 **Shared with**
 
 - [02 Monitors and read-write locks](02-monitors-and-read-write-locks/) ↔ [NPR 01 POSIX threads and monitors](../distributed-processing-tools/01-posix-threads-and-monitors/): monitors, in C with POSIX threads and in C# and Java
-- 05 Transactional memory ↔ [NPR 10 Concurrency in Ada](../distributed-processing-tools/10-ada-concurrency/): Ada protected objects with barriers are conditional critical regions
+- [05 Transactional memory](05-transactional-memory/) ↔ [NPR 10 Concurrency in Ada](../distributed-processing-tools/10-ada-concurrency/): Ada protected objects with barriers are conditional critical regions
 - 07 Memory models ↔ [NPR 02 Java concurrency](../distributed-processing-tools/02-java-concurrency/): java.util.concurrent rests on the Java memory model's happens-before
 
 <!-- connections:end -->

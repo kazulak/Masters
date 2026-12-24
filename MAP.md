@@ -224,7 +224,7 @@ flowchart LR
 | [AROZ 06 Physical and logical clocks](semester-1/distributed-algorithms/) | → | [SRDS 02 NoSQL internals](semester-2/large-scale-distributed-systems/) | vector clocks as Dynamo's data versioning *(card)* |
 | [AROZ 05 CAP and PACELC](semester-1/distributed-algorithms/) | → | [SRDS 03 Cassandra in practice](semester-2/large-scale-distributed-systems/) | PACELC explains Cassandra's tunable consistency *(card)* |
 | [AROZ 05 CAP and PACELC](semester-1/distributed-algorithms/) | → | [PSR 04 Geo-distributed applications](semester-3/distributed-systems-design/) | the latency-consistency trade-off behind multi-region designs |
-| [MBP 05 Transactional memory](semester-1/secure-programming/) | → | [RBD 05 Distributed concurrency control](semester-2/distributed-databases/) | serializable transactions, first over memory, then across sites |
+| [MBP 05 Transactional memory](semester-1/secure-programming/05-transactional-memory/) | → | [RBD 05 Distributed concurrency control](semester-2/distributed-databases/) | serializable transactions, first over memory, then across sites |
 | [MBP 09 CRDTs and eventual consistency](semester-1/secure-programming/) | → | [SRDS 02 NoSQL internals](semester-2/large-scale-distributed-systems/) | CRDTs as an alternative to merging divergent versions in the application |
 | [RBD 02 Fragmentation](semester-2/distributed-databases/) | → | [SRDS 02 NoSQL internals](semester-2/large-scale-distributed-systems/) | horizontal fragmentation becomes consistent-hash partitioning |
 | [RBD 04 Distributed query processing](semester-2/distributed-databases/) | → | [SRDS 04 Spark and RDDs](semester-2/large-scale-distributed-systems/) | minimising data shipped between sites, the cost Spark's shuffles also pay |
@@ -418,7 +418,7 @@ flowchart LR
 | From | | To | What |
 |---|---|---|---|
 | [NPR 01 POSIX threads and monitors](semester-1/distributed-processing-tools/01-posix-threads-and-monitors/) | ↔ | [MBP 02 Monitors and read-write locks](semester-1/secure-programming/02-monitors-and-read-write-locks/) | monitors, in C with POSIX threads and in C# and Java |
-| [NPR 10 Concurrency in Ada](semester-1/distributed-processing-tools/10-ada-concurrency/) | ↔ | [MBP 05 Transactional memory](semester-1/secure-programming/) | Ada protected objects with barriers are conditional critical regions |
+| [NPR 10 Concurrency in Ada](semester-1/distributed-processing-tools/10-ada-concurrency/) | ↔ | [MBP 05 Transactional memory](semester-1/secure-programming/05-transactional-memory/) | Ada protected objects with barriers are conditional critical regions |
 | [NPR 02 Java concurrency](semester-1/distributed-processing-tools/02-java-concurrency/) | ↔ | [MBP 07 Memory models](semester-1/secure-programming/) | java.util.concurrent rests on the Java memory model's happens-before |
 | [AROZ 07 Distributed mutual exclusion](semester-1/distributed-algorithms/) | → | [NPR 07 Project: a distributed monitor](semester-1/distributed-processing-tools/07-distributed-monitor/) | distributed mutual exclusion, implemented in the distributed monitor |
 | [AROZ 02 Broadcast and group communication](semester-1/distributed-algorithms/) | ↔ | [NPR 08 Message-oriented middleware](semester-1/distributed-processing-tools/08-message-oriented-middleware/) | publish-subscribe, as a communication model and as middleware |
