@@ -34,3 +34,19 @@ jobs:
             (cd "$dir" && "$RUNNER_TEMP/venv/bin/python" -m pytest -q)
             rm -r "$RUNNER_TEMP/venv"
           done
+
+  tla:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      # TLC from the official TLA+ release, checked against its published SHA-256.
+      - name: TLA+ tools 1.8.0
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/tla2tools.jar" https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
+          echo "146093074e502bcb04763af8c32bb70d29f7ce7bc1a0f1107b139725385dcf89  $RUNNER_TEMP/tla2tools.jar" | sha256sum -c -
+      - name: SWN 04 models give the expected verdicts
+        run: TLA2TOOLS="$RUNNER_TEMP/tla2tools.jar" sh semester-2/dependable-systems/04-consensus/tla/check.sh

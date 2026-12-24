@@ -84,6 +84,77 @@ duelling proposers: 20 rounds, ballots up to 22, chosen=nothing
 (lines abridged; the program prints every event). Ballots are `round * proposers + index`, so P0 uses
 2, 4, 6, ... and P1 uses 3, 5, 7, ... and no two proposers ever share a ballot.
 
+### Exhaustive check with TLA+ (`tla/`)
+
+The random scheduler samples a few thousand schedules. `tla/Paxos.tla` is the same protocol as a
+TLA+ specification, and the TLC model checker explores **every** interleaving of a small model:
+3 acceptors, 2 values, ballots 1..3. The network is a set of messages that only grows, so any
+message can be received late, twice, or never (delay, reordering, duplication and loss in one rule).
+
+| TLA+ (`Paxos.tla`) | `paxos.py` |
+|---|---|
+| `promised`, `accepted`, `msgs` | `Acceptor.promised`, `Acceptor.accepted`, `Paxos.net` |
+| `Prepare(b)` (phase 1a) | `Paxos.start`, `Proposer.new_ballot` |
+| `Promise(a)` (phase 1b) | `Paxos.deliver`, kind `"prepare"` |
+| `Accept(b, v)` (phase 2a), `SafeValue` | `Proposer.on_promise` (`max(reported)[1]`) |
+| `Accepted(a)` (phase 2b) | `Paxos.deliver`, kind `"accept"` |
+| `Chosen`, `Agreement` | `Paxos.chosen`, `Paxos.safe` |
+| `IgnoreAccepted = TRUE` (`PaxosBroken.cfg`) | `ignore_accepted=True` |
+
+Proposers have no variables: each ballot has one owner, so its state is read off the messages.
+Crashes need no action because acceptor state is on stable storage; `forget_on_recover` and the
+learners are not modelled. `check.sh` needs Java 11+ and the pinned TLC jar (v1.8.0; v1.7.4 lacks
+`-noGenerateSpecTE`), which is not committed:
+
+```bash
+curl -sSLo tla/tla2tools.jar https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
+sh tla/check.sh        # or TLA2TOOLS=/path/to/tla2tools.jar sh tla/check.sh
+```
+
+It passes only if correct Paxos satisfies `TypeOK` and `Agreement` in every reachable state and the
+broken proposer violates `Agreement`. Deadlock checking is off (`-deadlock`): a run where nothing
+is left to do is a normal end. One run on one machine (16 cores, TLC 1.8.0, Java 24):
+
+```
+3138006 states generated, 321471 distinct states found, 0 states left on queue.
+Finished in 18s
+OK: Agreement holds in every reachable state
+```
+
+`SYMMETRY` lets TLC check one state per renaming of acceptors and values; without it the same model
+has 3,753,729 distinct states (49 s). The broken model fails after 6,618 distinct states. TLC's
+trace, abridged to the action of each step and the variable that matters (`msgs` omitted):
+
+```
+Error: Invariant Agreement is violated.
+State 2: <Prepare(1) ...>
+State 3: <Prepare(2) ...>
+State 4: <Promise(a1) ...>
+State 5: <Promise(a1) ...>
+State 6: <Promise(a2) ...>
+State 7: <Accept(1,v0) ...>
+State 8: <Accepted(a2) ...>   accepted = (a1 :> None @@ a2 :> [ballot |-> 1, value |-> v0] @@ a3 :> None)
+State 9: <Promise(a2) ...>    msgs \ni [ballot |-> 2, kind |-> "promise", src |-> a2,
+                                        accepted |-> [ballot |-> 1, value |-> v0]]
+State 10: <Accept(2,v1) ...>
+State 11: <Accepted(a1) ...>
+State 12: <Accepted(a2) ...>  accepted = (a1 :> [ballot |-> 2, value |-> v1] @@ a2 :> [ballot |-> 2, value |-> v1] @@ a3 :> None)
+State 13: <Accepted(a3) ...>  accepted = (... @@ a3 :> [ballot |-> 1, value |-> v0])
+```
+
+- States 2-7: ballots 1 and 2 both get promises from {a1, a2}; ballot 1 sends `accept(1, v0)`.
+- State 8: a2 votes for (1, v0). State 9: a2 then promises ballot 2 and reports that vote.
+- State 10: ballot 2 has promises from {a1, a2}, one reporting v0; the broken proposer sends v1.
+- States 11-12: a1 and a2 accept (2, v1), so v1 is chosen.
+- State 13: the old `accept(1, v0)` reaches a3, which promised only ballot 1: v0 is chosen by
+  {a2, a3}. Correct Paxos sends v0 in state 10, and then the late vote is harmless.
+
+What TLC proves here and the random schedules cannot: no interleaving of this bounded model, however
+unlikely, chooses two values. What it does not prove: anything about 4 ballots or 5 acceptors (the
+model is finite; a proof needs TLAPS or a hand proof), and nothing about liveness. Termination would
+need fairness assumptions and a stable leader, and by FLP fails on some admissible schedule anyway;
+`Spec` has no fairness and no liveness property is checked.
+
 ## Check yourself
 
 1. In the trace above, which acceptor lies in both majorities, and what should P1 have proposed?
@@ -94,6 +165,8 @@ duelling proposers: 20 rounds, ballots up to 22, chosen=nothing
 4. The duel is fair: every message is delivered. Which FLP assumption does it rely on, and what extra
    assumption would let a leader-based Paxos terminate?
 5. Why is it safe for an acceptor to answer a duplicated `prepare(n)` again with the same promise?
+6. The TLC trace uses only ballots 1 and 2. Set `MaxBallot = 2` in both `.cfg` files and rerun
+   `check.sh`: how many distinct states remain, and what kind of bug could a 2-ballot model miss?
 
 <!-- connections:start -->
 <!-- generated by tools/connections.py from tools/edges.tsv: edit there, then rerun -->
@@ -114,3 +187,6 @@ duelling proposers: 20 rounds, ballots up to 22, chosen=nothing
 - T. D. Chandra, R. Griesemer, J. Redstone, *Paxos Made Live: An Engineering Perspective*, PODC 2007
 - C. Cachin, R. Guerraoui, L. Rodrigues, *Introduction to Reliable and Secure Distributed
   Programming*, Springer, 2011, chapter 5
+- L. Lamport, *Specifying Systems: The TLA+ Language and Tools for Hardware and Software
+  Engineers*, Addison-Wesley, 2002
+- The TLA+ Examples repository, github.com/tlaplus/Examples (includes Lamport's own Paxos specs)
