@@ -3,6 +3,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReferenceArray;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -28,7 +29,10 @@ public final class Stm {
     private static final ThreadLocal<Transaction> CURRENT = new ThreadLocal<>();
 
     private final boolean validateReads;
+    private final AtomicLong commits = new AtomicLong();
     private final AtomicLong aborts = new AtomicLong();
+    private final Object monitor = new Object();
+    private volatile int waiters; // changed only while holding monitor
 
     /** The correct STM. */
     public Stm() {
@@ -50,16 +54,35 @@ public final class Stm {
         return tx;
     }
 
+    /** Abandon the transaction and block until some variable it read may have changed. */
+    public static void retry() {
+        throw Retry.INSTANCE;
+    }
+
+    /** Conditional critical region: {@code atomic (condition) { body }}. A false condition retries. */
+    public <T> T atomic(BooleanSupplier condition, Supplier<T> body) {
+        return atomic(() -> {
+            if (!condition.getAsBoolean()) retry();
+            return body.get();
+        });
+    }
+
     public <T> T atomic(Supplier<T> body) {
         // Flat nesting: an inner atomic joins the outer transaction. This is why transactions
         // compose: transfer(a,b) inside atomic { transfer(a,b); transfer(b,c); } is one commit.
         if (CURRENT.get() != null) return body.get();
         while (true) {
             Transaction tx = new Transaction();
+            long commitsAtStart = commits.get();
             CURRENT.set(tx);
             try {
                 T result = body.get();
-                if (tx.commit(validateReads)) return result;
+                if (tx.commit(validateReads)) {
+                    afterCommit();
+                    return result;
+                }
+            } catch (Retry r) {
+                awaitCommitSince(commitsAtStart);
             } catch (Conflict c) {
                 // detected early during a read; fall through and re-execute
             } catch (RuntimeException e) {
@@ -70,6 +93,37 @@ public final class Stm {
                 CURRENT.remove();
             }
             aborts.incrementAndGet();
+        }
+    }
+
+    // Shortcut for retry: the paper (and GHC) put the thread to sleep on the orecs it read and
+    // wake it only when one of those changes. Here any commit wakes every waiter, which then
+    // re-executes and maybe waits again: correct, simpler, wasteful under many waiters.
+    private void afterCommit() {
+        commits.incrementAndGet();
+        // Dekker-style handshake with awaitCommitSince: we write commits then read waiters, the
+        // waiter writes waiters then reads commits. Both are volatile, so at least one of us sees
+        // the other's write, and a wake-up cannot be lost. Skipping the lock when nobody waits
+        // keeps it off the fast path.
+        if (waiters > 0) {
+            synchronized (monitor) {
+                monitor.notifyAll();
+            }
+        }
+    }
+
+    private void awaitCommitSince(long seen) {
+        synchronized (monitor) {
+            waiters++;
+            try {
+                // Any commit since the transaction started may have changed what it read.
+                while (commits.get() == seen) monitor.wait();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("interrupted in retry", e);
+            } finally {
+                waiters--;
+            }
         }
     }
 
@@ -150,7 +204,12 @@ public final class Stm {
         }
     }
 
-    /** Control-flow signal, not an error: no stack trace. */
+    /** Control-flow signals; no stack trace, they are not errors. */
+    static final class Retry extends RuntimeException {
+        static final Retry INSTANCE = new Retry();
+        private Retry() { super(null, null, false, false); }
+    }
+
     static final class Conflict extends RuntimeException {
         static final Conflict INSTANCE = new Conflict();
         private Conflict() { super(null, null, false, false); }

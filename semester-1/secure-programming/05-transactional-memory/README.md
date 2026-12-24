@@ -51,6 +51,28 @@ reader that finds an orec owned spins until the owner releases it, where the pap
 implementation can help or steal from the owner to stay non-blocking; flat nesting (an inner
 `atomic` joins the outer one).
 
+### Conditional critical regions and `retry`
+
+A conditional critical region, `atomic (count < capacity) { ... }`, runs its body atomically once
+the guard holds. In an STM the guard is just the first part of the transaction: if it is false the
+transaction calls `retry`, which aborts it and blocks the thread until something it read may have
+changed, then runs it again. `BoundedBuffer.java` is a complete bounded buffer with no condition
+variables and no `notify`: the guards are `count < capacity` and `count > 0`.
+
+The paper (and GHC) put the waiting thread to sleep on the orecs it read and wake it only when one
+of them is released with a new version. `Stm.java` takes a shortcut: every commit wakes every
+waiter, and a waiter re-executes and may wait again. That is correct (no lost wake-up, see the
+comment on `afterCommit`) but costs useless re-executions when many threads wait.
+
+### Why transactions compose and locks do not
+
+`BoundedBuffer` hides its state behind `put` and `take`. Moving an item from buffer `a` to buffer `b`
+atomically with locks needs both locks, taken in a global order, so the buffer's lock must leak
+into its interface, and a `take` that has to wait for `b` to have space must also give `a` back.
+With transactions the caller writes `atomic { b.put(a.take()); }`: the inner `atomic` calls join
+the outer transaction, and if `b` is full the `retry` in `put` undoes the `take` too. The
+`composed take+put` test checks that `a` still holds its item while the move is blocked.
+
 ### The broken variant
 
 `new Stm(false)` skips step 2. Two transfers that both read balance `a = 100` and both write
@@ -64,7 +86,9 @@ broken one loses it (in practice in the first round, even pinned to one core).
 |---|---|
 | `java/TVar.java` | transactional variable and its orec index |
 | `java/Stm.java` | `atomic`, the descriptor, the four-step commit, the broken switch |
-| `java/StmTests.java` | transfers keep the total, auditor snapshots, broken commit detected |
+| `java/BoundedBuffer.java` | bounded buffer from two conditional critical regions |
+| `java/StmTests.java` | transfers keep the total, auditor snapshots, CCR buffer, composed move, broken commit detected |
+| `java/Bench.java` | throughput of transfers: STM against one coarse lock |
 
 Java 21 or later, no build tool. From this folder:
 
@@ -76,11 +100,36 @@ java -cp java/build StmTests
 Sample output (one run, 16 hardware threads):
 
 ```text
-PASS transfers keep the total: total=4000, aborts=236656
-PASS snapshots see a constant total: 13985 snapshots, 0 inconsistent
-PASS broken commit is detected: round 1: total=-329643 instead of 4000
+PASS transfers keep the total: total=4000, aborts=287864
+PASS snapshots see a constant total: 14239 snapshots, 0 inconsistent
+PASS CCR bounded buffer: consumed sum=37507500, expected=37507500, aborts=23659
+PASS composed take+put: a kept 1 item while blocked, b delivered 1 then 2
+PASS broken commit is detected: round 1: total=-389496 instead of 4000
 ALL PASSED
 ```
+
+### STM against a coarse lock
+
+`java -cp java/build Bench` runs random transfers with one `synchronized` bank and with the STM,
+on 4 accounts (every transfer conflicts with most others) and on 1024 accounts (conflicts are
+rare). One run on one machine (16 hardware threads, Java 24):
+
+```text
+accounts  threads     lock ops/ms     stm ops/ms   stm aborts
+4         1                  4841           1007            0
+4         2                 16264           1364       133480
+4         4                 13151           1036      1664997
+4         8                 14088            667     11442821
+1024      1                 32815           1417            0
+1024      2                 18891           2169          441
+1024      4                 12516           4114         2520
+1024      8                 11811           6714        11834
+```
+
+What this run shows, and no more: this STM is much slower per transfer than a lock (it boxes
+integers and keeps hash maps per transaction). With 4 hot accounts its aborts grow faster than its
+commits and throughput falls. With 1024 accounts aborts stay rare and its throughput grows with
+threads, while the single lock gets slower as threads contend for it.
 
 ## Check yourself
 
@@ -89,7 +138,8 @@ ALL PASSED
 2. A transaction only reads. Does it need to acquire any orec? What does its commit do?
 3. Set `OREC_COUNT` to 1 and rerun the tests. Is the result still correct? What happens to the
    number of aborts, and why?
-4. Write a transaction that loops `while (x.get() != y.get())` where every committed state has
+4. In `BoundedBuffer.take`, why is it safe for the guard and the body to read `count` separately?
+5. Write a transaction that loops `while (x.get() != y.get())` where every committed state has
    `x == y`. Why can it hang here, and what would fix it?
 
 <!-- connections:start -->
@@ -105,6 +155,8 @@ ALL PASSED
 ## Further reading
 
 - T. Harris, K. Fraser, *Language Support for Lightweight Transactions*, OOPSLA 2003
+- T. Harris, S. Marlow, S. Peyton Jones, M. Herlihy, *Composable Memory Transactions*, PPoPP 2005
+- P. Brinch Hansen, *Structured Multiprogramming*, CACM 1972 (conditional critical regions)
 - M. Herlihy, J. E. B. Moss, *Transactional Memory: Architectural Support for Lock-Free Data
   Structures*, ISCA 1993
 - D. Dice, O. Shalev, N. Shavit, *Transactional Locking II*, DISC 2006
