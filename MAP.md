@@ -319,7 +319,7 @@ flowchart LR
 
 | From | | To | What |
 |---|---|---|---|
-| [AROZ 01 System models and architectures](semester-1/distributed-algorithms/) | → | [SWN 04 Consensus](semester-2/dependable-systems/) | synchrony assumptions decide whether consensus is solvable (FLP) |
+| [AROZ 01 System models and architectures](semester-1/distributed-algorithms/) | → | [SWN 04 Consensus](semester-2/dependable-systems/04-consensus/) | synchrony assumptions decide whether consensus is solvable (FLP) |
 | [AROZ 01 System models and architectures](semester-1/distributed-algorithms/) | → | [SWN 07 Failure detectors](semester-2/dependable-systems/) | failure models, made operational as failure detectors |
 | [AROZ 02 Broadcast and group communication](semester-1/distributed-algorithms/) | → | [SWN 06 Replication and group communication](semester-2/dependable-systems/) | reliable and total-order broadcast underpin group communication |
 | [AROZ 03 Data-centric consistency (DSM)](semester-1/distributed-algorithms/) | → | [SWN 02 Checkpointing and rollback recovery](semester-2/dependable-systems/) | restoring the state of distributed shared memory *(card)* |
@@ -328,7 +328,7 @@ flowchart LR
 | [AROZ 08 Leader election](semester-1/distributed-algorithms/) | → | [SWN 06 Replication and group communication](semester-2/dependable-systems/) | an elected leader acts as the primary in passive replication |
 | [AROZ 10 Distributed deadlock detection](semester-1/distributed-algorithms/) | → | [RBD 05 Distributed concurrency control](semester-2/distributed-databases/) | deadlock detection models applied to distributed transactions |
 | [NPR 04 Remote procedure call](semester-1/distributed-processing-tools/04-remote-procedure-call/) | → | [SWN 01 Dependability concepts](semester-2/dependable-systems/) | RPC failure semantics (at-most-once, at-least-once) as failure models |
-| [RBD 06 Atomic commit: 2PC and 3PC](semester-2/distributed-databases/) | → | [SWN 04 Consensus](semester-2/dependable-systems/) | 2PC blocks when the coordinator fails; non-blocking commit is an agreement problem |
+| [RBD 06 Atomic commit: 2PC and 3PC](semester-2/distributed-databases/) | → | [SWN 04 Consensus](semester-2/dependable-systems/04-consensus/) | 2PC blocks when the coordinator fails; non-blocking commit is an agreement problem |
 | [RBD 07 Replication](semester-2/distributed-databases/) | → | [SWN 06 Replication and group communication](semester-2/dependable-systems/) | replicating data, then replicating processes |
 | [ZSK 03 Backup and recovery](semester-1/systems-administration/) | → | [SWN 02 Checkpointing and rollback recovery](semester-2/dependable-systems/) | backup and restore in practice; rollback recovery is the theory |
 | [SWN 02 Checkpointing and rollback recovery](semester-2/dependable-systems/) | → | [SRDS 04 Spark and RDDs](semester-2/large-scale-distributed-systems/) | checkpointing, compared with Spark's recomputation from lineage |
@@ -672,13 +672,13 @@ Topics that appear on no card but connect two course topics.
 
 | Topic | Between | What |
 |---|---|---|
-| Raft and Paxos | [SWN 04 Consensus](semester-2/dependable-systems/) ↔ [ZSR 08 Container orchestration](semester-2/distributed-systems-management/) | consensus in practice: etcd, the store behind Kubernetes, runs Raft. Lamport's Paxos paper is on the MBP reading list |
+| Raft and Paxos | [SWN 04 Consensus](semester-2/dependable-systems/04-consensus/) ↔ [ZSR 08 Container orchestration](semester-2/distributed-systems-management/) | consensus in practice: etcd, the store behind Kubernetes, runs Raft. Lamport's Paxos paper is on the MBP reading list |
 | Sagas | [RBD 06 Atomic commit: 2PC and 3PC](semester-2/distributed-databases/) ↔ [PSR 01 Cloud architecture and microservices](semester-3/distributed-systems-design/) | long-running transactions across services without 2PC, undone by compensating steps |
 | Distributed tracing | [AROZ 06 Physical and logical clocks](semester-1/distributed-algorithms/06-physical-and-logical-clocks/) ↔ [PSR 05 Observability](semester-3/distributed-systems-design/) | following one request across services by its causal history |
 | eBPF | [PSIEC 03 Packet sockets](semester-1/network-programming/03-packet-sockets/) ↔ [BSR 06 Firewalls, IDS and IPS](semester-1/distributed-systems-security/), [ZSR 06 Monitoring and time series](semester-2/distributed-systems-management/) | the BPF filters on packet sockets grew into an in-kernel runtime for filtering and observability |
 | QUIC and HTTP/3 | [PSIEC 07 SCTP](semester-1/network-programming/07-sctp/) ↔ [TI 05 REST and resource-oriented design](semester-1/internet-technologies/05-rest-and-resource-oriented-design/) | several streams without head-of-line blocking, the problem SCTP addressed, now over UDP under HTTP |
 | Stream processing | [SRDS 06 Distributed file systems and queues](semester-2/large-scale-distributed-systems/), [SRDS 09 Big data architectures](semester-2/large-scale-distributed-systems/) ↔ [PSR 06 Serverless architectures](semester-3/distributed-systems-design/) | event time, windows and watermarks on top of distributed logs |
-| TLA+ | [MBP 04 Static analysis and model checking](semester-1/secure-programming/04-static-analysis-and-model-checking/) ↔ [AROZ 07 Distributed mutual exclusion](semester-1/distributed-algorithms/07-distributed-mutual-exclusion/), [SWN 04 Consensus](semester-2/dependable-systems/) | model checking applied to protocol specifications instead of code |
+| TLA+ | [MBP 04 Static analysis and model checking](semester-1/secure-programming/04-static-analysis-and-model-checking/) ↔ [AROZ 07 Distributed mutual exclusion](semester-1/distributed-algorithms/07-distributed-mutual-exclusion/), [SWN 04 Consensus](semester-2/dependable-systems/04-consensus/) | model checking applied to protocol specifications instead of code |
 | mTLS and zero trust | [BSR 04 Distributed authentication](semester-1/distributed-systems-security/) ↔ [ZSR 09 Service mesh](semester-2/distributed-systems-management/) | service identity and mutual authentication, enforced by the mesh |
 
 <!-- map:adjacent:end -->

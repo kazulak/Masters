@@ -1,0 +1,36 @@
+name: swn
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "semester-2/dependable-systems/**"
+      - ".github/workflows/swn.yml"
+  pull_request:
+    paths:
+      - "semester-2/dependable-systems/**"
+      - ".github/workflows/swn.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      # Every SWN project with a requirements.txt gets its own environment and runs its tests.
+      - name: Test each project
+        run: |
+          set -e
+          for req in $(git ls-files 'semester-2/dependable-systems/*requirements.txt'); do
+            dir=$(dirname "$req")
+            echo "== $dir"
+            python -m venv "$RUNNER_TEMP/venv"
+            "$RUNNER_TEMP/venv/bin/pip" install -q -r "$req"
+            (cd "$dir" && "$RUNNER_TEMP/venv/bin/python" -m pytest -q)
+            rm -r "$RUNNER_TEMP/venv"
+          done

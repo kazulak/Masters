@@ -39,7 +39,7 @@ Linked topics have a folder with notes or code.
 
 - 02 Fragmentation → [SRDS 02 NoSQL internals](../large-scale-distributed-systems/): horizontal fragmentation becomes consistent-hash partitioning
 - 04 Distributed query processing → [SRDS 04 Spark and RDDs](../large-scale-distributed-systems/): minimising data shipped between sites, the cost Spark's shuffles also pay
-- 06 Atomic commit: 2PC and 3PC → [SWN 04 Consensus](../dependable-systems/): 2PC blocks when the coordinator fails; non-blocking commit is an agreement problem
+- 06 Atomic commit: 2PC and 3PC → [SWN 04 Consensus](../dependable-systems/04-consensus/): 2PC blocks when the coordinator fails; non-blocking commit is an agreement problem
 - 07 Replication → [SWN 06 Replication and group communication](../dependable-systems/): replicating data, then replicating processes
 - 08 Multi-master replication and conflicts → [PSR 04 Geo-distributed applications](../../semester-3/distributed-systems-design/): multi-master replication is what multi-region writes need
 

@@ -13,7 +13,7 @@ Keeping a distributed computation correct when parts of it fail: dependability v
 | 01 | Dependability concepts | faults, errors, failures; attributes and means; fault trees |
 | 02 | Checkpointing and rollback recovery | consistent cuts, the domino effect, coordinated vs independent checkpoints, recovery lines |
 | 03 | Message logging | pessimistic, optimistic and causal logging; output commit; garbage collection |
-| 04 | Consensus | agreement problems, FLP impossibility, solutions under crash failures |
+| 04 | [Consensus](04-consensus/) | agreement problems, FLP impossibility, solutions under crash failures |
 | 05 | Byzantine agreement | oral and signed messages, the n > 3f bound |
 | 06 | Replication and group communication | active vs passive replication, view-synchronous communication |
 | 07 | Failure detectors | completeness and accuracy classes, consensus with ◇S |
@@ -34,8 +34,8 @@ Linked topics have a folder with notes or code.
 - [AROZ 03 Data-centric consistency (DSM)](../../semester-1/distributed-algorithms/) → 02 Checkpointing and rollback recovery: restoring the state of distributed shared memory
 - [AROZ 06 Physical and logical clocks](../../semester-1/distributed-algorithms/06-physical-and-logical-clocks/) → 02 Checkpointing and rollback recovery: logical time and consistent global states give recovery lines
 - [ZSK 03 Backup and recovery](../../semester-1/systems-administration/) → 02 Checkpointing and rollback recovery: backup and restore in practice; rollback recovery is the theory
-- [AROZ 01 System models and architectures](../../semester-1/distributed-algorithms/) → 04 Consensus: synchrony assumptions decide whether consensus is solvable (FLP)
-- [RBD 06 Atomic commit: 2PC and 3PC](../distributed-databases/) → 04 Consensus: 2PC blocks when the coordinator fails; non-blocking commit is an agreement problem
+- [AROZ 01 System models and architectures](../../semester-1/distributed-algorithms/) → [04 Consensus](04-consensus/): synchrony assumptions decide whether consensus is solvable (FLP)
+- [RBD 06 Atomic commit: 2PC and 3PC](../distributed-databases/) → [04 Consensus](04-consensus/): 2PC blocks when the coordinator fails; non-blocking commit is an agreement problem
 - [AROZ 02 Broadcast and group communication](../../semester-1/distributed-algorithms/) → 06 Replication and group communication: reliable and total-order broadcast underpin group communication
 - [AROZ 08 Leader election](../../semester-1/distributed-algorithms/) → 06 Replication and group communication: an elected leader acts as the primary in passive replication
 - [RBD 07 Replication](../distributed-databases/) → 06 Replication and group communication: replicating data, then replicating processes

@@ -34,7 +34,7 @@ Linked topics have a folder with notes or code.
 
 **Feeds into**
 
-- 01 System models and architectures → [SWN 04 Consensus](../../semester-2/dependable-systems/): synchrony assumptions decide whether consensus is solvable (FLP)
+- 01 System models and architectures → [SWN 04 Consensus](../../semester-2/dependable-systems/04-consensus/): synchrony assumptions decide whether consensus is solvable (FLP)
 - 01 System models and architectures → [SWN 07 Failure detectors](../../semester-2/dependable-systems/): failure models, made operational as failure detectors
 - 02 Broadcast and group communication → [SRDS 07 Peer-to-peer systems and DHTs](../../semester-2/large-scale-distributed-systems/): epidemic and gossip protocols reappear in peer sampling and membership
 - 02 Broadcast and group communication → [SWN 06 Replication and group communication](../../semester-2/dependable-systems/): reliable and total-order broadcast underpin group communication
