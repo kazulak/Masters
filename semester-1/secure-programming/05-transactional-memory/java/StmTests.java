@@ -14,6 +14,8 @@ public final class StmTests {
     public static void main(String[] args) throws Exception {
         transfersKeepTotal();
         snapshotsSeeConsistentTotal();
+        boundedBufferDeliversEverything();
+        transactionsCompose();
         brokenCommitLosesMoney();
         System.out.println(failures == 0 ? "ALL PASSED" : failures + " FAILED");
         System.exit(failures == 0 ? 0 : 1);
@@ -78,6 +80,45 @@ public final class StmTests {
         auditor.join();
         check(bad.get() == 0, "snapshots see a constant total",
                 samples.get() + " snapshots, " + bad.get() + " inconsistent");
+    }
+
+    static void boundedBufferDeliversEverything() throws InterruptedException {
+        Stm stm = new Stm();
+        BoundedBuffer<Integer> buf = new BoundedBuffer<>(stm, 4);
+        int perProducer = 5_000, producers = 3;
+        AtomicLong consumed = new AtomicLong();
+        List<Runnable> work = new ArrayList<>();
+        for (int p = 0; p < producers; p++)
+            work.add(() -> { for (int i = 1; i <= perProducer; i++) buf.put(i); });
+        // Consumers take exactly as many items as are produced, so they block on an empty
+        // buffer and producers block on a full one many times during the run.
+        for (int c = 0; c < producers; c++)
+            work.add(() -> { for (int i = 0; i < perProducer; i++) consumed.addAndGet(buf.take()); });
+        runEach(work);
+        long expected = (long) producers * perProducer * (perProducer + 1) / 2;
+        check(consumed.get() == expected, "CCR bounded buffer",
+                "consumed sum=" + consumed.get() + ", expected=" + expected + ", aborts=" + stm.aborts());
+    }
+
+    /** Two buffer operations in one atomic block: the move is all-or-nothing. */
+    static void transactionsCompose() {
+        Stm stm = new Stm();
+        BoundedBuffer<Integer> a = new BoundedBuffer<>(stm, 2), b = new BoundedBuffer<>(stm, 1);
+        a.put(1);
+        a.put(2);
+        stm.atomic(() -> { b.put(a.take()); return null; }); // moves 1
+        // A second move would block on full b *after* taking from a. The whole transaction
+        // retries instead, so whatever the timing, a still holds 2 until b is drained.
+        Thread mover = new Thread(() -> stm.atomic(() -> { b.put(a.take()); return null; }));
+        mover.start();
+        try { Thread.sleep(100); } catch (InterruptedException e) { throw new RuntimeException(e); }
+        int sizeOfAWhileBlocked = a.size();
+        int firstOut = b.take();
+        try { mover.join(); } catch (InterruptedException e) { throw new RuntimeException(e); }
+        int secondOut = b.take();
+        check(sizeOfAWhileBlocked == 1 && firstOut == 1 && secondOut == 2, "composed take+put",
+                "a kept " + sizeOfAWhileBlocked + " item while blocked, b delivered "
+                        + firstOut + " then " + secondOut);
     }
 
     /** Without read-set validation two transfers can both read a balance and both write it. */
