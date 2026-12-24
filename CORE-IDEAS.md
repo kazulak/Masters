@@ -153,8 +153,9 @@ Spark lineage and event sourcing.
 
 - **Classic mistake:** independent checkpoints that do not form a consistent cut, so rollback cascades (the domino
   effect); in operations, backups that were never restored, so the RPO and RTO are guesses.
-- **See it:** no code yet; the topic notes are in [SWN](semester-2/dependable-systems/) and
-  [SRDS](semester-2/large-scale-distributed-systems/).
+- **See it:** [SWN 02](semester-2/dependable-systems/02-checkpointing-and-rollback-recovery/) (the domino effect,
+  and a Chandy-Lamport snapshot that counts every coin), [SWN 03](semester-2/dependable-systems/03-message-logging/)
+  (a server rebuilt by replaying its log; output commit).
 - **Courses:** SWN 02, SWN 03, SRDS 04, SRDS 06, ZSK 03, PSR 03.
 - **Read:** Chandy, Lamport, *Distributed Snapshots: Determining Global States of Distributed Systems*, 1985;
   Elnozahy et al., *A Survey of Rollback-Recovery Protocols in Message-Passing Systems*, 2002.

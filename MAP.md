@@ -249,7 +249,7 @@ flowchart LR
 | [SRDS 07 Peer-to-peer systems and DHTs](semester-2/large-scale-distributed-systems/) | → | [KSCH 05 Scale-out storage](semester-2/cloud-systems-engineering/) | placement by hashing with no central directory, as in Ceph's CRUSH |
 | [ZSK 05 Distributed file systems](semester-1/systems-administration/) | → | [SRDS 06 Distributed file systems and queues](semester-2/large-scale-distributed-systems/) | GFS, the design that HDFS-style storage follows |
 | [RBD 03 Data allocation](semester-2/distributed-databases/) | ↔ | [KSCH 05 Scale-out storage](semester-2/cloud-systems-engineering/) | placing data on sites: an allocation heuristic in distributed databases, a placement function (CRUSH) in Ceph |
-| [SWN 03 Message logging](semester-2/dependable-systems/) | → | [SRDS 06 Distributed file systems and queues](semester-2/large-scale-distributed-systems/) | a durable log of messages, replayed to rebuild state, is the idea behind Kafka-style logs |
+| [SWN 03 Message logging](semester-2/dependable-systems/03-message-logging/) | → | [SRDS 06 Distributed file systems and queues](semester-2/large-scale-distributed-systems/) | a durable log of messages, replayed to rebuild state, is the idea behind Kafka-style logs |
 
 <!-- map:thread:data:end -->
 

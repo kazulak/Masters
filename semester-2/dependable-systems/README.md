@@ -12,7 +12,7 @@ Keeping a distributed computation correct when parts of it fail: dependability v
 |---|---|---|
 | 01 | Dependability concepts | faults, errors, failures; attributes and means; fault trees |
 | 02 | [Checkpointing and rollback recovery](02-checkpointing-and-rollback-recovery/) | consistent cuts, the domino effect, coordinated vs independent checkpoints, recovery lines |
-| 03 | Message logging | pessimistic, optimistic and causal logging; output commit; garbage collection |
+| 03 | [Message logging](03-message-logging/) | pessimistic, optimistic and causal logging; output commit; garbage collection |
 | 04 | [Consensus](04-consensus/) | agreement problems, FLP impossibility, solutions under crash failures |
 | 05 | Byzantine agreement | oral and signed messages, the n > 3f bound |
 | 06 | Replication and group communication | active vs passive replication, view-synchronous communication |
@@ -47,7 +47,7 @@ Linked topics have a folder with notes or code.
 
 - [02 Checkpointing and rollback recovery](02-checkpointing-and-rollback-recovery/) → [SRDS 04 Spark and RDDs](../large-scale-distributed-systems/): checkpointing, compared with Spark's recomputation from lineage
 - [02 Checkpointing and rollback recovery](02-checkpointing-and-rollback-recovery/) → [PSR 03 Disaster recovery](../../semester-3/distributed-systems-design/): recovery lines and output commit; RPO and RTO in disaster recovery
-- 03 Message logging → [SRDS 06 Distributed file systems and queues](../large-scale-distributed-systems/): a durable log of messages, replayed to rebuild state, is the idea behind Kafka-style logs
+- [03 Message logging](03-message-logging/) → [SRDS 06 Distributed file systems and queues](../large-scale-distributed-systems/): a durable log of messages, replayed to rebuild state, is the idea behind Kafka-style logs
 - 05 Byzantine agreement → [SRDS 10 Blockchain](../large-scale-distributed-systems/): Byzantine agreement, the problem a public blockchain has to solve
 - 06 Replication and group communication → [PSR 02 High availability](../../semester-3/distributed-systems-design/): active and passive replication behind highly available services
 - 07 Failure detectors → [ZSR 05 Autoscaling and self-healing](../distributed-systems-management/): failure detection becomes health checks and self-healing

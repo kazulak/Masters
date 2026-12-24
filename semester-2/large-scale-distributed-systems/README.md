@@ -40,7 +40,7 @@ Linked topics have a folder with notes or code.
 - [AROZ 09 Resource management and load balancing](../../semester-1/distributed-algorithms/) → 05 Cluster resource managers: load balancing and process scheduling, as cluster resource managers do it
 - [NPR 08 Message-oriented middleware](../../semester-1/distributed-processing-tools/08-message-oriented-middleware/) → 06 Distributed file systems and queues: message queues; distributed logs and queueing systems at scale
 - [ZSK 05 Distributed file systems](../../semester-1/systems-administration/) → 06 Distributed file systems and queues: GFS, the design that HDFS-style storage follows
-- [SWN 03 Message logging](../dependable-systems/) → 06 Distributed file systems and queues: a durable log of messages, replayed to rebuild state, is the idea behind Kafka-style logs
+- [SWN 03 Message logging](../dependable-systems/03-message-logging/) → 06 Distributed file systems and queues: a durable log of messages, replayed to rebuild state, is the idea behind Kafka-style logs
 - [AROZ 02 Broadcast and group communication](../../semester-1/distributed-algorithms/) → 07 Peer-to-peer systems and DHTs: epidemic and gossip protocols reappear in peer sampling and membership
 - [SWN 05 Byzantine agreement](../dependable-systems/) → 10 Blockchain: Byzantine agreement, the problem a public blockchain has to solve
 
