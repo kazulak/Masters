@@ -105,9 +105,29 @@ Publication, plain reference:
 Visibility, plain flag:    worker did NOT stop within 2000 ms (the JIT hoisted the read)
 ```
 
-The zeros for plain MP and plain publication are x86 keeping stores in order, not a guarantee: on an ARM machine expect
-non-zero counts. The tests never assert that a weak variant fails, because the model allows a bad
-outcome without requiring it.
+The zeros for plain MP and plain publication are x86 keeping stores in order, not a guarantee: on
+an ARM machine expect non-zero counts. The tests never assert that a weak variant fails, because the
+model allows a bad outcome without requiring it.
+
+### The same tests in Rust
+
+| Path | What it is |
+|---|---|
+| `rust/src/lib.rs` | the same runner over atomics; SB and MP parameterised by `Ordering`, with tests |
+| `rust/src/main.rs` | SB with `Relaxed`, `Release`/`Acquire`, `SeqCst` and a `SeqCst` fence; MP with `Relaxed` and `Release`/`Acquire` |
+
+Safe Rust has no plain racy accesses, so the visibility and DCL bugs cannot even be written
+without `unsafe` (and would be undefined behaviour); lazy initialization is `std::sync::OnceLock`.
+What remains is the choice of `Ordering`, and SB shows that `Release`/`Acquire` is not enough.
+
+```bash
+cd rust
+cargo run --release     # demo
+cargo test --release    # tests
+```
+
+In one run on the same machine (Rust 1.92 in Docker), SB gave r1 = r2 = 0 about 160,000 times with
+`Relaxed` and 300,000 times with `Release`/`Acquire`, and 0 times with `SeqCst` or the fence.
 
 ## Check yourself
 
@@ -119,7 +139,9 @@ outcome without requiring it.
    Is the program correct now?
 4. In `DoubleCheckedLocking.Fixed`, why is `instance` copied into the local `h`? Would the code be
    wrong without it, or only slower?
-5. Is a program whose every shared variable is `volatile` free of all concurrency bugs? Give a
+5. In the Rust SB test, put the `SeqCst` fence in only one of the two threads. Which outcome comes
+   back, and why does a fence have to be paired?
+6. Is a program whose every shared variable is `volatile` free of all concurrency bugs? Give a
    counter-example.
 
 <!-- connections:start -->

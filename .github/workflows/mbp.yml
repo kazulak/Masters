@@ -82,3 +82,17 @@ jobs:
           mkdir -p haskell/build
           ghc -O2 -threaded -outputdir haskell/build -o haskell/build/stm-demo haskell/Main.hs
           haskell/build/stm-demo +RTS -N4
+
+  rust:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: 07 memory models in Rust
+        working-directory: semester-1/secure-programming/07-memory-models/rust
+        run: |
+          cargo fmt --check
+          cargo clippy --release --all-targets -- -D warnings
+          cargo test --release
