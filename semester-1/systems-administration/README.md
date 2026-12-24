@@ -30,7 +30,7 @@ Linked topics have a folder with notes or code.
 - 01 Local file systems → [KSCH 04 Storage networks](../../semester-2/cloud-systems-engineering/): volume managers, snapshots and thin provisioning, scaled to SAN
 - 02 Software packaging → [KSCH 02 Containers](../../semester-2/cloud-systems-engineering/): packages and dependencies; container images ship software differently
 - 02 Software packaging → [ZSR 04 Configuration management](../../semester-2/distributed-systems-management/): packages and repositories, installed by configuration management
-- 03 Backup and recovery → [SWN 02 Checkpointing and rollback recovery](../../semester-2/dependable-systems/): backup and restore in practice; rollback recovery is the theory
+- 03 Backup and recovery → [SWN 02 Checkpointing and rollback recovery](../../semester-2/dependable-systems/02-checkpointing-and-rollback-recovery/): backup and restore in practice; rollback recovery is the theory
 - 03 Backup and recovery → [PSR 03 Disaster recovery](../../semester-3/distributed-systems-design/): backup schemes, the basis of the backup-and-restore DR level
 - 04 LDAP directories → [BSR 04 Distributed authentication](../distributed-systems-security/): LDAP and Active Directory, the directory behind Kerberos authentication
 - 05 Distributed file systems → [KSCH 05 Scale-out storage](../../semester-2/cloud-systems-engineering/): NFS and AFS semantics; Ceph and GlusterFS at cluster scale
