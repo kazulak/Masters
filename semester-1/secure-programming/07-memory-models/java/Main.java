@@ -7,6 +7,9 @@ public final class Main {
         show("SB, volatile fields", new StoreBuffering.Volatile());
         show("MP, plain fields", new MessagePassing.Plain());
         show("MP, volatile flag", new MessagePassing.VolatileFlag());
+        show("Publication, plain reference", new DoubleCheckedLocking.UnsafePublication());
+        show("Publication, volatile reference", new DoubleCheckedLocking.VolatilePublication());
+        show("Publication, final field", new DoubleCheckedLocking.FinalFieldPublication());
 
         System.out.println("Visibility, volatile flag: worker "
                 + (Hoisting.volatileStops() ? "stopped" : "did NOT stop"));

@@ -56,6 +56,20 @@ comes *after* the load, and nothing prevents a later load from passing an earlie
 store→load gap is exactly the one TSO's store buffer opens, and closing it needs a full fence
 (`mfence` or a `lock`-prefixed instruction on x86), which `SeqCst` and Java `volatile` stores emit.
 
+**Double-checked locking** is the classic victim. The fast path reads `instance` without the lock:
+
+```java
+if (instance == null)                      // racy read, no happens-before to the constructor
+    synchronized (C.class) { if (instance == null) instance = new Helper(); }
+return instance;                           // may point to an object whose fields still read 0
+```
+
+The writes inside `new Helper()` and the write of the reference are independent, so the compiler
+or an ARM core may make the reference visible first: *unsafe publication*. Since Java 5 the fix is
+a `volatile` reference (its write publishes everything before it), or the holder idiom, which lets
+the JVM's synchronized class initialization do the work. On x86 the broken version almost never
+fails, because stores leave the core in order; that is why it survived in production code for years.
+
 ## Hands-on
 
 | Path | What it is |
@@ -64,6 +78,7 @@ store→load gap is exactly the one TSO's store buffer opens, and closing it nee
 | `java/StoreBuffering.java` | SB with plain and with volatile fields |
 | `java/MessagePassing.java` | MP with a plain and with a volatile flag |
 | `java/Hoisting.java` | a spin loop on a stop flag; plain flags let the JIT hoist the read, the demo times out instead of hanging |
+| `java/DoubleCheckedLocking.java` | broken DCL, DCL with `volatile`, the holder idiom, and the publication race in isolation: plain, volatile and `final`-field |
 | `java/Main.java` | runs every test and prints outcome counts |
 | `java/Check.java` | asserts only guaranteed facts: correct variants never show the forbidden outcome |
 
@@ -85,10 +100,12 @@ SB, volatile fields:
     r1=0 r2=0 (non-SC)                0
 MP, plain fields:
     ready=1 data=0 (broken)           0
+Publication, plain reference:
+    value=0 (broken)                  0
 Visibility, plain flag:    worker did NOT stop within 2000 ms (the JIT hoisted the read)
 ```
 
-The zero for plain MP is x86 keeping stores in order, not a guarantee: on an ARM machine expect
+The zeros for plain MP and plain publication are x86 keeping stores in order, not a guarantee: on an ARM machine expect
 non-zero counts. The tests never assert that a weak variant fails, because the model allows a bad
 outcome without requiring it.
 
@@ -100,7 +117,9 @@ outcome without requiring it.
    happens-before, then run it.
 3. Run the visibility demo with `java -Xint -cp build Main`. Why does the plain-flag worker stop?
    Is the program correct now?
-4. Is a program whose every shared variable is `volatile` free of all concurrency bugs? Give a
+4. In `DoubleCheckedLocking.Fixed`, why is `instance` copied into the local `h`? Would the code be
+   wrong without it, or only slower?
+5. Is a program whose every shared variable is `volatile` free of all concurrency bugs? Give a
    counter-example.
 
 <!-- connections:start -->
