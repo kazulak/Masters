@@ -16,7 +16,7 @@ Writing concurrent and distributed programs that are correct by construction, an
 | 04 | [Static analysis and model checking](04-static-analysis-and-model-checking/) | high-level data races, false positives and negatives, Java PathFinder |
 | 05 | [Transactional memory](05-transactional-memory/) | conditional critical regions, ownership records, atomic commit of a transaction |
 | 06 | [Linearizability](06-linearizability/) | histories, linearization points, locality, blocking vs non-blocking |
-| 07 | Memory models | the Java memory model, happens-before, why sequential consistency is not what you get |
+| 07 | [Memory models](07-memory-models/) | the Java memory model, happens-before, why sequential consistency is not what you get |
 | 08 | [Fork-join parallelism](08-fork-join-parallelism/) | Cilk, computation DAGs, work and span, greedy scheduling |
 | 09 | CRDTs and eventual consistency | state- and operation-based CRDTs, cloud types |
 | 10 | Actors and message passing | Erlang, supervision and fault tolerance |
@@ -32,7 +32,7 @@ Linked topics have a folder with notes or code.
 **Builds on**
 
 - [AROZ 03 Data-centric consistency (DSM)](../distributed-algorithms/) → [06 Linearizability](06-linearizability/): atomic consistency, stated for objects, is linearizability
-- [AROZ 03 Data-centric consistency (DSM)](../distributed-algorithms/) → 07 Memory models: sequential consistency is the model that memory models relax
+- [AROZ 03 Data-centric consistency (DSM)](../distributed-algorithms/) → [07 Memory models](07-memory-models/): sequential consistency is the model that memory models relax
 - [AROZ 04 Client-centric consistency](../distributed-algorithms/) → 09 CRDTs and eventual consistency: eventual consistency, made conflict-free by construction
 
 **Feeds into**
@@ -47,7 +47,7 @@ Linked topics have a folder with notes or code.
 
 - [02 Monitors and read-write locks](02-monitors-and-read-write-locks/) ↔ [NPR 01 POSIX threads and monitors](../distributed-processing-tools/01-posix-threads-and-monitors/): monitors, in C with POSIX threads and in C# and Java
 - [05 Transactional memory](05-transactional-memory/) ↔ [NPR 10 Concurrency in Ada](../distributed-processing-tools/10-ada-concurrency/): Ada protected objects with barriers are conditional critical regions
-- 07 Memory models ↔ [NPR 02 Java concurrency](../distributed-processing-tools/02-java-concurrency/): java.util.concurrent rests on the Java memory model's happens-before
+- [07 Memory models](07-memory-models/) ↔ [NPR 02 Java concurrency](../distributed-processing-tools/02-java-concurrency/): java.util.concurrent rests on the Java memory model's happens-before
 
 <!-- connections:end -->
 
