@@ -116,3 +116,18 @@ jobs:
             echo "== $dir"
             (cd "$dir" && test -z "$(gofmt -l .)" && go vet ./... && go test -race ./...)
           done
+
+  ocaml:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: "5.3"
+      - run: opam install -y dune
+      - name: 11 safety through types in OCaml
+        working-directory: semester-1/secure-programming/11-safety-through-types-ocaml
+        run: |
+          opam exec -- dune build
+          opam exec -- dune test
+          opam exec -- dune exec demo/main.exe

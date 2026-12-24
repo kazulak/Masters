@@ -38,7 +38,7 @@ Linked topics have a folder with notes or code.
 - [PSIEC 06 Raw IP sockets](../network-programming/06-raw-ip-sockets/) → 07 DDoS protection: hand-crafted raw packets, the material of floods and spoofing
 - [TI 04 SOA, SOAP and WSDL](../internet-technologies/) → 08 Web services and SOA security: SOAP and WS-* services, and how they are secured
 - [TI 05 REST and resource-oriented design](../internet-technologies/05-rest-and-resource-oriented-design/) → 08 Web services and SOA security: REST services, and how they are secured
-- [MBP 11 Safety through types: OCaml](../secure-programming/) → 09 Vulnerability assessment: memory and type safety remove whole classes of vulnerabilities
+- [MBP 11 Safety through types: OCaml](../secure-programming/11-safety-through-types-ocaml/) → 09 Vulnerability assessment: memory and type safety remove whole classes of vulnerabilities
 
 **Feeds into**
 

@@ -20,7 +20,7 @@ Writing concurrent and distributed programs that are correct by construction, an
 | 08 | [Fork-join parallelism](08-fork-join-parallelism/) | Cilk, computation DAGs, work and span, greedy scheduling |
 | 09 | [CRDTs and eventual consistency](09-crdts-and-eventual-consistency/) | state- and operation-based CRDTs, cloud types |
 | 10 | Actors and message passing | Erlang, supervision and fault tolerance |
-| 11 | Safety through types: OCaml | algebraic types, pattern matching, immutability, modules |
+| 11 | [Safety through types: OCaml](11-safety-through-types-ocaml/) | algebraic types, pattern matching, immutability, modules |
 
 Linked topics have a folder with notes or code.
 
@@ -41,7 +41,7 @@ Linked topics have a folder with notes or code.
 - [08 Fork-join parallelism](08-fork-join-parallelism/) → [SRDS 04 Spark and RDDs](../../semester-2/large-scale-distributed-systems/): computation DAGs, work and span; Spark schedules a DAG of stages
 - [09 CRDTs and eventual consistency](09-crdts-and-eventual-consistency/) → [SRDS 02 NoSQL internals](../../semester-2/large-scale-distributed-systems/): CRDTs as an alternative to merging divergent versions in the application
 - 10 Actors and message passing → [ZSR 05 Autoscaling and self-healing](../../semester-2/distributed-systems-management/): let-it-crash supervision, the idea behind restart policies
-- 11 Safety through types: OCaml → [BSR 09 Vulnerability assessment](../distributed-systems-security/): memory and type safety remove whole classes of vulnerabilities
+- [11 Safety through types: OCaml](11-safety-through-types-ocaml/) → [BSR 09 Vulnerability assessment](../distributed-systems-security/): memory and type safety remove whole classes of vulnerabilities
 
 **Shared with**
 
