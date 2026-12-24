@@ -31,7 +31,7 @@ Linked topics have a folder with notes or code.
 **Builds on**
 
 - [AROZ 06 Physical and logical clocks](../../semester-1/distributed-algorithms/) → 02 NoSQL internals: vector clocks as Dynamo's data versioning
-- [MBP 09 CRDTs and eventual consistency](../../semester-1/secure-programming/) → 02 NoSQL internals: CRDTs as an alternative to merging divergent versions in the application
+- [MBP 09 CRDTs and eventual consistency](../../semester-1/secure-programming/09-crdts-and-eventual-consistency/) → 02 NoSQL internals: CRDTs as an alternative to merging divergent versions in the application
 - [RBD 02 Fragmentation](../distributed-databases/) → 02 NoSQL internals: horizontal fragmentation becomes consistent-hash partitioning
 - [AROZ 05 CAP and PACELC](../../semester-1/distributed-algorithms/) → 03 Cassandra in practice: PACELC explains Cassandra's tunable consistency
 - [MBP 08 Fork-join parallelism](../../semester-1/secure-programming/08-fork-join-parallelism/) → 04 Spark and RDDs: computation DAGs, work and span; Spark schedules a DAG of stages

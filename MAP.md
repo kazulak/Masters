@@ -217,7 +217,7 @@ flowchart LR
 |---|---|---|---|
 | [AROZ 03 Data-centric consistency (DSM)](semester-1/distributed-algorithms/) | → | [MBP 06 Linearizability](semester-1/secure-programming/06-linearizability/) | atomic consistency, stated for objects, is linearizability |
 | [AROZ 03 Data-centric consistency (DSM)](semester-1/distributed-algorithms/) | → | [MBP 07 Memory models](semester-1/secure-programming/07-memory-models/) | sequential consistency is the model that memory models relax |
-| [AROZ 04 Client-centric consistency](semester-1/distributed-algorithms/) | → | [MBP 09 CRDTs and eventual consistency](semester-1/secure-programming/) | eventual consistency, made conflict-free by construction |
+| [AROZ 04 Client-centric consistency](semester-1/distributed-algorithms/) | → | [MBP 09 CRDTs and eventual consistency](semester-1/secure-programming/09-crdts-and-eventual-consistency/) | eventual consistency, made conflict-free by construction |
 | [AROZ 04 Client-centric consistency](semester-1/distributed-algorithms/) | → | [RBD 08 Multi-master replication and conflicts](semester-2/distributed-databases/) | client-centric guarantees under multi-master replication |
 | [AROZ 05 CAP and PACELC](semester-1/distributed-algorithms/) | → | [RBD 08 Multi-master replication and conflicts](semester-2/distributed-databases/) | the CAP theorem, applied to asynchronous replication |
 | [AROZ 06 Physical and logical clocks](semester-1/distributed-algorithms/) | → | [RBD 08 Multi-master replication and conflicts](semester-2/distributed-databases/) | vector clocks detect concurrent updates |
@@ -225,7 +225,7 @@ flowchart LR
 | [AROZ 05 CAP and PACELC](semester-1/distributed-algorithms/) | → | [SRDS 03 Cassandra in practice](semester-2/large-scale-distributed-systems/) | PACELC explains Cassandra's tunable consistency *(card)* |
 | [AROZ 05 CAP and PACELC](semester-1/distributed-algorithms/) | → | [PSR 04 Geo-distributed applications](semester-3/distributed-systems-design/) | the latency-consistency trade-off behind multi-region designs |
 | [MBP 05 Transactional memory](semester-1/secure-programming/05-transactional-memory/) | → | [RBD 05 Distributed concurrency control](semester-2/distributed-databases/) | serializable transactions, first over memory, then across sites |
-| [MBP 09 CRDTs and eventual consistency](semester-1/secure-programming/) | → | [SRDS 02 NoSQL internals](semester-2/large-scale-distributed-systems/) | CRDTs as an alternative to merging divergent versions in the application |
+| [MBP 09 CRDTs and eventual consistency](semester-1/secure-programming/09-crdts-and-eventual-consistency/) | → | [SRDS 02 NoSQL internals](semester-2/large-scale-distributed-systems/) | CRDTs as an alternative to merging divergent versions in the application |
 | [RBD 02 Fragmentation](semester-2/distributed-databases/) | → | [SRDS 02 NoSQL internals](semester-2/large-scale-distributed-systems/) | horizontal fragmentation becomes consistent-hash partitioning |
 | [RBD 04 Distributed query processing](semester-2/distributed-databases/) | → | [SRDS 04 Spark and RDDs](semester-2/large-scale-distributed-systems/) | minimising data shipped between sites, the cost Spark's shuffles also pay |
 | [RBD 09 Distributed NoSQL](semester-2/distributed-databases/) | ↔ | [SRDS 03 Cassandra in practice](semester-2/large-scale-distributed-systems/) | Cassandra, from the database side and from the systems side |

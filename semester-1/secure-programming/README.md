@@ -18,7 +18,7 @@ Writing concurrent and distributed programs that are correct by construction, an
 | 06 | [Linearizability](06-linearizability/) | histories, linearization points, locality, blocking vs non-blocking |
 | 07 | [Memory models](07-memory-models/) | the Java memory model, happens-before, why sequential consistency is not what you get |
 | 08 | [Fork-join parallelism](08-fork-join-parallelism/) | Cilk, computation DAGs, work and span, greedy scheduling |
-| 09 | CRDTs and eventual consistency | state- and operation-based CRDTs, cloud types |
+| 09 | [CRDTs and eventual consistency](09-crdts-and-eventual-consistency/) | state- and operation-based CRDTs, cloud types |
 | 10 | Actors and message passing | Erlang, supervision and fault tolerance |
 | 11 | Safety through types: OCaml | algebraic types, pattern matching, immutability, modules |
 
@@ -33,13 +33,13 @@ Linked topics have a folder with notes or code.
 
 - [AROZ 03 Data-centric consistency (DSM)](../distributed-algorithms/) → [06 Linearizability](06-linearizability/): atomic consistency, stated for objects, is linearizability
 - [AROZ 03 Data-centric consistency (DSM)](../distributed-algorithms/) → [07 Memory models](07-memory-models/): sequential consistency is the model that memory models relax
-- [AROZ 04 Client-centric consistency](../distributed-algorithms/) → 09 CRDTs and eventual consistency: eventual consistency, made conflict-free by construction
+- [AROZ 04 Client-centric consistency](../distributed-algorithms/) → [09 CRDTs and eventual consistency](09-crdts-and-eventual-consistency/): eventual consistency, made conflict-free by construction
 
 **Feeds into**
 
 - [05 Transactional memory](05-transactional-memory/) → [RBD 05 Distributed concurrency control](../../semester-2/distributed-databases/): serializable transactions, first over memory, then across sites
 - [08 Fork-join parallelism](08-fork-join-parallelism/) → [SRDS 04 Spark and RDDs](../../semester-2/large-scale-distributed-systems/): computation DAGs, work and span; Spark schedules a DAG of stages
-- 09 CRDTs and eventual consistency → [SRDS 02 NoSQL internals](../../semester-2/large-scale-distributed-systems/): CRDTs as an alternative to merging divergent versions in the application
+- [09 CRDTs and eventual consistency](09-crdts-and-eventual-consistency/) → [SRDS 02 NoSQL internals](../../semester-2/large-scale-distributed-systems/): CRDTs as an alternative to merging divergent versions in the application
 - 10 Actors and message passing → [ZSR 05 Autoscaling and self-healing](../../semester-2/distributed-systems-management/): let-it-crash supervision, the idea behind restart policies
 - 11 Safety through types: OCaml → [BSR 09 Vulnerability assessment](../distributed-systems-security/): memory and type safety remove whole classes of vulnerabilities
 
