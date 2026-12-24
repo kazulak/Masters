@@ -38,7 +38,7 @@ Linked topics have a folder with notes or code.
 - [SWN 07 Failure detectors](../dependable-systems/) → 05 Autoscaling and self-healing: failure detection becomes health checks and self-healing
 - [KSCH 02 Containers](../cloud-systems-engineering/) → 08 Container orchestration: containers, then orchestrating them across a cluster
 - [SRDS 05 Cluster resource managers](../large-scale-distributed-systems/) → 08 Container orchestration: YARN and Mesos allocation; Kubernetes scheduling
-- [SWN 08 Self-stabilization](../dependable-systems/) → 08 Container orchestration: converging to a legal state from any state, like Kubernetes reconciliation loops
+- [SWN 08 Self-stabilization](../dependable-systems/08-self-stabilization/) → 08 Container orchestration: converging to a legal state from any state, like Kubernetes reconciliation loops
 
 **Feeds into**
 

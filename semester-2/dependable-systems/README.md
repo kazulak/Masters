@@ -17,7 +17,7 @@ Keeping a distributed computation correct when parts of it fail: dependability v
 | 05 | Byzantine agreement | oral and signed messages, the n > 3f bound |
 | 06 | Replication and group communication | active vs passive replication, view-synchronous communication |
 | 07 | Failure detectors | completeness and accuracy classes, consensus with ◇S |
-| 08 | Self-stabilization | Dijkstra's token ring, self-stabilizing graph algorithms |
+| 08 | [Self-stabilization](08-self-stabilization/) | Dijkstra's token ring, self-stabilizing graph algorithms |
 | 09 | Token loss detection | Misra's algorithm and its extension to non-FIFO channels |
 | 10 | High-availability clusters | ClusterIP, Linux Virtual Server, Pacemaker, DRBD |
 
@@ -49,7 +49,7 @@ Linked topics have a folder with notes or code.
 - 05 Byzantine agreement → [SRDS 10 Blockchain](../large-scale-distributed-systems/): Byzantine agreement, the problem a public blockchain has to solve
 - 06 Replication and group communication → [PSR 02 High availability](../../semester-3/distributed-systems-design/): active and passive replication behind highly available services
 - 07 Failure detectors → [ZSR 05 Autoscaling and self-healing](../distributed-systems-management/): failure detection becomes health checks and self-healing
-- 08 Self-stabilization → [ZSR 08 Container orchestration](../distributed-systems-management/): converging to a legal state from any state, like Kubernetes reconciliation loops
+- [08 Self-stabilization](08-self-stabilization/) → [ZSR 08 Container orchestration](../distributed-systems-management/): converging to a legal state from any state, like Kubernetes reconciliation loops
 - 10 High-availability clusters → [PSR 02 High availability](../../semester-3/distributed-systems-design/): HA clusters on premises; the same goals in a public cloud
 
 **Shared with**
