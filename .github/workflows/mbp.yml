@@ -99,3 +99,20 @@ jobs:
           cargo fmt --check
           cargo clippy --release --all-targets -- -D warnings
           cargo test --release
+
+  go:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+      # Every Go module in the course is vetted and tested with the race detector.
+      - name: Test each Go module
+        run: |
+          set -e
+          for mod in $(git ls-files 'semester-1/secure-programming/*go.mod'); do
+            dir=$(dirname "$mod")
+            echo "== $dir"
+            (cd "$dir" && test -z "$(gofmt -l .)" && go vet ./... && go test -race ./...)
+          done
