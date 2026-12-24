@@ -49,7 +49,7 @@ Needs JDK 21 or later (virtual threads).
 
 ## Connections
 
-- Shared with [MBP 07 Memory models](../../secure-programming/): java.util.concurrent rests on the Java memory model's happens-before
+- Shared with [MBP 07 Memory models](../../secure-programming/07-memory-models/): java.util.concurrent rests on the Java memory model's happens-before
 
 <!-- connections:end -->
 

@@ -39,7 +39,7 @@ Linked topics have a folder with notes or code.
 - 02 Broadcast and group communication → [SRDS 07 Peer-to-peer systems and DHTs](../../semester-2/large-scale-distributed-systems/): epidemic and gossip protocols reappear in peer sampling and membership
 - 02 Broadcast and group communication → [SWN 06 Replication and group communication](../../semester-2/dependable-systems/): reliable and total-order broadcast underpin group communication
 - 03 Data-centric consistency (DSM) → [MBP 06 Linearizability](../secure-programming/06-linearizability/): atomic consistency, stated for objects, is linearizability
-- 03 Data-centric consistency (DSM) → [MBP 07 Memory models](../secure-programming/): sequential consistency is the model that memory models relax
+- 03 Data-centric consistency (DSM) → [MBP 07 Memory models](../secure-programming/07-memory-models/): sequential consistency is the model that memory models relax
 - 03 Data-centric consistency (DSM) → [NPR 09 Tuple spaces](../distributed-processing-tools/09-tuple-spaces/): shared memory between processes, addressed by content in tuple spaces
 - 03 Data-centric consistency (DSM) → [SWN 02 Checkpointing and rollback recovery](../../semester-2/dependable-systems/): restoring the state of distributed shared memory
 - 04 Client-centric consistency → [MBP 09 CRDTs and eventual consistency](../secure-programming/): eventual consistency, made conflict-free by construction

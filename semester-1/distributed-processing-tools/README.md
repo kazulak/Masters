@@ -54,7 +54,7 @@ Everything builds and runs in the course image: `make image`, then `make test`, 
 **Shared with**
 
 - [01 POSIX threads and monitors](01-posix-threads-and-monitors/) ↔ [MBP 02 Monitors and read-write locks](../secure-programming/02-monitors-and-read-write-locks/): monitors, in C with POSIX threads and in C# and Java
-- [02 Java concurrency](02-java-concurrency/) ↔ [MBP 07 Memory models](../secure-programming/): java.util.concurrent rests on the Java memory model's happens-before
+- [02 Java concurrency](02-java-concurrency/) ↔ [MBP 07 Memory models](../secure-programming/07-memory-models/): java.util.concurrent rests on the Java memory model's happens-before
 - [08 Message-oriented middleware](08-message-oriented-middleware/) ↔ [AROZ 02 Broadcast and group communication](../distributed-algorithms/): publish-subscribe, as a communication model and as middleware
 - [10 Concurrency in Ada](10-ada-concurrency/) ↔ [MBP 05 Transactional memory](../secure-programming/05-transactional-memory/): Ada protected objects with barriers are conditional critical regions
 
