@@ -86,6 +86,56 @@ Break it on purpose: change the G-Counter's `max` to `+` and watch idempotence a
 simulation fail; make `ORSet.remove` delete the element's pairs from `adds` instead of tombstoning
 them, and the law tests fail.
 
+### The laws as QuickCheck properties (Haskell)
+
+The theorem of Shapiro et al. is a statement about laws, not examples: if the states form a
+join-semilattice, updates are inflations and merge is the join, then replicas that delivered the
+same updates are equal. A property-based test states those laws directly, once, for every type.
+`haskell/` has the same four CRDTs behind one class (`merge`, `leq`, `value`, plus `initial` and
+`update`) and checks for each of them, as QuickCheck properties: merge is commutative, associative
+and idempotent; `leq x y` holds exactly when `merge x y == y`; every update is inflationary; and
+every delivery order of the replica states, with duplicates, merges to the same result.
+
+| File | What it is |
+|---|---|
+| `haskell/src/CRDT.hs` | the `CRDT` class and G-Counter, PN-Counter, LWW-Register, OR-Set |
+| `haskell/src/Naive.hs` | `SumCounter` (merge = `+`) and `Incoming` (merge takes the incoming state) |
+| `haskell/test/Laws.hs` | the laws, generators of whole histories, and checks that the naive types fail |
+
+States are not generated one by one: QuickCheck generates a *script* of updates and state transfers
+over replicas A, B, C, so stamps and tags stay unique, as in the Python tests. When a law fails,
+QuickCheck shrinks the script (drops steps, simplifies values) and prints a minimal one. The naive
+types are wrapped in `expectFailure`, so the suite passes only if the bug is found. From one run
+(GHC 9.10.3, QuickCheck 2.19.0.0):
+
+```text
+--- SumCounter: merge is idempotent (expected to fail)
++++ OK, failed as expected. Falsified (after 5 tests and 2 shrinks):
+[Do A Inc]
+SumCounter 2 /= SumCounter 1
+--- Incoming: merge is commutative (expected to fail)
++++ OK, failed as expected. Falsified (after 5 tests and 4 shrinks):
+[Do B (Assign 1)]
+Incoming 1 /= Incoming 0
+```
+
+GHC 9.10 and cabal; from `haskell/`:
+
+```bash
+cabal update && cabal test --test-show-details=direct
+```
+
+(On Windows, a deep checkout can exceed the path length limit inside `dist-newstyle`; add
+`--builddir=C:/tmp/cb` then.)
+
+Compared with the Python tests, QuickCheck adds two things: the properties are generic (written once,
+instantiated per type by the type checker), and shrinking turns a random 15-step failure into the one
+step that matters. Break `CRDT.hs` the same way as above: with `+` in the G-Counter, idempotence fails
+on `[Do A Inc]`; with an OR-Set `remove` that deletes pairs from `adds`, merge is still a union and
+only "update is inflationary" fails. What it does not give is a proof: 500 random scripts per law over
+three replicas and two elements are evidence, not a theorem for all states. Stating the class laws
+in a proof assistant (Coq, Isabelle, Lean) and proving them per type would be the next step.
+
 ## Check yourself
 
 1. Why must a G-Counter keep one entry per replica? What goes wrong with a single integer and `max`?
@@ -116,3 +166,5 @@ them, and the law tests fail.
 - M. Shapiro, N. Preguiça, C. Baquero, M. Zawirski, *A Comprehensive Study of Convergent and
   Commutative Replicated Data Types*, INRIA RR-7506, 2011
 - M. Kleppmann et al., *A Conflict-Free Replicated JSON Datatype*, IEEE TPDS, 2017
+- K. Claessen, J. Hughes, *QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs*,
+  ICFP 2000
