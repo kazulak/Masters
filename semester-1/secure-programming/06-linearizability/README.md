@@ -152,6 +152,64 @@ of JIT tiers, garbage collection, CPU frequency scaling or thread placement, and
 (every thread on the same instance, no work between operations) that maximises contention. For
 real measurements use JMH with forks, warm-up iterations and several workloads.
 
+### ABA for real: a C11 Treiber stack
+
+The Java stack cannot show ABA, because the garbage collector never reuses a node someone still
+references. `c/` takes that guarantee away: nodes live in a fixed array, a popped node goes back
+to a free list, and the next push gets the same node back.
+
+| File | What it is |
+|---|---|
+| `c/stack.h` | Treiber stack on `<stdatomic.h>`; pop split into `pop_begin` (read head and next) and `pop_commit` (the CAS); a naive and a tagged variant of the head |
+| `c/test_aba.c` | the A-B-A interleaving played step by step on one thread: the naive CAS succeeds and leaves a cycle, the tagged CAS fails and the retry is correct |
+| `c/stress.c` | 4 threads, 4 nodes, pop-and-push loops; counts rounds that end with lost nodes or a cycle |
+
+The deterministic test starts from A(1) -> B(2) -> C(3). T1 reads head = A and A.next = B and
+stalls. T2 pops A (freed), pops B (kept), and pushes 10, for which the free list hands out A
+again. T1's `CAS(head, A, B)` sees A and succeeds: head is now B, a node that is not in the
+stack. When T2 frees B and pushes 20, B is linked onto itself; C is unreachable.
+
+**The fix: a tag next to the pointer.** The head is one 64-bit word: a 32-bit node index and a
+32-bit counter incremented by every successful CAS. "A again" now has a different tag, so the
+stale CAS fails. The naive variant is the same code with the counter held at 0. Why indices: a
+real pointer is 64 bits, so pointer plus counter needs a 128-bit CAS (`cmpxchg16b` on x86-64,
+`casp` on ARMv8.1). C11 does not promise it is lock-free: GCC compiles 16-byte atomics into calls
+to `libatomic`, which may use a lock. An index into a node array is small enough to share one
+ordinary 64-bit word with the counter, and every 64-bit CPU has a lock-free 64-bit CAS. The
+counter wraps after 2^32 updates; a thread stalled for exactly that many operations could still
+be fooled, a risk every counter scheme accepts.
+
+**ABA is not the same problem as reclamation.** ABA is a correctness bug caused by *reuse*: the
+memory stays valid, but a CAS mistakes a recycled node for the original. Safe memory
+reclamation is about *freeing*: when T1 reads `A.next` after T2 has popped A and returned it to
+the operating system, the read is a use-after-free and may crash. Tags do not help there: the
+tag is checked by the CAS, after the dangerous read of `next`. That is why this stack never
+frees its nodes, only recycles them inside the array. Lock-free structures that free memory need
+a reclamation scheme: **hazard pointers** (Michael 2004; a thread publishes the pointer it is
+about to dereference, and a node is freed only when no hazard pointer names it) or **epochs**
+(Fraser 2004; a node is freed only after every thread has passed a quiescent point since it
+was removed). Both also prevent the classic ABA, since a node cannot come back while a thread
+still holds it.
+
+Requires gcc or clang with C11 atomics; ThreadSanitizer needs Linux (not MinGW). From `c/`:
+
+```bash
+make test    # deterministic ABA test and stress test
+make tsan    # the same under ThreadSanitizer, fewer iterations
+```
+
+One run (Docker `debian:trixie` on WSL, gcc 14 and clang 19 gave the same counts):
+
+```
+naive  stack: 20 of 20 rounds corrupted (4 threads, 4 nodes, 200000 pops each)
+tagged stack: 0 of 20 rounds corrupted (4 threads, 4 nodes, 200000 pops each)
+```
+
+The stress test asserts only the tagged result; the naive count depends on scheduling. TSan
+reports no race in either variant: every shared access is atomic, and ABA is a logic error, not
+a data race. If TSan aborts with "unexpected memory mapping", the kernel's
+`vm.mmap_rnd_bits` is above 28: lower it, or run `setarch $(uname -m) -R make tsan`.
+
 ## Check yourself
 
 1. In `TreiberStack.pop`, why is the linearization point of an empty pop the read of `head`
@@ -188,4 +246,5 @@ real measurements use JMH with forks, warm-up iterations and several workloads.
 - T. L. Harris, *A Pragmatic Implementation of Non-Blocking Linked-Lists*, DISC 2001
 - M. M. Michael, *High Performance Dynamic Lock-Free Hash Tables and List-Based Sets*, SPAA 2002
 - M. M. Michael, *Hazard Pointers: Safe Memory Reclamation for Lock-Free Objects*, IEEE TPDS, 2004
+- K. Fraser, *Practical Lock-Freedom*, PhD thesis, University of Cambridge, Technical Report UCAM-CL-TR-579, 2004 (epoch-based reclamation)
 - M. Herlihy, N. Shavit, *The Art of Multiprocessor Programming*, chapters 3, 9, 10 and 11
