@@ -152,3 +152,17 @@ jobs:
         run: |
           erlc -o "$RUNNER_TEMP" ring.erl
           erl -noshell -pa "$RUNNER_TEMP" -eval 'ring:main([2, 100, 1000]), halt().'
+
+  c:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      # ThreadSanitizer cannot map its shadow memory with the runner kernel's default ASLR entropy.
+      - name: Allow ThreadSanitizer's memory layout
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+      - name: 01 spinlocks and a barrier (gcc, clang, ThreadSanitizer)
+        working-directory: semester-1/secure-programming/01-low-level-synchronization/c
+        run: |
+          make test tsan tsan-broken CC=gcc
+          make clean
+          make test tsan tsan-broken CC=clang
