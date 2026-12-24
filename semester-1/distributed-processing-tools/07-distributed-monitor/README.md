@@ -132,7 +132,7 @@ a violation.
 
 ## Connections
 
-- Builds on [AROZ 07 Distributed mutual exclusion](../../distributed-algorithms/): distributed mutual exclusion, implemented in the distributed monitor
+- Builds on [AROZ 07 Distributed mutual exclusion](../../distributed-algorithms/07-distributed-mutual-exclusion/): distributed mutual exclusion, implemented in the distributed monitor
 
 <!-- connections:end -->
 

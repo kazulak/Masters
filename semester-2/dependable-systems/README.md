@@ -40,7 +40,7 @@ Linked topics have a folder with notes or code.
 - [AROZ 08 Leader election](../../semester-1/distributed-algorithms/) → 06 Replication and group communication: an elected leader acts as the primary in passive replication
 - [RBD 07 Replication](../distributed-databases/) → 06 Replication and group communication: replicating data, then replicating processes
 - [AROZ 01 System models and architectures](../../semester-1/distributed-algorithms/) → 07 Failure detectors: failure models, made operational as failure detectors
-- [AROZ 07 Distributed mutual exclusion](../../semester-1/distributed-algorithms/) → 09 Token loss detection: token-based mutual exclusion, and detecting a lost token
+- [AROZ 07 Distributed mutual exclusion](../../semester-1/distributed-algorithms/07-distributed-mutual-exclusion/) → 09 Token loss detection: token-based mutual exclusion, and detecting a lost token
 
 **Feeds into**
 

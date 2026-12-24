@@ -16,7 +16,7 @@ How processes that share no memory and no clock still manage to agree on order, 
 | 04 | Client-centric consistency | session guarantees: read-your-writes, monotonic reads and writes, writes-follow-reads |
 | 05 | CAP and PACELC | what the CAP theorem actually says, common misreadings, PACELC as the sharper version |
 | 06 | [Physical and logical clocks](06-physical-and-logical-clocks/) | clock synchronization (Cristian, Berkeley, NTP), Lamport clocks, vector clocks |
-| 07 | Distributed mutual exclusion | central coordinator, Ricart-Agrawala, token ring, Maekawa; message complexity |
+| 07 | [Distributed mutual exclusion](07-distributed-mutual-exclusion/) | central coordinator, Ricart-Agrawala, token ring, Maekawa; message complexity |
 | 08 | Leader election | bully and ring algorithms, election in the presence of failures |
 | 09 | Resource management and load balancing | scheduling distributed processes, sender- and receiver-initiated balancing |
 | 10 | Distributed deadlock detection | AND, OR and k-out-of-n models; diffusion computations; two-phase detection |
@@ -50,8 +50,8 @@ Linked topics have a folder with notes or code.
 - [06 Physical and logical clocks](06-physical-and-logical-clocks/) → [RBD 08 Multi-master replication and conflicts](../../semester-2/distributed-databases/): vector clocks detect concurrent updates
 - [06 Physical and logical clocks](06-physical-and-logical-clocks/) → [SRDS 02 NoSQL internals](../../semester-2/large-scale-distributed-systems/): vector clocks as Dynamo's data versioning
 - [06 Physical and logical clocks](06-physical-and-logical-clocks/) → [SWN 02 Checkpointing and rollback recovery](../../semester-2/dependable-systems/): logical time and consistent global states give recovery lines
-- 07 Distributed mutual exclusion → [NPR 07 Project: a distributed monitor](../distributed-processing-tools/07-distributed-monitor/): distributed mutual exclusion, implemented in the distributed monitor
-- 07 Distributed mutual exclusion → [SWN 09 Token loss detection](../../semester-2/dependable-systems/): token-based mutual exclusion, and detecting a lost token
+- [07 Distributed mutual exclusion](07-distributed-mutual-exclusion/) → [NPR 07 Project: a distributed monitor](../distributed-processing-tools/07-distributed-monitor/): distributed mutual exclusion, implemented in the distributed monitor
+- [07 Distributed mutual exclusion](07-distributed-mutual-exclusion/) → [SWN 09 Token loss detection](../../semester-2/dependable-systems/): token-based mutual exclusion, and detecting a lost token
 - 08 Leader election → [SWN 06 Replication and group communication](../../semester-2/dependable-systems/): an elected leader acts as the primary in passive replication
 - 09 Resource management and load balancing → [SRDS 05 Cluster resource managers](../../semester-2/large-scale-distributed-systems/): load balancing and process scheduling, as cluster resource managers do it
 - 10 Distributed deadlock detection → [RBD 05 Distributed concurrency control](../../semester-2/distributed-databases/): deadlock detection models applied to distributed transactions

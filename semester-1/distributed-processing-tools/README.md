@@ -39,7 +39,7 @@ Everything builds and runs in the course image: `make image`, then `make test`, 
 
 **Builds on**
 
-- [AROZ 07 Distributed mutual exclusion](../distributed-algorithms/) → [07 Project: a distributed monitor](07-distributed-monitor/): distributed mutual exclusion, implemented in the distributed monitor
+- [AROZ 07 Distributed mutual exclusion](../distributed-algorithms/07-distributed-mutual-exclusion/) → [07 Project: a distributed monitor](07-distributed-monitor/): distributed mutual exclusion, implemented in the distributed monitor
 - [AROZ 03 Data-centric consistency (DSM)](../distributed-algorithms/) → [09 Tuple spaces](09-tuple-spaces/): shared memory between processes, addressed by content in tuple spaces
 
 **Feeds into**
