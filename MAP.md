@@ -215,7 +215,7 @@ flowchart LR
 
 | From | | To | What |
 |---|---|---|---|
-| [AROZ 03 Data-centric consistency (DSM)](semester-1/distributed-algorithms/) | → | [MBP 06 Linearizability](semester-1/secure-programming/) | atomic consistency, stated for objects, is linearizability |
+| [AROZ 03 Data-centric consistency (DSM)](semester-1/distributed-algorithms/) | → | [MBP 06 Linearizability](semester-1/secure-programming/06-linearizability/) | atomic consistency, stated for objects, is linearizability |
 | [AROZ 03 Data-centric consistency (DSM)](semester-1/distributed-algorithms/) | → | [MBP 07 Memory models](semester-1/secure-programming/) | sequential consistency is the model that memory models relax |
 | [AROZ 04 Client-centric consistency](semester-1/distributed-algorithms/) | → | [MBP 09 CRDTs and eventual consistency](semester-1/secure-programming/) | eventual consistency, made conflict-free by construction |
 | [AROZ 04 Client-centric consistency](semester-1/distributed-algorithms/) | → | [RBD 08 Multi-master replication and conflicts](semester-2/distributed-databases/) | client-centric guarantees under multi-master replication |
